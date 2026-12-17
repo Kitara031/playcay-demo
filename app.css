@@ -8,7 +8,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
+html{scroll-padding-top:84px} /* no smooth scroll-behavior: it breaks ScrollTrigger's measuring */
 body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.55 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 a{color:inherit}
@@ -621,3 +621,6 @@ button.stamp:hover,button.stamp:focus-visible{outline:2px solid var(--sun);outli
 .chat-safe{display:inline-flex;gap:14px;margin-left:6px}
 .chat-h .acts-row:empty{display:none}
 @media (max-width:700px){.composer{bottom:70px}.chat{padding-bottom:60px}}
+/* Header labels never wrap; below 1180px the trail menu carries the links. */
+.bar nav a,.bar .btn{white-space:nowrap}
+@media (max-width:1180px){.bar nav{display:none}.bar .acts{margin-left:auto}}

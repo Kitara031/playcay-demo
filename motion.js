@@ -121,7 +121,7 @@ window.Motion = (() => {
   }
 
   function mount(route, key) {
-    const entrance = key !== lastKey; lastKey = key;
+    const entrance = key !== lastKey; lastKey = key; lastRoute = route;
     if (reduce) return;
     ctx = gsap.context(() => {
       if (!booted && route !== 'home') { booted = true; document.getElementById('intro')?.remove(); }
@@ -134,6 +134,9 @@ window.Motion = (() => {
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
     document.querySelectorAll('#view img').forEach(im => im.complete || im.addEventListener('load', refreshSoon, { once: true }));
   }
+  // The pinned sideways scroll exists only on wide screens: crossing 900px rebuilds the page's motion without replaying entrances.
+  let lastRoute = null;
+  matchMedia('(min-width: 901px)').addEventListener('change', () => { if (!ctx || reduce) return; unmount(); mount(lastRoute, lastKey); });
   // Leaving home mid-intro must not leave the curtain up: revert would rewind it to fully visible.
   function unmount() { ctx?.revert(); ctx = null; if (booted) document.getElementById('intro')?.remove(); }
 

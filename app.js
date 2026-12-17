@@ -626,6 +626,7 @@ document.addEventListener('click', e => {
   const d = t.dataset, r = (location.hash || '#home').slice(1);
   if (t.matches('.menu-btn')) { setMenu(!bar.classList.contains('open')); return; }
   if (t.closest('#trail a') && bar.classList.contains('open')) setMenu(false);
+  if (t.matches('a[href^="#"]') && t.getAttribute('href') === '#' + r) scrollTo({ top: 0, behavior: 'instant' }); // a link to this page goes back to its top
   if (t.closest('#demo') && matchMedia('(max-width: 700px)').matches && !$('#demo').classList.contains('open')) { $('#demo').classList.add('open'); return; }
   if (t.matches('.demo-k')) { $('#demo').classList.toggle('open'); return; }
   if (d.role) { $('#demo').classList.remove('open'); return setRole(d.role); }
