@@ -1,0 +1,90 @@
+// Seed data for the prototype. Every host, experience and number here is example data; the shapes match docs/BACKEND.md.
+window.SEED = {
+  sports: {
+    pickleball: { name: 'Pickleball', img: 'img/pb-group.jpg', scale: ['New', '2.5', '3.0', '3.5', '4.0', '4.5+'], scaleNote: 'DUPR or your best guess' },
+    hiking: { name: 'Hiking', img: 'img/hikers-peak.jpg', scale: ['H1 · up to 10 km', 'H2 · 10–18 km, 800 m up', 'H3 · 18 km+, 1,200 m up'], scaleNote: 'Distance and climb you enjoy in one day' },
+    running: { name: 'Running', img: 'img/run-road.jpg', scale: ['R1 · 5K 35 min+', 'R2 · 5K 28–35', 'R3 · 5K 23–28', 'R4 · 5K 19–23', 'R5 · under 19'], scaleNote: 'From your recent 5K time' },
+    cycling: { name: 'Cycling', img: 'img/ride-mountain.jpg', scale: ['C1 · 30 km easy', 'C2 · 60 km, 600 m up', 'C3 · 100 km, 1,500 m up'], scaleNote: 'A ride you could do tomorrow' },
+  },
+  hosts: [
+    { id: 'minh', name: 'Minh', photo: 'img/p-minh.jpg', city: 'Sa Pa', country: 'VN', sports: ['hiking', 'cycling'], langs: 'Vietnamese, English, Hmong', since: 'Mar 2026', sessions: 41, rating: 4.97, track: { repeat: 41, reply: '1 h', cancels: 0 }, strava: null, reviews: [['Emma', 'US', 'He walked us through his aunt’s village like we were cousins. The pace was exactly H2.'], ['Jonas', 'DE', 'Not one other group on the path all day. Dinner was the best meal of my trip.']], bio: 'Grew up in Tả Van. Walks the terrace paths to his aunt’s house every weekend and rides the Hà Giang passes twice a year with friends.' },
+    { id: 'mai', name: 'Mai', photo: 'img/p-mai.jpg', city: 'Hà Nội', country: 'VN', sports: ['running'], langs: 'Vietnamese, English', since: 'Jan 2026', sessions: 63, rating: 4.92, track: { repeat: 52, reply: '30 min', cancels: 0 }, strava: null, reviews: [['Sofia', 'MX', 'Five of us, same pace, and the bún chả table after felt like a club I had joined.'], ['Ken', 'JP', 'Mai knew every crossing. I ran my easiest 7 km in Hà Nội traffic.']], bio: 'Runs Hoàn Kiếm at 5:30 with the same crew since 2019. Half-marathon 1:38. Knows which bún chả opens first.' },
+    { id: 'an', name: 'An', photo: 'img/p-an.jpg', city: 'Ho Chi Minh City', country: 'VN', sports: ['pickleball'], langs: 'Vietnamese, English', since: 'Feb 2026', sessions: 88, rating: 4.95, track: { repeat: 47, reply: '2 h', cancels: 1 }, strava: null, reviews: [['Leah', 'AU', 'Rotated in with regulars rated 3.5 to 4. Competitive but friendly.'], ['Marco', 'IT', 'Court booked, paddles ready, coffee after. Exactly what I hoped for.']], bio: 'DUPR 4.1. Plays Thảo Điền courts before work and books the 6 am slots the regulars use.' },
+    { id: 'lucia', name: 'Lucía', photo: 'img/p-lucia.jpg', city: 'Oaxaca', country: 'MX', sports: ['hiking', 'cycling'], langs: 'Spanish, English, some Zapotec', since: 'Apr 2026', sessions: 29, rating: 4.98, track: { repeat: 36, reply: '3 h', cancels: 0 }, strava: null, reviews: [['Hannah', 'US', 'Village to village with someone whose family lives there. Nothing like a tour.'], ['Tom', 'UK', 'Lucía paced the climb for the slowest of us and nobody felt slow.']], bio: 'From Benito Juárez in the Sierra Norte. Walks the old paths between the Pueblos Mancomunados and rides Oaxaca’s Sunday car-free route.' },
+    { id: 'diego', name: 'Diego', photo: 'img/p-diego.jpg', city: 'Creel', country: 'MX', sports: ['running'], langs: 'Spanish, English', since: 'May 2026', sessions: 17, rating: 4.9, track: { repeat: 29, reply: '4 h', cancels: 0 }, strava: null, reviews: [['Ana', 'ES', 'Canyon trails with runners who grew up on them. Hard, honest, unforgettable.'], ['Luis', 'MX', 'Diego read the group in ten minutes and picked the right loop.']], bio: 'Grew up in the Barrancas del Cobre. Trains on the canyon paths with friends from the Rarámuri running club in Urique.' },
+  ],
+  experiences: [
+    { id: 'sapa-ridge', hostId: 'minh', sport: 'hiking', country: 'VN', city: 'Sa Pa', img: 'img/sapa.jpg', title: 'The terrace path to Tả Van', local: 'The path Minh’s family walks to market, not the tour trail.', level: 'H2', km: 14, up: 780, hours: 6, max: 6, price: 38,
+      route: [[0, 60], [12, 52], [22, 30], [35, 34], [48, 16], [60, 22], [72, 40], [86, 36], [100, 48]],
+      slots: [['2027-01-09', '07:00', 6, 2], ['2027-01-16', '07:00', 6, 5], ['2027-01-23', '07:00', 6, 0], ['2027-02-06', '07:00', 6, 6]],
+      addons: [{ id: 'meal', label: 'Dinner at Minh’s aunt’s house', price: 12, licence: 'verified' }, { id: 'stay', label: 'Night in a registered homestay in Tả Van', price: 28, licence: 'verified' }] },
+    { id: 'hagiang-pass', hostId: 'minh', sport: 'cycling', country: 'VN', city: 'Hà Giang', img: 'img/hagiang.jpg', title: 'Mã Pí Lèng at riding pace', local: 'The pass the local club climbs on Sunday mornings, café stop included.', level: 'C3', km: 62, up: 1450, hours: 7, max: 5, price: 65,
+      route: [[0, 70], [15, 66], [28, 40], [40, 20], [52, 28], [64, 12], [76, 30], [90, 46], [100, 40]],
+      slots: [['2027-02-13', '06:00', 5, 1], ['2027-03-06', '06:00', 5, 4]],
+      addons: [{ id: 'bike', label: 'Road bike rental, fitted the night before', price: 18, licence: 'n/a' }] },
+    { id: 'hanoi-dawn', hostId: 'mai', sport: 'running', country: 'VN', city: 'Hà Nội', img: 'img/run-road.jpg', title: 'Hoàn Kiếm at 5:30', local: 'Join Mai’s crew for the lake loop, then their bún chả table.', level: 'R2–R4', km: 7, up: 20, hours: 2, max: 8, price: 18,
+      route: [[0, 50], [20, 30], [50, 22], [80, 30], [100, 50], [80, 70], [50, 78], [20, 70], [0, 50]],
+      slots: [['2027-01-05', '05:30', 8, 3], ['2027-01-07', '05:30', 8, 6], ['2027-01-12', '05:30', 8, 1]],
+      addons: [{ id: 'meal', label: 'Bún chả with the crew (you pay the stall)', price: 0, licence: 'n/a' }] },
+    { id: 'thaodien-6am', hostId: 'an', sport: 'pickleball', country: 'VN', city: 'Ho Chi Minh City', img: 'img/pb-group.jpg', title: 'Thảo Điền 6 am doubles', local: 'Rotate in with the regulars before the heat. Court booked in An’s name.', level: '3.0–4.0', km: null, up: null, hours: 2, max: 4, price: 22,
+      route: null, slots: [['2027-01-08', '06:00', 4, 2], ['2027-01-10', '06:00', 4, 3], ['2027-01-15', '06:00', 4, 4]],
+      addons: [{ id: 'paddle', label: 'Paddle and balls', price: 5, licence: 'n/a' }] },
+    { id: 'sierra-norte', hostId: 'lucia', sport: 'hiking', country: 'MX', city: 'Sierra Norte, Oaxaca', img: 'img/sierranorte.jpg', title: 'Village to village in the Sierra Norte', local: 'The paths between the Pueblos Mancomunados, walked the way Lucía’s family still does.', level: 'H2', km: 18, up: 900, hours: 7, max: 6, price: 45,
+      route: [[0, 64], [14, 50], [26, 54], [38, 30], [52, 20], [64, 34], [78, 26], [90, 44], [100, 38]],
+      slots: [['2027-01-30', '07:30', 6, 3], ['2027-02-20', '07:30', 6, 6]],
+      addons: [{ id: 'meal', label: 'Lunch at the community comedor', price: 10, licence: 'verified' }, { id: 'stay', label: 'Cabaña run by the community, Benito Juárez', price: 35, licence: 'verified' }] },
+    { id: 'barrancas', hostId: 'diego', sport: 'running', country: 'MX', city: 'Barrancas del Cobre', img: 'img/copper.jpg', title: 'Canyon paths, canyon pace', local: 'The trails Diego trains on with friends from the Urique running club. Sandals optional.', level: 'R3–R5', km: 21, up: 1100, hours: 4, max: 5, price: 52,
+      route: [[0, 30], [10, 44], [24, 62], [36, 70], [50, 52], [62, 40], [74, 58], [88, 66], [100, 50]],
+      slots: [['2027-02-27', '06:30', 5, 2], ['2027-03-13', '06:30', 5, 5]],
+      addons: [{ id: 'stay', label: 'Night in Diego’s family guesthouse', price: 30, licence: 'missing' }] },
+    { id: 'oaxaca-sunday', hostId: 'lucia', sport: 'cycling', country: 'MX', city: 'Oaxaca', img: 'img/oaxaca.jpg', title: 'Oaxaca’s Sunday car-free ride', local: 'Ride the Vía Recreativa with Lucía’s friends, then tlayudas at their usual spot.', level: 'C1', km: 28, up: 180, hours: 3, max: 8, price: 20,
+      route: [[0, 50], [18, 44], [32, 56], [50, 40], [66, 48], [82, 36], [100, 44]],
+      slots: [['2027-01-17', '08:00', 8, 5], ['2027-01-24', '08:00', 8, 8]],
+      addons: [{ id: 'bike', label: 'City bike and helmet', price: 8, licence: 'n/a' }] },
+  ],
+  // Waitlists that open a destination once enough players sign up (the "unlock" loop).
+  unlocks: [
+    { id: 'cdmx-pickle', sport: 'pickleball', country: 'MX', city: 'Mexico City', img: 'img/paddles.jpg', need: 40, have: 27 },
+    { id: 'dalat-trail', sport: 'running', country: 'VN', city: 'Đà Lạt', img: 'img/dalat.jpg', need: 30, have: 22 },
+    { id: 'toluca', sport: 'hiking', country: 'MX', city: 'Nevado de Toluca', img: 'img/toluca.jpg', need: 30, have: 12 },
+  ],
+  users: [
+    { id: 'emma', name: 'Emma Carter', email: 'emma@example.com', home: 'San Diego, US', photo: null, role: 'player', joined: '2026-12-02',
+      sports: { running: 'R3 · 5K 23–28', hiking: 'H2 · 10–18 km, 800 m up' }, strava: null,
+      trips: [{ country: 'VN', month: '2027-01' }, { country: 'MX', month: '2027-03' }], stamps: [['running', 'Hà Nội']],
+      history: [{ exp: 'hanoi-dawn', date: '2026-11-12', host: 'mai', note: 'Held a steady R3 pace and waited for the group at every light. Welcome back any time.' }], checked: { running: true } },
+    { id: 'linh', name: 'Linh Tran', email: 'linh@example.com', home: 'Melbourne, AU', photo: null, role: 'player', joined: '2026-10-20',
+      sports: { running: 'R3 · 5K 23–28', cycling: 'C2 · 60 km, 600 m up' }, strava: null,
+      trips: [{ country: 'MX', month: '2027-03' }], stamps: [['running', 'Hà Nội']], checked: { running: true },
+      history: [{ exp: 'hanoi-dawn', date: '2026-11-12', host: 'mai', note: 'Strong finish and great company at the bún chả table.' }] },
+  ],
+  // Chats: one per booked session (host + booked players), crews, and 1:1 only between people who played together.
+  threads: [
+    { id: 't-sapa', kind: 'booking', expId: 'sapa-ridge', slot: 0, hostId: 'minh', members: ['emma'], msgs: [
+      { from: 'h:minh', text: 'Welcome Emma! We meet at Tả Van bridge at 6:50. Bring a rain jacket, the terraces get misty in January.', at: '2026-12-11T09:12' },
+      { from: 'emma', text: 'Perfect, see you there. Is the dinner OK for a vegetarian?', at: '2026-12-11T10:03' },
+      { from: 'h:minh', text: 'Yes. My aunt makes tofu with mountain greens. I told her already.', at: '2026-12-11T10:20' }] },
+    { id: 't-linh', kind: 'dm', members: ['emma', 'linh'], msgs: [
+      { from: 'linh', text: 'Hey Emma! Still going to Mexico in March? Lucía has a Sunday ride in Oaxaca, want to book it together?', at: '2026-12-14T19:40' }] },
+  ],
+  // What brings players back between trips: a host opens a date on their trip, a place they want gets closer.
+  alerts: [
+    { id: 'a1', user: 'emma', text: 'Minh opened Sat, Jan 23 on The terrace path to Tả Van. It matches your January trip to Vietnam.', href: '#exp-sapa-ridge', at: '2026-12-15', read: false },
+    { id: 'a2', user: 'emma', text: 'Đà Lạt trail runs are at 22 of 30 players. Eight more and a host opens dates.', href: '#unlock', at: '2026-12-13', read: true },
+  ],
+  hostApps: [
+    { id: 'ha1', name: 'Tuấn', city: 'Đà Nẵng', country: 'VN', sport: 'running', photo: 'img/p-an.jpg', submitted: '2026-12-12', status: 'in_review',
+      story: 'I lead a 5 am Sơn Trà run club of 30 people. Marathon 3:21.', exp: { title: 'Sơn Trà sunrise climb', km: 12, up: 420, max: 6, price: 24 },
+      checks: { id: true, refs: true, call: false, trial: false, firstaid: true, licence: null } },
+    { id: 'ha2', name: 'Valeria', city: 'Puerto Vallarta', country: 'MX', sport: 'pickleball', photo: 'img/p-lucia.jpg', submitted: '2026-12-14', status: 'submitted',
+      story: 'DUPR 4.3, I run beginner clinics at a club in Versalles.', exp: { title: 'Sunset doubles in Versalles', km: null, up: null, max: 4, price: 25 },
+      checks: { id: false, refs: false, call: false, trial: false, firstaid: false, licence: null } },
+    { id: 'ha3', name: 'Hùng', city: 'Hà Giang', country: 'VN', sport: 'hiking', photo: 'img/p-minh.jpg', submitted: '2026-12-09', status: 'needs_info',
+      story: 'Born in Đồng Văn, I walk the Lũng Cú paths with visiting friends. I want to offer a homestay night too.', exp: { title: 'Lũng Cú ridge walk', km: 16, up: 900, max: 6, price: 35 },
+      checks: { id: true, refs: true, call: true, trial: false, firstaid: false, licence: false }, note: 'Asked for the homestay’s security certificate and first-aid course.' },
+  ],
+  requests: [
+    { id: 'rq1', expId: 'sapa-ridge', slot: 0, userId: 'emma', addons: ['meal'], status: 'confirmed', created: '2026-12-10' },
+  ],
+  interests: { pickleball: { VN: 182, MX: 141 }, hiking: { VN: 236, MX: 198 }, running: { VN: 154, MX: 120 }, cycling: { VN: 97, MX: 88 } },
+};
