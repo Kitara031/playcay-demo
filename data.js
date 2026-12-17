@@ -86,6 +86,7 @@ window.SEED = {
     { id: 'c2', exp: 'hanoi-dawn', by: 'mai', kind: 'host', src: 'clips/mk-40881.mp4', caption: 'Hoàn Kiếm loop at 5:30', secs: 13, props: 31, at: '2026-11-12' },
     { id: 'c3', exp: 'hanoi-dawn', by: 'linh', kind: 'player', src: 'clips/mk-721.mp4', caption: 'My first 5 am run in Hà Nội', secs: 10, props: 12, at: '2026-11-13' },
     { id: 'c4', exp: 'oaxaca-sunday', by: 'lucia', kind: 'host', src: 'clips/mk-44322.mp4', caption: 'Sunday car-free ride, mezcal stop optional', secs: 27, props: 27, at: '2026-11-29' },
+    { id: 'c8', exp: 'thaodien-6am', by: 'an', kind: 'host', src: 'clips/px-37318760.mp4', caption: 'Doubles with the regulars', secs: 8, props: 26, at: '2026-11-26' },
     { id: 'c5', exp: 'sierra-norte', by: 'lucia', kind: 'host', src: 'clips/mk-43155.mp4', caption: 'Village to village in the cloud forest', secs: 7, props: 19, at: '2026-11-08' },
   ],
   // Comments on clips. A host's reply is marked; contact details are masked like in chats.
@@ -98,6 +99,7 @@ window.SEED = {
   demand: {
     'hiking-VN': { '2027-01': 34, '2027-02': 51, '2027-03': 62, '2027-04': 40 }, 'cycling-VN': { '2027-01': 18, '2027-02': 22, '2027-03': 29, '2027-04': 21 },
     'running-VN': { '2027-01': 27, '2027-02': 31, '2027-03': 24, '2027-04': 19 }, 'hiking-MX': { '2027-01': 41, '2027-02': 38, '2027-03': 55, '2027-04': 33 },
+    'pickleball-VN': { '2027-01': 46, '2027-02': 58, '2027-03': 44, '2027-04': 37 }, 'pickleball-MX': { '2027-01': 29, '2027-02': 33, '2027-03': 41, '2027-04': 30 },
     'running-MX': { '2027-01': 15, '2027-02': 19, '2027-03': 23, '2027-04': 12 }, 'cycling-MX': { '2027-01': 20, '2027-02': 26, '2027-03': 31, '2027-04': 17 },
   },
   photos: [
