@@ -114,7 +114,7 @@ function routeSvg(pts, id) {
 }
 function footer() {
   return `<footer><div class="wrap cols">
-    <div><img src="brand/playcay-wordmark-light.svg" alt="Playcay" style="height:34px;margin-bottom:14px"><p>Travel · Play · Belong.<br>Vietnam and Mexico first.</p><p class="tiny" style="margin-top:14px;opacity:.7">Prototype with example hosts and data. Photos: Unsplash.</p></div>
+    <div><img src="brand/playcay-wordmark-light.svg" alt="Playcay" style="height:34px;margin-bottom:14px"><p>Travel · Play · Belong.<br>Vietnam and Mexico first.</p><p class="tiny" style="margin-top:14px;opacity:.7">Prototype with example hosts and data.</p></div>
     <div><h4>Play</h4><a href="#explore">Experiences</a><a href="#unlock">Coming next</a><a href="#join">Create your profile</a></div>
     <div><h4>Host</h4><a href="#become-host">Become a host</a><a href="#host-apply">Apply</a><a href="#host-dash">Host dashboard</a></div>
     <div><h4>Playcay</h4><a href="#brand">Brand guideline</a><a href="#admin">Team console</a></div>
