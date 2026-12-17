@@ -21,7 +21,13 @@ const exp = id => db.experiences.find(e => e.id === id);
 const me = () => db.users.find(u => u.id === db.session.me);
 const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const money = n => n ? '$' + n : 'Free';
-const FEE = 0.1; // example service fee shown on its own line, never baked into the host's price
+// Player service fee (card), shown on its own line, never baked into the host's price (docs/ECONOMICS.md v4).
+const FEE = 0.12, FEE_MIN = 1.5, FEE_MAX = 20;
+const svcFee = p => p ? Math.min(FEE_MAX, Math.max(FEE_MIN, Math.round(p * FEE * 100) / 100)) : 0;
+const usd = n => '$' + n.toFixed(2);
+// Withheld from the host and paid for them (ECONOMICS v4 §4; MX assumes an RFC is on file).
+const TAX_WH = { VN: [0.07, 'VAT 5%, PIT 2%'], MX: [0.105, 'ISR 2.5%, IVA 8%'] };
+const ADDON_RATE = 0.15, MIN_PRICE = 10;
 const initials = n => n.split(' ').map(w => w[0]).join('').slice(0, 2);
 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
@@ -270,7 +276,7 @@ function expView(id) {
       ${offered.length ? `<div><div class="lab" style="font-weight:700;margin-bottom:4px">Add from ${esc(h.name)}</div>${offered.map(a => `<label class="addon"><input type="checkbox" data-addon="${a.id}" ${pick.addons.includes(a.id) ? 'checked' : ''}><span>${esc(a.label)}${a.licence === 'verified' ? '<br><span class="tiny muted">Papers on file with Playcay</span>' : ''}</span><b>${money(a.price)}</b></label>`).join('')}</div>` : ''}
       <div id="sum"></div>
       <button class="btn sun" type="button" id="reqBtn" ${pick.slot == null ? 'disabled' : ''}>${u ? 'Request to join' : 'Create profile to request'}</button>
-      <p class="note">You pay only when ${esc(h.name)} confirms. Free cancellation up to 7 days before.</p>`}
+      <p class="note">You pay only when ${esc(h.name)} confirms. <button class="link" type="button" data-policy>Cancellation policy</button></p>`}
     </aside>
   </div>
   ${mine ? '' : `<div class="sticky-cta"><div><b>${money(e.price)}</b> <span class="muted small">/ person</span></div><a class="btn sun sm" href="#book" data-scroll>Choose a date</a></div>`}
@@ -279,8 +285,10 @@ function expView(id) {
 function sumHtml(e) {
   if (pick.slot == null) return '';
   const add = e.addons.filter(a => pick.addons.includes(a.id)).reduce((n, a) => n + a.price, 0);
-  const sub = e.price + add, fee = Math.round(sub * FEE);
-  return `<div class="row"><span>Session</span><span>$${e.price}</span></div>${add ? `<div class="row"><span>Add-ons</span><span>$${add}</span></div>` : ''}<div class="row"><span>Playcay service fee</span><span>$${fee}</span></div><div class="total"><span>Total</span><span>$${sub + fee}</span></div>`;
+  const sub = e.price + add, f = svcFee(sub), d = new Date(e.slots[pick.slot][0] + 'T12:00:00');
+  d.setDate(d.getDate() - 7);
+  return `<div class="row"><span>Session</span><span>${usd(e.price)}</span></div>${add ? `<div class="row"><span>Add-ons</span><span>${usd(add)}</span></div>` : ''}<div class="row"><span>Playcay service fee</span><span>${usd(f)}</span></div><div class="total"><span>Total</span><span>${usd(sub + f)}</span></div>
+    <p class="tiny muted">The fee covers secure payment, support and your session cover. Free cancellation until ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}; after that, 50% back until 48 hours before.</p>`;
 }
 
 /* ---------- Host profile ---------- */
@@ -454,7 +462,7 @@ function becomeHost() {
     <div class="steps" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['Apply', '15 minutes: you, your sport, the route you’d share.'], ['Video call', '20 minutes with Playcay. References in your sport.'], ['Trial session', 'We join your route once, like a real player.'], ['Badge', 'You publish dates. Players request, you confirm.']].map(([a, b], i) => `<div class="step rv"><b>${i + 1}</b><h3>${a}</h3><p class="muted">${b}</p></div>`).join('')}</div>
   </div></section>
   <section class="paper"><div class="wrap trust">
-    <div class="rv"><h2>You set the price. We show it as yours.</h2><p class="muted" style="margin:16px 0">Players see your price, and our service fee on its own line. Paid out after each session.</p><ul class="checks">${[['Meals and stays are optional', 'Offer them once your licence is on file with us: in Vietnam a registered household business and, for stays, the security certificate; in Mexico your RFC and local permit.'], ['Your ID is checked by a partner', 'We keep the pass/fail result, never the document.'], ['Players are matched to your level', 'You see their sports, levels and Strava link before you confirm.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
+    <div class="rv"><h2>You set the price. We show it as yours.</h2><p class="muted" style="margin:16px 0">Players see your price, and our service fee on its own line. Playcay takes 20% as a New host and 16% at Top, and pays the tax on your share for you. Paid 3 days after each session, the next morning once you’re Trusted.</p><ul class="checks">${[['Meals and stays are optional', 'Offer them once your licence is on file with us: in Vietnam a registered household business and, for stays, the security certificate; in Mexico your RFC and local permit.'], ['Your ID is checked by a partner', 'We keep the pass/fail result, never the document.'], ['Players are matched to your level', 'You see their sports, levels and Strava link before you confirm.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
     <img class="rv" src="img/food-mx.jpg" alt="" style="border-radius:28px;aspect-ratio:4/5;object-fit:cover">
   </div></section>
   <section class="sunband"><div class="wrap closing"><h2>Ready to take players along?</h2><a class="btn" href="#host-apply">Start your application</a></div></section>${footer()}`;
@@ -469,16 +477,16 @@ function apply() {
   let body = '';
   if (st === 0) body = `<h2>About you</h2>${f('name', 'Full name', 'autocomplete="name"')}<div class="two">${f('city', 'Town or city')}<div class="field"><label for="a-country">Country</label><select id="a-country" data-a="country"><option value="VN" ${app.country === 'VN' ? 'selected' : ''}>Vietnam</option><option value="MX" ${app.country === 'MX' ? 'selected' : ''}>Mexico</option></select></div></div>${f('langs', 'Languages you can host in', 'placeholder="Vietnamese, English"')}${f('phone', 'Phone (WhatsApp or Zalo)', 'type="tel" autocomplete="tel"', 'Only Playcay sees this.')}`;
   if (st === 1) body = `<h2>Your sport</h2><div class="pick">${Object.entries(SPORT).map(([k, s]) => `<button type="button" data-asport="${k}" aria-pressed="${app.sport === k}"><img src="${s.img}" alt="">${s.name}</button>`).join('')}</div>${f('proof', 'Proof of level', 'placeholder="DUPR id, Strava link, race results"', 'Anything we can check. A link is best.')}<div class="field"><label for="a-story">How long, with whom, how often?</label><textarea id="a-story" data-a="story">${esc(app.story)}</textarea></div>`;
-  if (st === 2) body = `<h2>Your experience</h2>${f('title', 'Give it a name', 'placeholder="The terrace path to Tả Van"')}${f('local', 'What makes it the local way?', 'placeholder="The path my family walks to market"')}${f('meet', 'Meeting point', 'placeholder="Tả Van bridge, by the café"')}${app.sport !== 'pickleball' ? `<div class="two">${f('km', 'Distance (km)', 'inputmode="decimal"')}${f('up', 'Climb (m)', 'inputmode="numeric"')}</div><div class="field"><span class="lab">Planned route</span><input type="file" accept=".gpx,.fit,.tcx" aria-label="Upload a GPX file"><span class="hint">GPX from Strava, Komoot or Garmin. Players see a profile, the file after they are confirmed.</span></div>` : ''}<div class="two">${f('max', 'Players per session', 'inputmode="numeric"')}${f('price', 'Your price per person (USD)', 'inputmode="numeric"')}</div><div class="field"><span class="lab">Days you usually go</span><div class="seg">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<button type="button" data-day="${d}" aria-pressed="${app.days.includes(d)}">${d}</button>`).join('')}</div></div>${f('time', 'Start time', 'type="time"')}`;
+  if (st === 2) body = `<h2>Your experience</h2>${f('title', 'Give it a name', 'placeholder="The terrace path to Tả Van"')}${f('local', 'What makes it the local way?', 'placeholder="The path my family walks to market"')}${f('meet', 'Meeting point', 'placeholder="Tả Van bridge, by the café"')}${app.sport !== 'pickleball' ? `<div class="two">${f('km', 'Distance (km)', 'inputmode="decimal"')}${f('up', 'Climb (m)', 'inputmode="numeric"')}</div><div class="field"><span class="lab">Planned route</span><input type="file" accept=".gpx,.fit,.tcx" aria-label="Upload a GPX file"><span class="hint">GPX from Strava, Komoot or Garmin. Players see a profile, the file after they are confirmed.</span></div>` : ''}<div class="two">${f('max', 'Players per session', 'inputmode="numeric"')}${f('price', 'Your price per person (USD)', 'inputmode="numeric"')}</div><p class="small muted" id="takehome" style="margin:-6px 0 14px">${takeHome()}</p><div class="field"><span class="lab">Days you usually go</span><div class="seg">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<button type="button" data-day="${d}" aria-pressed="${app.days.includes(d)}">${d}</button>`).join('')}</div></div>${f('time', 'Start time', 'type="time"')}`;
   if (st === 3) body = `<h2>Meals and stays</h2><p class="muted">Optional. Many hosts start with the sport only and add these later.</p>
     <label class="addon"><input type="checkbox" data-ab="meal" ${app.meal ? 'checked' : ''}><span><b>I’d like to offer a meal</b><br><span class="small muted">A home-cooked lunch or dinner after the session.</span></span><span></span></label>
     <label class="addon"><input type="checkbox" data-ab="stay" ${app.stay ? 'checked' : ''}><span><b>I’d like to offer a night’s stay</b><br><span class="small muted">Your homestay, guesthouse or a cabaña you run.</span></span><span></span></label>
     ${app.meal || app.stay ? `<div class="panel" style="background:var(--cream)"><b>What we need before we can show it</b><p class="small">${app.country === 'VN' ? 'Vietnam: household business registration (đăng ký hộ kinh doanh)' + (app.stay ? ', the security and order certificate for accommodation, and you register foreign guests’ stays (khai báo lưu trú) each night.' : '. Food hygiene paperwork if your ward asks for it.') : 'Mexico: your RFC (registered with SAT)' + (app.stay ? ', your state or municipal hospedaje permit, and the Registro Nacional de Turismo where it applies.' : ' and the local permit your municipio requires for food.')}</p><div class="field"><label for="a-lic">Upload your papers</label><input id="a-lic" type="file" accept="image/*,.pdf" data-lic><span class="hint">${app.licence ? 'Attached: ' + esc(app.licence) : 'You can send them later. Your sport goes live first.'}</span></div></div>` : ''}`;
-  if (st === 4) body = `<h2>Safety and agreement</h2>
+  if (st === 4) body = `<h2>Safety and agreement</h2>${app.country === 'MX' ? `<div class="field"><label for="a-rfc">Your RFC (registered with SAT)</label><input id="a-rfc" data-a="rfc" value="${esc(app.rfc || '')}" autocomplete="off" placeholder="13 characters"><span class="hint">Add it before your first payout. With an RFC the law has us withhold 10.5% (ISR 2.5%, IVA 8%); without one, 36%. On a $40 session as a New host: you receive $27.80 with an RFC, $17.60 without.</span></div>` : ''}
     <div class="panel" style="background:var(--cream)"><b>ID check</b><p class="small">After you submit, you get a link from our verification partner to scan your ID and take a selfie. Playcay keeps the result, never the document.</p></div>
     <label class="addon"><input type="checkbox" data-ab="firstaid" ${app.firstaid ? 'checked' : ''}><span><b>I hold a first-aid certificate</b><br><span class="small muted">Required for hiking, running and cycling. No certificate yet? We point you to a one-day course.</span></span><span></span></label>
-    <label class="addon"><input type="checkbox" data-ab="agree" ${app.agree ? 'checked' : ''}><span><b>I agree to the Playcay host standards</b><br><span class="small muted">I play along and share my route. I don’t run tours or carry players’ money. I cancel for weather, never for fewer players.</span></span><span></span></label>`;
-  const ok = [app.name.trim() && app.city.trim(), app.sport && app.story.trim(), app.title.trim() && app.price, true, app.agree][st];
+    <label class="addon"><input type="checkbox" data-ab="agree" ${app.agree ? 'checked' : ''}><span><b>I agree to the Playcay host standards</b><br><span class="small muted">I play along and share my route. I don’t run tours or carry players’ money. I cancel for weather. I don’t cancel a small group myself: under my minimum 48 hours before, Playcay moves or refunds players.</span></span><span></span></label>`;
+  const ok = [app.name.trim() && app.city.trim(), app.sport && app.story.trim(), app.title.trim() && +app.price >= MIN_PRICE, true, app.agree][st];
   return `<div class="wiz"><div class="art"><img src="${APP_ART[st]}" alt=""><blockquote>${APP_Q[st]}</blockquote></div>
     <form class="form" id="appForm" novalidate><div class="prog">${Array.from({ length: N }, (_, i) => `<i class="${i < st ? 'done' : i === st ? 'now' : ''}"></i>`).join('')}</div>${body}
       <div class="wiz-nav">${st ? '<button class="link" type="button" data-back>Back</button>' : '<a class="link" href="#become-host">Cancel</a>'}<button class="btn ${st === 4 ? 'sun' : ''}" type="submit" ${ok ? '' : 'disabled'}>${st === 4 ? 'Submit application' : 'Continue'}</button></div></form></div>`;
@@ -501,13 +509,14 @@ function hostDash() {
   if (!h) return gate('This page is for Playcay hosts.', 'become-host', 'Become a host');
   const mine = db.experiences.filter(e => e.hostId === h.id);
   const reqs = db.requests.filter(r => mine.some(e => e.id === r.expId));
-  const earned = reqs.filter(r => ['confirmed', 'done'].includes(r.status)).reduce((n, r) => n + exp(r.expId).price, 0);
+  const paid = reqs.filter(r => ['confirmed', 'done'].includes(r.status)).map(r => payout(h, r));
+  const earned = paid.reduce((n, p) => n + p.net, 0);
   return `<div class="page"><div class="wrap">
     <div class="page-head"><div class="host-line"><img class="face" src="${h.photo}" alt="" style="width:64px;height:64px"><div><h1 style="font-size:clamp(34px,4vw,52px)">Hi ${esc(h.name)}</h1>${badge()}</div></div><button class="btn sun" type="button" data-addslot>Plan dates</button></div>
-    <div class="kpis">${[[reqs.filter(r => r.status === 'requested').length, 'Requests to answer'], [mine.reduce((n, e) => n + e.slots.filter(s => s[0] >= '2027-01-01').length, 0), 'Open dates'], ['$' + earned, 'Confirmed earnings'], [h.rating, 'Player rating']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+    <div class="kpis">${[[reqs.filter(r => r.status === 'requested').length, 'Requests to answer'], [mine.reduce((n, e) => n + e.slots.filter(s => s[0] >= '2027-01-01').length, 0), 'Open dates'], [usd(earned), 'You receive'], [h.rating, 'Player rating']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
     <div class="dash">
       <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<div class="row" style="flex-wrap:wrap"><div><a href="#player-${p?.id}"><b>${esc(p?.name.split(' ')[0] || 'Player')}</b></a> · ${esc(e.title)}<br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${Object.entries(p?.sports || {}).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(', ')} · ${(p?.history || []).length} Playcay ${(p?.history || []).length === 1 ? 'session' : 'sessions'}${p?.strava ? ` · <a class="strava-a" href="${esc(stravaHref(p.strava))}" target="_blank" rel="noopener noreferrer">Strava${p.strava.verified ? ' ✓' : ''} ↗</a>` : ''}${r.addons.length ? ' · + ' + r.addons.join(', ') : ''}</span></div>${r.status === 'requested' ? `<div class="acts-row"><button class="btn sm" type="button" data-rq="${r.id}" data-to="confirmed">Confirm</button><button class="btn sm ghost" type="button" data-rq="${r.id}" data-to="declined">Suggest another date</button></div>` : r.status === 'confirmed' ? `<button class="btn sm sun" type="button" data-hostreview="${r.id}">Mark played and review</button>` : `<span class="status ${r.status === 'done' ? 'ok' : 'no'}">${r.status === 'done' ? 'Played' : 'Date suggested'}</span>`}</div>`; }).join('') : '<p class="muted">No requests yet. Players see your dates in Experiences.</p>'}</div>
-      <div style="display:grid;gap:22px;align-content:start">${tierCard(h)}<div class="panel"><h3>Session chats</h3>${threadList(me(), 'Confirm a player and a chat for that date opens here.')}</div><div class="panel"><h3>Your Strava</h3>${stravaPanel(h.strava, 'host')}</div>
+      <div style="display:grid;gap:22px;align-content:start">${tierCard(h)}${payoutPanel(paid)}<div class="panel"><h3>Session chats</h3>${threadList(me(), 'Confirm a player and a chat for that date opens here.')}</div><div class="panel"><h3>Your Strava</h3>${stravaPanel(h.strava, 'host')}</div>
       <div class="panel"><h3>Your dates</h3>${mine.map(e => `<div><div class="row"><b>${esc(e.title)}</b><button class="btn sm line" type="button" data-addclip="${e.id}">Add a clip</button></div>${e.slots.map(s => `<div class="row"><span class="small">${fmtDate(s[0])} · ${s[1]}</span><span class="small"><b>${s[3]}</b> of ${s[2]} booked</span></div>`).join('')}</div>`).join('')}</div></div>
     </div>
   </div></div>`;
@@ -677,6 +686,8 @@ document.addEventListener('click', e => {
   if (d.day) { app.days = app.days.includes(d.day) ? app.days.filter(x => x !== d.day) : [...app.days, d.day]; keepApp(); return render(); }
   if (t.matches('[data-newapp]')) { app = { ...app, sent: null, step: 0 }; keepApp(); return render(); }
   // host dashboard
+  if (t.matches('[data-policy]')) return policyDrawer();
+  if (t.matches('[data-taxdoc]')) return toast('Your 2026 tax statement arrives in January, ready for the tax office.');
   if (t.matches('[data-addslot]')) { slotDrawer(); $('#s-prev').innerHTML = `<b>${planPreview()}</b>`; return; }
   if (t.matches('[data-editprofile]')) return editDrawer();
   if (d.review) return reviewDrawer(d.review);
@@ -758,7 +769,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   const map = { js: 'strava', jn: 'name', je: 'email', jh: 'home' };
   if (map[t.id]) { draft[map[t.id]] = t.value; keepDraft(); const btn = $('#joinForm button[type=submit]'); const ok = draft.step === 3 ? !draft.strava || !!stravaId(draft.strava) : /\S+@\S+\.\S+/.test(draft.email) && draft.name.trim().length > 1; btn.disabled = !ok; if (draft.step === 3) btn.textContent = draft.strava ? 'Continue' : 'Skip for now'; return; }
-  if (t.dataset.a) { app[t.dataset.a] = t.value; keepApp(); const st = app.step; const ok = [app.name.trim() && app.city.trim(), app.sport && app.story.trim(), app.title.trim() && app.price, true, app.agree][st]; $('#appForm button[type=submit]').disabled = !ok; }
+  if (t.dataset.a) { app[t.dataset.a] = t.value; keepApp(); if (t.dataset.a === 'price') $('#takehome').textContent = takeHome(); const st = app.step; const ok = [app.name.trim() && app.city.trim(), app.sport && app.story.trim(), app.title.trim() && +app.price >= MIN_PRICE, true, app.agree][st]; $('#appForm button[type=submit]').disabled = !ok; }
 });
 document.addEventListener('submit', e => {
   if (e.target.id === 'editForm') { e.preventDefault(); return saveProfile(e.target); }
@@ -1115,9 +1126,9 @@ function actBar({ key, base = 0, clip = null, exp: e = null, owner = null }) {
 /* ---------- Host tiers: what a host gets for hosting well ---------- */
 // Thresholds mirror what players feel: enough sessions to trust, rating, quick replies, people coming back.
 const TIERS = [
-  { name: 'New host', need: [] , perk: 'Listed in Experiences, paid 2 days after each session.' },
-  { name: 'Trusted host', need: [['sessions', 10, 'sessions hosted'], ['rating', 4.7, 'rating or more'], ['reply', 2, 'hour usual reply or less']], perk: 'Higher in search, payouts the next morning.' },
-  { name: 'Top host', need: [['sessions', 40, 'sessions hosted'], ['rating', 4.85, 'rating or more'], ['repeat', 30, '% of players come back']], perk: 'Fee drops from 15% to 12%, your reels open the home page, first look at demand.' },
+  { name: 'New host', rate: 0.20, need: [], perk: 'Playcay takes 20%. Paid 3 days after each session.' },
+  { name: 'Trusted host', rate: 0.18, need: [['sessions', 10, 'sessions hosted'], ['rating', 4.7, 'rating or more'], ['reply', 2, 'hour usual reply or less']], perk: 'Playcay takes 18%. Higher in search, paid the next morning.' },
+  { name: 'Top host', rate: 0.16, need: [['sessions', 40, 'sessions hosted'], ['rating', 4.85, 'rating or more'], ['repeat', 30, '% of players come back']], perk: 'Playcay takes 16%. Your reels open the home page, first look at demand.' },
 ];
 function hostTier(h) {
   const v = { sessions: h.sessions, rating: hostRating(h), reply: parseFloat(h.track?.reply) || 24, repeat: h.track?.repeat || 0 };
@@ -1129,7 +1140,41 @@ function tierCard(h) {
   const { i, v, ok } = hostTier(h), next = TIERS[i + 1];
   const needs = list => list.map(n => { const [k, x, l] = n, pct = Math.max(0, Math.min(100, k === 'reply' ? (v[k] <= x ? 100 : x / v[k] * 100) : v[k] / x * 100)); return `<div class="need"><span class="small">${ok(n) ? '✓ ' : ''}${x}${k === 'repeat' ? '' : ' '}${l}</span><span class="tiny muted">now ${k === 'reply' ? v[k] + ' h' : v[k]}</span><i style="--p:${pct}%"></i></div>`; }).join('');
   return `<div class="panel tier"><div class="tier-h"><span class="tier-badge t${i}">${ICON.props}</span><div><span class="tiny muted">Your level</span><b>${TIERS[i].name}</b></div></div><p class="small">${TIERS[i].perk}</p>
-    ${next ? `<p class="tiny muted" style="margin-top:6px">To reach <b>${next.name}</b>: ${next.perk}</p>${needs(next.need)}` : `<p class="tiny muted" style="margin-top:6px">To keep it, checked every month on the last 90 days:</p>${needs(TIERS[i].need)}`}</div>`;
+    ${next ? `<p class="tiny muted" style="margin-top:6px">To reach <b>${next.name}</b>: ${next.perk}</p>${needs(next.need)}` : `<p class="tiny muted" style="margin-top:6px">To keep it, checked every month on the last 90 days:</p>${needs(TIERS[i].need)}`}<p class="tiny muted" style="margin-top:8px">Only sessions booked on Playcay count.</p></div>`;
+}
+
+/* ---------- Money lines: what the player pays, what the host receives (ECONOMICS v4) ---------- */
+function payout(h, r) {
+  const e = exp(r.expId), tier = TIERS[hostTier(h).i], [wh, whLabel] = TAX_WH[e.country] || TAX_WH.VN;
+  const add = e.addons.filter(a => r.addons.includes(a.id)).reduce((n, a) => n + a.price, 0);
+  const cut = e.price * tier.rate + add * ADDON_RATE, tax = (e.price + add) * wh, d = new Date(e.slots[r.slot][0] + 'T12:00:00');
+  d.setDate(d.getDate() + (hostTier(h).i ? 1 : 3));
+  return { e, r, add, tier, cut, tax, whLabel, net: e.price + add - cut - tax, on: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) };
+}
+function payoutPanel(list) {
+  if (!list.length) return `<div class="panel"><h3>Payouts</h3><p class="small muted">Confirm a player and their payout shows here: your price, Playcay’s share, the tax we pay for you, and the day it lands.</p></div>`;
+  return `<div class="panel"><h3>Payouts</h3>${list.map(p => { const pl = db.users.find(x => x.id === p.r.userId); return `<div class="payout"><b class="small">${esc(pl?.name.split(' ')[0] || 'Player')} · ${fmtDate(p.e.slots[p.r.slot][0])}</b>
+    <div class="row small"><span>Your price</span><span>${usd(p.e.price)}</span></div>${p.add ? `<div class="row small"><span>Add-ons</span><span>${usd(p.add)}</span></div>` : ''}
+    <div class="row small"><span>Playcay ${Math.round(p.tier.rate * 100)}% (${p.tier.name})</span><span>−${usd(p.e.price * p.tier.rate)}</span></div>${p.add ? `<div class="row small"><span>Playcay 15% of add-ons</span><span>−${usd(p.add * ADDON_RATE)}</span></div>` : ''}
+    <div class="row small"><span>Tax paid for you (${p.whLabel})</span><span>−${usd(p.tax)}</span></div>
+    <div class="row"><b>You receive on ${p.on}</b><b>${usd(p.net)}</b></div></div>`; }).join('')}
+    <button class="link small" type="button" data-taxdoc>Yearly tax statement</button></div>`;
+}
+function takeHome() {
+  const p = +app.price, [wh] = TAX_WH[app.country] || TAX_WH.VN;
+  if (!p) return 'Players pay your price plus Playcay’s service fee on its own line.';
+  if (p < MIN_PRICE) return `Sessions for travellers start at $${MIN_PRICE}.`;
+  return `Players pay ${usd(p)} + ${usd(svcFee(p))} service fee. As a New host you receive ${usd(p * (1 - TIERS[0].rate - wh))}, after Playcay 20% and the ${Math.round(wh * 1000) / 10}% tax we pay for you.`;
+}
+function policyDrawer() {
+  openDrawer(`<h2>Cancellation policy</h2><p class="small muted">The same for every session. The service fee covers secure payment, support and your session cover.</p>
+    <table class="policy"><thead><tr><th>When</th><th>You get back</th></tr></thead><tbody>${[
+      ['You cancel 7 days or more before', 'Everything'],
+      ['You cancel 7 days to 48 hours before', '50% of the session price'],
+      ['Under 48 hours, or you don’t show', 'Nothing; the host is paid'],
+      ['Bad weather, or under the host’s minimum 48 hours before', 'Moved for free, or everything back'],
+      ['The host cancels for another reason', 'Everything; it shows on their record'],
+    ].map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</tbody></table>`);
 }
 
 /* ---------- Host planner: demand first, then dates in one go ---------- */

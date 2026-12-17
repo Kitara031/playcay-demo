@@ -750,3 +750,12 @@ fieldset.field{border:0;padding:0;margin:0;min-width:0}fieldset.field legend{pad
 .bars button:hover i,.bars button:focus-visible i{background:var(--sun)}
 .bars b{font-size:13px}.bars span{font-size:12px;color:var(--muted)}
 .invite{background:var(--sun)}.invite .btn{background:var(--ink);color:var(--paper)}
+
+/* Money lines (ECONOMICS v4) */
+.payout{padding:10px 0;border-top:1px solid var(--line)}
+.payout:first-of-type{border-top:0}
+.payout .row{padding:3px 0}
+table.policy{width:100%;border-collapse:collapse;font-size:14px}
+table.policy th{text-align:left;font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.policy td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.payout .row > :last-child{white-space:nowrap}
