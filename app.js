@@ -179,7 +179,7 @@ function home() {
   </div></section>
 
   <section class="sunband">${prints(7, 'ink')}<div class="wrap closing">
-    <img src="brand/playcay-mark-onsun.svg" alt="" data-bounce>
+    <img class="tile" src="brand/playcay-icon.svg" alt="" data-bounce>
     <h2 data-split>Your next trip has<br>a team waiting.</h2>
     <p style="max-width:32em">Make your profile now. We tell you the day a host opens on your dates, and early players get first pick of seats.</p>
     <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#join">Create your player profile</a><a class="btn ghost" href="#become-host">Host in your town</a></div>
@@ -560,9 +560,9 @@ function brand() {
     <p class="tagline" style="color:var(--clay)">BRAND GUIDELINE · V1</p><h1 style="font-size:clamp(44px,6vw,84px);max-width:12ch">Playcay, the doorway to new teammates.</h1>
     <p class="muted" style="max-width:38em;margin:18px 0 40px">The mark is a P drawn as a doorway, with a shoe sole stepping through it. Travel, play, belong.</p>
     <h2 style="font-size:32px;margin-bottom:16px">Logo</h2>
-    <div class="logo-tiles"><div style="background:var(--cream)"><img src="brand/playcay-mark.svg" alt="Playcay mark on cream"></div><div style="background:var(--night)"><img src="brand/playcay-mark-light.svg" alt="Playcay mark on dark"></div><div style="background:var(--sun)"><img src="brand/playcay-mark-onsun.svg" alt="Playcay mark on sun, sole in white"></div>
+    <div class="logo-tiles"><div style="background:var(--cream)"><img src="brand/playcay-mark.svg" alt="Playcay mark on cream"></div><div style="background:var(--night)"><img src="brand/playcay-mark-light.svg" alt="Playcay mark on dark"></div><div style="background:var(--sun)"><img class="tile" src="brand/playcay-icon.svg" alt="Playcay app icon on sun"></div>
       <div style="background:var(--paper);grid-column:span 2"><img src="brand/playcay-wordmark.svg" alt="Playcay wordmark" style="max-height:80px"></div><div style="background:var(--ink)"><img src="brand/playcay-wordmark-light.svg" alt="Playcay wordmark on dark" style="max-height:60px"></div></div>
-    <p class="small muted" style="margin:12px 0 44px">Clear space: the height of the sole on every side. Smallest size: 24 px for the mark, 80 px wide for the wordmark. On photos, use the light version over the darker part of the image.</p>
+    <p class="small muted" style="margin:12px 0 44px">Clear space: the height of the sole on every side. Smallest size: 24 px for the mark, 80 px wide for the wordmark. On photos, use the light version over the darker part of the image. The colours never change: the doorway is ink or bone, the sole is always sun. So the logo never sits straight on sun; on sun, use the app icon tile.</p>
     <h2 style="font-size:32px;margin-bottom:16px">Colour</h2>
     <div class="swatches">${sw.map(([n, h, r]) => `<div class="sw"><div style="background:${h};${h === '#FFFFFF' || h === '#F4F2ED' ? 'box-shadow:inset 0 0 0 1px var(--line)' : ''}"></div><p><b>${n}</b>${h}<br><span class="muted">${r}</span></p></div>`).join('')}</div>
     <p class="small muted" style="margin:12px 0 44px">v2: the mark and wordmark are redrawn as vector SVG (one stroke weight, clean curves, any size), and the sole is brightened from mustard #DB9C02 to sun #FFB800 so the mark pops on dark and on photos; cream and rust are gone, light pages use a cool bone. Sun carries ink text only, never white.</p>
