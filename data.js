@@ -49,7 +49,7 @@ window.SEED = {
     { id: 'toluca', sport: 'hiking', country: 'MX', city: 'Nevado de Toluca', img: 'img/toluca.jpg', need: 30, have: 12 },
   ],
   users: [
-    { id: 'emma', name: 'Emma Carter', email: 'emma@example.com', home: 'San Diego, US', photo: null, role: 'player', joined: '2026-12-02',
+    { id: 'emma', follows: ['mai', 'linh'], name: 'Emma Carter', email: 'emma@example.com', home: 'San Diego, US', photo: null, role: 'player', joined: '2026-12-02',
       sports: { running: 'R3 · 5K 23–28', hiking: 'H2 · 10–18 km, 800 m up' }, strava: null,
       trips: [{ country: 'VN', month: '2027-01' }, { country: 'MX', month: '2027-03' }], stamps: [['running', 'Hà Nội']],
       history: [{ exp: 'hanoi-dawn', date: '2026-11-12', host: 'mai', note: 'Held a steady R3 pace and waited for the group at every light. Welcome back any time.' }], checked: { running: true } },
@@ -78,6 +78,13 @@ window.SEED = {
     { id: 'rv6', side: 'player', exp: 'oaxaca-sunday', date: '2026-11-29', name: 'Priya', country: 'UK', host: 'lucia', hostStars: 5, expStars: 5, tags: ['As described', 'Felt part of the crew'], text: 'Lucía’s friends adopted me for the day. Mezcal stop included, no pressure to drink.', photo: 'img/oaxaca.jpg', at: '2026-11-30' },
   ],
   // Photos a host adds after a session; players see them on their profile and on the experience.
+  // Short clips on experience and host pages. Sample clips are photo sequences; an uploaded clip is real video.
+  clips: [
+    { id: 'c1', exp: 'sapa-ridge', by: 'minh', kind: 'host', frames: ['img/sapa.jpg', 'img/hikers-peak.jpg', 'img/campfire.jpg'], caption: 'Terraces at 7 am, before the tour buses', secs: 22, at: '2026-11-21' },
+    { id: 'c2', exp: 'hanoi-dawn', by: 'mai', kind: 'host', frames: ['img/run-road.jpg', 'img/hero-run.jpg', 'img/food-vn.jpg'], caption: 'Hoàn Kiếm loop, then bún chả', secs: 18, at: '2026-11-12' },
+    { id: 'c3', exp: 'hanoi-dawn', by: 'linh', kind: 'player', frames: ['img/hero-run.jpg', 'img/run-road.jpg', 'img/food-vn.jpg'], caption: 'My first 5 am run in Hà Nội', secs: 15, at: '2026-11-13' },
+    { id: 'c4', exp: 'oaxaca-sunday', by: 'lucia', kind: 'host', frames: ['img/oaxaca.jpg', 'img/sierranorte.jpg', 'img/food-mx.jpg'], caption: 'Sunday car-free ride, mezcal stop optional', secs: 25, at: '2026-11-29' },
+  ],
   photos: [
     { exp: 'hanoi-dawn', date: '2026-11-12', src: 'img/run-road.jpg', by: 'mai' },
     { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/hikers-peak.jpg', by: 'minh' },
@@ -102,6 +109,7 @@ window.SEED = {
   ],
   requests: [
     { id: 'rq1', expId: 'sapa-ridge', slot: 0, userId: 'emma', addons: ['meal'], status: 'confirmed', created: '2026-12-10' },
+    { id: 'rq2', expId: 'oaxaca-sunday', slot: 0, userId: 'linh', addons: [], status: 'confirmed', created: '2026-12-14' },
   ],
   interests: { pickleball: { VN: 182, MX: 141 }, hiking: { VN: 236, MX: 198 }, running: { VN: 154, MX: 120 }, cycling: { VN: 97, MX: 88 } },
 };
