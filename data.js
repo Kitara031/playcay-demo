@@ -80,11 +80,26 @@ window.SEED = {
   // Photos a host adds after a session; players see them on their profile and on the experience.
   // Short clips on experience and host pages. Sample clips are photo sequences; an uploaded clip is real video.
   clips: [
-    { id: 'c1', exp: 'sapa-ridge', by: 'minh', kind: 'host', frames: ['img/sapa.jpg', 'img/hikers-peak.jpg', 'img/campfire.jpg'], caption: 'Terraces at 7 am, before the tour buses', secs: 22, at: '2026-11-21' },
-    { id: 'c2', exp: 'hanoi-dawn', by: 'mai', kind: 'host', frames: ['img/run-road.jpg', 'img/hero-run.jpg', 'img/food-vn.jpg'], caption: 'Hoàn Kiếm loop, then bún chả', secs: 18, at: '2026-11-12' },
-    { id: 'c3', exp: 'hanoi-dawn', by: 'linh', kind: 'player', frames: ['img/hero-run.jpg', 'img/run-road.jpg', 'img/food-vn.jpg'], caption: 'My first 5 am run in Hà Nội', secs: 15, at: '2026-11-13' },
-    { id: 'c4', exp: 'oaxaca-sunday', by: 'lucia', kind: 'host', frames: ['img/oaxaca.jpg', 'img/sierranorte.jpg', 'img/food-mx.jpg'], caption: 'Sunday car-free ride, mezcal stop optional', secs: 25, at: '2026-11-29' },
+    { id: 'c1', exp: 'sapa-ridge', by: 'minh', kind: 'host', src: 'clips/mk-114.mp4', caption: 'Terraces at 7 am, before the tour buses', secs: 19, props: 48, at: '2026-11-21' },
+    { id: 'c6', exp: 'sapa-ridge', by: 'minh', kind: 'host', src: 'clips/mk-43157.mp4', caption: 'The lunch stop. Worth the climb.', secs: 7, props: 22, at: '2026-11-02' },
+    { id: 'c7', exp: 'hagiang-pass', by: 'minh', kind: 'host', src: 'clips/mk-44340.mp4', caption: 'Hà Giang loop, day two', secs: 10, props: 35, at: '2026-10-19' },
+    { id: 'c2', exp: 'hanoi-dawn', by: 'mai', kind: 'host', src: 'clips/mk-40881.mp4', caption: 'Hoàn Kiếm loop at 5:30', secs: 13, props: 31, at: '2026-11-12' },
+    { id: 'c3', exp: 'hanoi-dawn', by: 'linh', kind: 'player', src: 'clips/mk-721.mp4', caption: 'My first 5 am run in Hà Nội', secs: 10, props: 12, at: '2026-11-13' },
+    { id: 'c4', exp: 'oaxaca-sunday', by: 'lucia', kind: 'host', src: 'clips/mk-44322.mp4', caption: 'Sunday car-free ride, mezcal stop optional', secs: 27, props: 27, at: '2026-11-29' },
+    { id: 'c5', exp: 'sierra-norte', by: 'lucia', kind: 'host', src: 'clips/mk-43155.mp4', caption: 'Village to village in the cloud forest', secs: 7, props: 19, at: '2026-11-08' },
   ],
+  // Comments on clips. A host's reply is marked; contact details are masked like in chats.
+  comments: [
+    { id: 'm1', clip: 'c1', by: 'linh', text: 'Is the descent slippery in March?', at: '2026-11-22' },
+    { id: 'm2', clip: 'c1', by: 'minh', text: 'Dry in March. Shoes with grip and you’re fine.', at: '2026-11-22' },
+    { id: 'm3', clip: 'c2', by: 'emma', text: 'This was the best start to any trip I’ve had.', at: '2026-11-13' },
+  ],
+  // Players with a trip in that place and month (sport-country → month → players): the host's planner shows it.
+  demand: {
+    'hiking-VN': { '2027-01': 34, '2027-02': 51, '2027-03': 62, '2027-04': 40 }, 'cycling-VN': { '2027-01': 18, '2027-02': 22, '2027-03': 29, '2027-04': 21 },
+    'running-VN': { '2027-01': 27, '2027-02': 31, '2027-03': 24, '2027-04': 19 }, 'hiking-MX': { '2027-01': 41, '2027-02': 38, '2027-03': 55, '2027-04': 33 },
+    'running-MX': { '2027-01': 15, '2027-02': 19, '2027-03': 23, '2027-04': 12 }, 'cycling-MX': { '2027-01': 20, '2027-02': 26, '2027-03': 31, '2027-04': 17 },
+  },
   photos: [
     { exp: 'hanoi-dawn', date: '2026-11-12', src: 'img/run-road.jpg', by: 'mai' },
     { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/hikers-peak.jpg', by: 'minh' },
