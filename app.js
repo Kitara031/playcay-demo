@@ -1,7 +1,7 @@
 {
 // Playcay prototype: one page, hash routes, a browser-local "database" seeded from data.js.
 // shortcut: localStorage stands in for Supabase (docs/BACKEND.md); the real build swaps db.get/save for API calls.
-const KEY = 'playcay.v4'; // v4: seed gained chats, alerts and a second player; old demo data starts fresh
+const KEY = 'playcay.v5'; // v5: seed gained reviews, session photos and saves; old demo data starts fresh
 const S = window.SEED;
 const clone = o => JSON.parse(JSON.stringify(o));
 let db;
@@ -94,12 +94,12 @@ const badge = () => `<span class="badge"><img src="brand/playcay-mark.svg" alt="
 function expCard(e) {
   const h = host(e.hostId), left = e.slots.reduce((n, s) => n + (s[2] - s[3] > 0 ? 1 : 0), 0);
   return `<a class="card rv" href="#exp-${e.id}">
-    <div class="ph"><img src="${e.img}" alt="${esc(e.title)}" loading="lazy"><div class="chips"><span class="chip">${SPORT[e.sport].name}</span><span class="chip sun">${esc(e.level)}</span></div></div>
+    <div class="ph"><img src="${e.img}" alt="${esc(e.title)}" loading="lazy">${heart(e)}<div class="chips"><span class="chip">${SPORT[e.sport].name}</span><span class="chip sun">${esc(e.level)}</span></div></div>
     <div class="host-line"><img class="face" src="${h.photo}" alt=""><div><b>${esc(h.name)}</b> <span class="muted small">· ${esc(e.city)}, ${FLAG[e.country]}</span></div></div>
     <h3>${esc(e.title)}</h3>
     <p class="local-tag">${esc(e.local)}</p>
     <div class="meta"><span>${e.km ? `${e.km} km · ${e.up.toLocaleString()} m up` : `${e.hours} h on court`}</span><b>${money(e.price)} <span class="muted small">/ person</span></b></div>
-    <span class="tiny muted">${left ? `${left} dates open` : 'Full: join the waitlist'}</span>
+    <span class="tiny muted">${left ? `${left} dates open` : 'Full: join the waitlist'}${e.saves ? ` · ${e.saves + (saved(me()).includes(e.id) ? 1 : 0)} saved` : ''}${playerReviews(r => r.exp === e.id).length ? ` · ★ ${(playerReviews(r => r.exp === e.id).reduce((n, r) => n + r.expStars, 0) / playerReviews(r => r.exp === e.id).length).toFixed(1)}` : ''}</span>
   </a>`;
 }
 function routeSvg(pts, id) {
@@ -134,7 +134,7 @@ function home() {
     <div class="wrap in">
       <h1 class="sl"><span class="sr">Hiking, running, cycling and pickleball with locals.</span>${HERO.map((h, i) => `<button type="button" class="sl-s" data-slide="${i}" aria-pressed="${!i}" aria-hidden="true" tabindex="-1">${h[1]}</button>`).join('')}<span class="sl-w" aria-hidden="true">with locals.</span></h1>
       <p class="lead">A verified local takes you along on the trail, road or court they’d be on anyway. Vietnam and Mexico first.</p>
-      <div class="cta"><a class="btn sun" href="#join">Create your player profile</a><a class="link light" href="#explore">See experiences →</a></div>
+      <div class="cta"><a class="btn sun" href="#join">Create your player profile</a><button class="link light" type="button" data-quiz>Find your trip in 3 taps →</button></div>
     </div>
     <p class="door-cap" id="doorCap">${HERO[0][2]}</p>
   </section>
@@ -216,7 +216,7 @@ function explore() {
   const list = db.experiences.filter(e => (filt.sport === 'all' || e.sport === filt.sport) && (filt.country === 'all' || e.country === filt.country) && (filt.month === 'all' || e.slots.some(s => s[0].startsWith(filt.month))));
   const seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button type="button" data-f="${k}" data-v="${v}" aria-pressed="${filt[k] === v}">${l}</button>`).join('')}</div>`;
   return `<div class="page"><div class="wrap">
-    <div class="page-head"><div><h1 style="font-size:clamp(40px,5vw,64px)">Experiences</h1><p class="muted">Hosted by verified locals. Prices are the host’s, per person.</p></div>${db.session.as === 'visitor' ? '<a class="btn sm sun" href="#join">Get matched to your level</a>' : ''}</div>
+    <div class="page-head"><div><h1 style="font-size:clamp(40px,5vw,64px)">Experiences</h1><p class="muted">Hosted by verified locals. Prices are the host’s, per person.</p></div><button class="btn sm sun" type="button" data-quiz>Find your trip in 3 taps</button></div>
     <div class="filters">${seg('sport', [['all', 'All sports'], ...Object.entries(SPORT).map(([k, s]) => [k, s.name])])}${seg('country', [['all', 'Both countries'], ['VN', 'Vietnam'], ['MX', 'Mexico']])}
       <label class="sr" for="fm">Month</label><select class="pill" id="fm"><option value="all">Any month</option>${['2027-01', '2027-02', '2027-03'].map(m => `<option value="${m}" ${filt.month === m ? 'selected' : ''}>${new Date(m + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</option>`).join('')}</select></div>
     ${list.length ? `<div class="grid3">${list.map(expCard).join('')}</div>`
@@ -254,13 +254,16 @@ function expView(id) {
       <div class="facts rv">${[e.km ? [e.km + ' km', 'Distance'] : [e.hours + ' h', 'On court'], e.up != null ? [e.up.toLocaleString() + ' m', 'Climb'] : [esc(e.level), 'DUPR range'], [e.hours + ' h', 'With the host'], [e.max, 'Players max']].map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
       ${routeSvg(e.route, e.id)}
       <h3 class="rv" style="margin-bottom:14px">Your host</h3>
-      <a class="panel rv" href="#host-${h.id}" style="text-decoration:none;grid-template-columns:72px 1fr;align-items:center"><img src="${h.photo}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover"><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>${esc(h.name)}</h3>${badge()}</div><p class="muted small">${h.sessions} sessions · ${h.rating} from players · ${esc(h.langs)}</p></div><p style="grid-column:1/-1">${esc(h.bio)}</p></a>
+      <a class="panel rv" href="#host-${h.id}" style="text-decoration:none;grid-template-columns:72px 1fr;align-items:center"><img src="${h.photo}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover"><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>${esc(h.name)}</h3>${badge()}</div><p class="muted small">${h.sessions} sessions · ★ ${hostRating(h)} from players · ${esc(h.langs)}</p></div><p style="grid-column:1/-1">${esc(h.bio)}</p></a>
+      ${(db.photos || []).some(x => x.exp === e.id) ? `<h3 class="rv" style="margin:34px 0 12px">From the trail</h3><div class="shots">${db.photos.filter(x => x.exp === e.id).map(x => `<img src="${x.src}" alt="" loading="lazy">`).join('')}</div>` : ''}
+      <h3 class="rv" style="margin:34px 0 12px">What players say</h3>${playerReviews(r => r.exp === e.id).length ? `<div class="rvws">${reviewCards(playerReviews(r => r.exp === e.id))}</div>` : `<p class="muted small">No reviews yet. Every player who plays this route is asked, and both sides show at once.</p>`}
       <h3 class="rv" style="margin:34px 0 12px">Good to know</h3>
       <ul class="rv soles"><li>Your level is checked against the host’s range before they confirm. If it is a stretch, they suggest a better date.</li><li>Weather call by the host the evening before. Moved for free, or refunded in full.</li><li>${e.addons.some(a => a.licence === 'missing') ? 'This host is still filing papers for a stay, so it is not offered yet.' : 'Meals and stays listed here have their papers on file with Playcay.'}</li></ul>
     </div>
     <aside class="side" id="book">
       ${mine ? `<h3>You’re on the list</h3><p><span class="status ${mine.status === 'confirmed' ? 'ok' : 'wait'}">${mine.status === 'confirmed' ? 'Confirmed by ' + esc(h.name) : 'Waiting for ' + esc(h.name)}</span></p><p class="muted small">${fmtDate(e.slots[mine.slot][0])} · ${e.slots[mine.slot][1]}</p><a class="btn" href="#me">Open my journey</a>` : `
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:600 30px var(--display)">${money(e.price)}</b><span class="muted small">per person</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:600 30px var(--display)">${money(e.price)}</b><span class="muted small">per person</span>${heart(e)}</div>
+      ${(() => { const fr = u ? playedWith(u).filter(o => db.requests.some(r => r.expId === e.id && r.userId === o.id && r.status !== 'declined')) : []; return fr.length || e.saves ? `<p class="proof small">${fr.length ? `<b>${esc(fr[0].name.split(' ')[0])}</b>, who you played with, is going. ` : ''}${e.saves ? `${e.saves} players saved this.` : ''}</p>` : ''; })()}
       <div class="lab" style="font-weight:700">Pick a date</div>
       <div class="slots">${e.slots.map((s, i) => { const left = s[2] - s[3]; return `<button class="slot" type="button" data-slot="${i}" aria-pressed="${pick.slot === i}" ${left ? '' : 'disabled'}><b>${fmtDate(s[0])} · ${s[1]}</b><span class="left">${left ? left + ' left of ' + s[2] : 'Full'}</span></button>`; }).join('')}</div>
       ${offered.length ? `<div><div class="lab" style="font-weight:700;margin-bottom:4px">Add from ${esc(h.name)}</div>${offered.map(a => `<label class="addon"><input type="checkbox" data-addon="${a.id}" ${pick.addons.includes(a.id) ? 'checked' : ''}><span>${esc(a.label)}${a.licence === 'verified' ? '<br><span class="tiny muted">Papers on file with Playcay</span>' : ''}</span><b>${money(a.price)}</b></label>`).join('')}</div>` : ''}
@@ -290,7 +293,7 @@ function hostView(id) {
       <img class="hp-face" src="${h.photo}" alt="${esc(h.name)}">
       <div><p class="hp-where">${esc(h.city)} · ${FLAG[h.country]}</p><h1>${esc(h.name)}</h1>${badge()}</div></div></header>
     <div class="wrap">
-      <div class="hp-stats">${[[h.sessions, 'sessions hosted'], [h.rating, 'from players'], [h.since, 'host since'], [h.langs.split(',').length, 'languages']].map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="hp-stats">${[[h.sessions, 'sessions hosted'], ['★ ' + hostRating(h), 'from players'], [h.since, 'host since'], [h.langs.split(',').length, 'languages']].map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join('')}</div>
       <div class="hp-grid">
         <div class="hp-main">
           <blockquote class="hp-story rv">“${esc(h.bio)}”</blockquote>
@@ -403,6 +406,7 @@ function meView() {
   const goals = [['1', 'First session with a host', got.size >= 1], ['2', 'Play two sports', new Set((u.stamps || []).map(s => s[0])).size >= 2], ['VN', 'A stamp in both countries', countries.size >= 2], ['5', 'Five places in your passport', got.size >= 5]];
   return `<div class="page"><div class="wrap">
     ${db.session.fresh ? `<div class="done-card rv" style="margin-bottom:22px"><div class="pass-head"><h2 style="font-size:clamp(28px,3.4vw,40px)">You’re in, ${esc(u.name.split(' ')[0])}.</h2><img src="brand/playcay-mark-light.svg" alt="" style="width:56px"></div><p>${matches.length ? `${matches.length} hosts already match your sports and trip.` : 'No host matches yet. We email you the day one opens.'} Players who complete their profile get confirmed about twice as often.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sun sm" href="#explore">See your matches</a><button class="btn ghost sm" type="button" data-invite>Invite a teammate</button></div></div>` : ''}
+    ${toReview(u).map(x => `<div class="nudge rv"><img src="${exp(x.exp).img}" alt=""><div><b>How was ${esc(exp(x.exp).title)}?</b><span class="small muted">${fmtDate(x.date)} with ${esc(host(x.host).name)}. Your review helps the next player pick, and shows next to ${esc(host(x.host).name)}’s note about you.</span></div><button class="btn sm sun" type="button" data-review="${x.exp}|${x.date}">Review the day</button></div>`).join('')}
     <section class="pp">
       <div class="pp-face">${u.photo ? `<img src="${u.photo}" alt="">` : `<span>${esc(initials(u.name))}</span>`}</div>
       <div class="pp-who"><p class="hp-where">My journey · ${esc(u.home || 'Home city not set')}</p><h1>${esc(u.name)}</h1><button class="btn sm ghost pp-edit" type="button" data-editprofile>Edit profile</button>
@@ -416,8 +420,9 @@ function meView() {
           <div class="passport">${places.map(p => got.has(p) ? `<button class="stamp got" type="button" data-stamp="${esc(p)}">${esc(p)}</button>` : `<div class="stamp">${esc(p)}</div>`).join('')}</div>
           <p class="tiny" style="opacity:.7;margin:12px 0 0">A host stamps it when you play. Tap a stamp to see that session.</p></div>
         <div class="panel"><h3>Played with Playcay</h3>${historyList(u.history, 'Your first session shows here, with a line from your host. Hosts read this before they confirm you.')}</div>
-        <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId); return `<div class="row"><a href="#exp-${e.id}" style="text-decoration:none"><b>${esc(e.title)}</b><br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${e.slots[r.slot][1]} · with ${esc(host(e.hostId).name)}</span></a><span class="status ${{ confirmed: 'ok', requested: 'wait', declined: 'no', done: 'ok' }[r.status]}">${{ confirmed: 'Confirmed', requested: 'Waiting for host', declined: 'Host suggests another date', done: 'Played · stamped' }[r.status]}</span></div>`; }).join('')
+        <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId); return `<div class="row"><a href="#exp-${e.id}" style="text-decoration:none"><b>${esc(e.title)}</b><br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${e.slots[r.slot][1]} · with ${esc(host(e.hostId).name)}</span></a>${r.status === 'confirmed' ? `<a class="btn sm sun" href="#trip-${r.id}">Get ready</a>` : `<span class="status ${{ requested: 'wait', declined: 'no', done: 'ok' }[r.status]}">${{ requested: 'Waiting for host', declined: 'Host suggests another date', done: 'Played · stamped' }[r.status]}</span>`}</div>`; }).join('')
           : `<p class="muted">Nothing booked yet. ${matches.length} experiences match you right now.</p><a class="btn sm" href="#explore" style="justify-self:start">Find a date</a>`}</div>
+        ${saved(u).length ? `<div class="panel"><h3>Saved</h3><p class="small muted">We tell you when these open a date that fits your trip.</p><div class="rail">${saved(u).map(exp).filter(Boolean).map(expCard).join('')}</div></div>` : ''}
         <div class="panel"><h3>Matched to you</h3><div class="rail">${(matches.length ? matches : db.experiences.slice(0, 3)).map(expCard).join('')}</div></div>
       </div>
       <div style="display:grid;gap:22px;align-content:start">
@@ -495,7 +500,7 @@ function hostDash() {
     <div class="page-head"><div class="host-line"><img class="face" src="${h.photo}" alt="" style="width:64px;height:64px"><div><h1 style="font-size:clamp(34px,4vw,52px)">Hi ${esc(h.name)}</h1>${badge()}</div></div><button class="btn sun" type="button" data-addslot>Open a new date</button></div>
     <div class="kpis">${[[reqs.filter(r => r.status === 'requested').length, 'Requests to answer'], [mine.reduce((n, e) => n + e.slots.filter(s => s[0] >= '2027-01-01').length, 0), 'Open dates'], ['$' + earned, 'Confirmed earnings'], [h.rating, 'Player rating']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
     <div class="dash">
-      <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<div class="row" style="flex-wrap:wrap"><div><a href="#player-${p?.id}"><b>${esc(p?.name.split(' ')[0] || 'Player')}</b></a> · ${esc(e.title)}<br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${Object.entries(p?.sports || {}).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(', ')} · ${(p?.history || []).length} Playcay ${(p?.history || []).length === 1 ? 'session' : 'sessions'}${p?.strava ? ` · <a class="strava-a" href="${esc(stravaHref(p.strava))}" target="_blank" rel="noopener noreferrer">Strava${p.strava.verified ? ' ✓' : ''} ↗</a>` : ''}${r.addons.length ? ' · + ' + r.addons.join(', ') : ''}</span></div>${r.status === 'requested' ? `<div class="acts-row"><button class="btn sm" type="button" data-rq="${r.id}" data-to="confirmed">Confirm</button><button class="btn sm ghost" type="button" data-rq="${r.id}" data-to="declined">Suggest another date</button></div>` : r.status === 'confirmed' ? `<button class="btn sm sun" type="button" data-rq="${r.id}" data-to="done">Mark played + check level</button>` : `<span class="status ${r.status === 'done' ? 'ok' : 'no'}">${r.status === 'done' ? 'Played' : 'Date suggested'}</span>`}</div>`; }).join('') : '<p class="muted">No requests yet. Players see your dates in Experiences.</p>'}</div>
+      <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<div class="row" style="flex-wrap:wrap"><div><a href="#player-${p?.id}"><b>${esc(p?.name.split(' ')[0] || 'Player')}</b></a> · ${esc(e.title)}<br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${Object.entries(p?.sports || {}).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(', ')} · ${(p?.history || []).length} Playcay ${(p?.history || []).length === 1 ? 'session' : 'sessions'}${p?.strava ? ` · <a class="strava-a" href="${esc(stravaHref(p.strava))}" target="_blank" rel="noopener noreferrer">Strava${p.strava.verified ? ' ✓' : ''} ↗</a>` : ''}${r.addons.length ? ' · + ' + r.addons.join(', ') : ''}</span></div>${r.status === 'requested' ? `<div class="acts-row"><button class="btn sm" type="button" data-rq="${r.id}" data-to="confirmed">Confirm</button><button class="btn sm ghost" type="button" data-rq="${r.id}" data-to="declined">Suggest another date</button></div>` : r.status === 'confirmed' ? `<button class="btn sm sun" type="button" data-hostreview="${r.id}">Mark played and review</button>` : `<span class="status ${r.status === 'done' ? 'ok' : 'no'}">${r.status === 'done' ? 'Played' : 'Date suggested'}</span>`}</div>`; }).join('') : '<p class="muted">No requests yet. Players see your dates in Experiences.</p>'}</div>
       <div style="display:grid;gap:22px;align-content:start"><div class="panel"><h3>Session chats</h3>${threadList(me(), 'Confirm a player and a chat for that date opens here.')}</div><div class="panel"><h3>Your Strava</h3>${stravaPanel(h.strava, 'host')}</div>
       <div class="panel"><h3>Your dates</h3>${mine.map(e => `<div><b>${esc(e.title)}</b>${e.slots.map(s => `<div class="row"><span class="small">${fmtDate(s[0])} · ${s[1]}</span><span class="small"><b>${s[3]}</b> of ${s[2]} booked</span></div>`).join('')}</div>`).join('')}</div></div>
     </div>
@@ -591,7 +596,7 @@ function render() {
   renderBar(r); renderTrail(r); setOver(overHero && scrollY < 40);
   if (!r.startsWith('exp-')) pick = { slot: null, addons: [] };
   if (r !== 'me' && db.session.fresh) { delete db.session.fresh; save(); }
-  view.innerHTML = r === 'home' ? home() : r === 'explore' ? explore() : r === 'unlock' ? unlock() : r.startsWith('exp-') ? expView(r.slice(4)) : r.startsWith('host-') && !['host-apply', 'host-dash'].includes(r) ? hostView(r.slice(5)) : r.startsWith('player-') ? playerView(r.slice(7)) : r === 'inbox' ? inboxView() : r.startsWith('chat-') ? chatView(r.slice(5)) : r === 'join' ? join() : r === 'me' ? meView() : r === 'become-host' ? becomeHost() : r === 'host-apply' ? apply() : r === 'host-dash' ? hostDash() : r === 'admin' ? admin() : r === 'brand' ? brand() : notFound();
+  view.innerHTML = r === 'home' ? home() : r === 'explore' ? explore() : r === 'unlock' ? unlock() : r.startsWith('exp-') ? expView(r.slice(4)) : r.startsWith('host-') && !['host-apply', 'host-dash'].includes(r) ? hostView(r.slice(5)) : r.startsWith('player-') ? playerView(r.slice(7)) : r === 'inbox' ? inboxView() : r.startsWith('trip-') ? tripView(r.slice(5)) : r.startsWith('chat-') ? chatView(r.slice(5)) : r === 'join' ? join() : r === 'me' ? meView() : r === 'become-host' ? becomeHost() : r === 'host-apply' ? apply() : r === 'host-dash' ? hostDash() : r === 'admin' ? admin() : r === 'brand' ? brand() : notFound();
   if (r === 'inbox' || r.startsWith('chat-')) renderBar(r); // reading marks things seen, so the count updates after the page
   if (r.startsWith('exp-')) { const s = $('#sum'); if (s) s.innerHTML = sumHtml(exp(r.slice(4))); const p = $('.route path.line'); if (p) p.style.setProperty('--len', Math.ceil(p.getTotalLength())); }
   document.body.classList.toggle('has-sticky', r.startsWith('exp-'));
@@ -663,6 +668,18 @@ document.addEventListener('click', e => {
   // host dashboard
   if (t.matches('[data-addslot]')) return slotDrawer();
   if (t.matches('[data-editprofile]')) return editDrawer();
+  if (d.review) return reviewDrawer(d.review);
+  if (d.hostreview) return hostReviewDrawer(db.requests.find(x => x.id === d.hostreview));
+  if (t.matches('[data-quiz]')) { quiz = { sport: null, level: null, month: 'any' }; return quizDrawer(); }
+  if (d.qsport) { quiz.sport = d.qsport; return quizDrawer(); }
+  if (d.qlevel) { quiz.level = d.qlevel; return quizDrawer(); }
+  if (d.qmonth) { quiz.month = d.qmonth; return quizDrawer(); }
+  if (t.matches('[data-qback]')) { quiz = quiz.level ? { sport: quiz.sport, level: null, month: 'any' } : { sport: null, level: null, month: 'any' }; return quizDrawer(); }
+  if (t.matches('[data-qjoin]')) { draft.sports = [quiz.sport]; draft.levels = { [quiz.sport]: quiz.level }; if (quiz.month !== 'any') draft.month = quiz.month; draft.step = 2; keepDraft(); closeDrawer(); location.hash = 'join'; return toast('Saved your sport and level. Three quick steps to go.'); }
+  if (d.save) { e.preventDefault(); const u = me(); if (!u) { toast('Make your profile to save trips. We tell you when they open a date.'); location.hash = 'join'; return; }
+    const sv = saved(u), on = sv.includes(d.save); on ? sv.splice(sv.indexOf(d.save), 1) : sv.push(d.save); save(); render(); return toast(on ? 'Removed from saved.' : 'Saved. We tell you when it opens a date that fits your trip.'); }
+  if (d.ics) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsFor(db.requests.find(x => x.id === d.ics))], { type: 'text/calendar' })); a.download = 'playcay-trip.ics'; a.click(); return toast('Calendar file downloading.'); }
+  if (t.matches('[data-gpx]')) return toast('Prototype: the host’s GPX downloads here, ready for your watch.');
   if (d.stamp) return stampDrawer(d.stamp);
   if (d.dm) { const o = db.users.find(x => x.id === d.dm); if (!o || !playedWith(me()).includes(o)) return toast('You can message people after you play a session together.'); return openThread('dm', [o.id]); }
   if (d.crew) { const o = db.users.find(x => x.id === d.crew); return openThread('crew', [o.id], { name: `${me().name.split(' ')[0]} & ${o.name.split(' ')[0]}`, msgs: [{ from: 'sys', text: 'Crew started. Invite up to 8 friends, pick a date, and everyone books their own seat.', at: new Date().toISOString() }] }); }
@@ -701,6 +718,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'fm') { filt.month = t.value; return render(); }
+  if (t.dataset.pack) { const q = db.requests.find(x => x.id === t.dataset.pack), i = +t.value; q.packed = t.checked ? [...new Set([...(q.packed || []), i])] : (q.packed || []).filter(x => x !== i); save(); $('#packn').textContent = `${q.packed.length} of ${PACK[exp(q.expId).sport].length} packed`; return; }
   if (t.dataset.addon) { const id = t.dataset.addon; pick.addons = t.checked ? [...pick.addons, id] : pick.addons.filter(x => x !== id); const r = location.hash.slice(5); $('#sum').innerHTML = sumHtml(exp(r)); return; }
   if (t.id === 'jm') { draft.month = t.value; keepDraft(); return; }
   if (t.dataset.chk) { const a = db.hostApps.find(x => x.id === $('#drawer').dataset.app); a.checks[t.dataset.chk] = t.checked; if (a.status === 'submitted') a.status = 'in_review'; save(); appDrawer(a.id); render(); return; }
@@ -716,6 +734,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('submit', e => {
   if (e.target.id === 'editForm') { e.preventDefault(); return saveProfile(e.target); }
+  if (e.target.id === 'reviewForm') { e.preventDefault(); return saveReview(e.target); }
+  if (e.target.id === 'hostReviewForm') { e.preventDefault(); return saveHostReview(e.target); }
   if (e.target.id === 'chatForm') {
     e.preventDefault(); const u = me(), t2 = db.threads.find(x => x.id === e.target.dataset.t), [text, hid] = mask($('#cm').value.trim()); if (!text) return;
     t2.msgs.push({ from: myId(u), text, at: new Date().toISOString() }); save(); render(); $('.msgs')?.lastElementChild?.scrollIntoView({ block: 'end' });
@@ -742,7 +762,7 @@ document.addEventListener('submit', e => {
   }
   if (e.target.id === 'slotForm') {
     const ex = exp($('#s-e').value); ex.slots.push([$('#s-d').value, $('#s-t').value, +$('#s-c').value, 0]); ex.slots.sort((a, b) => a[0].localeCompare(b[0]));
-    const fits = db.users.filter(p => p.sports[ex.sport] && p.trips.some(t => t.country === ex.country && t.month === $('#s-d').value.slice(0, 7)));
+    const fits = db.users.filter(p => (p.sports[ex.sport] && p.trips.some(t => t.country === ex.country && t.month === $('#s-d').value.slice(0, 7))) || (p.saved || []).includes(ex.id));
     fits.forEach(p => (db.alerts ||= []).push({ id: 'a' + Date.now().toString(36) + p.id, user: p.id, text: `${host(ex.hostId).name} opened ${fmtDate($('#s-d').value)} on ${ex.title}. It matches your trip.`, href: '#exp-' + ex.id, at: new Date().toISOString().slice(0, 10), read: false }));
     save(); closeDrawer(); toast(fits.length ? `Date published. ${fits.length} ${fits.length === 1 ? 'player' : 'players'} with a matching trip got an alert.` : 'Date published. Players get an alert when it matches their trip.'); return render();
   }
@@ -824,6 +844,130 @@ function joinBookingChat(q) {
   if (!t) { t = { id: 't' + Date.now().toString(36), kind: 'booking', expId: q.expId, slot: q.slot, hostId: e.hostId, members: [], msgs: [] }; db.threads.push(t); }
   if (!t.members.includes(p.id)) { t.members.push(p.id); t.msgs.push({ from: 'sys', text: `${host(e.hostId).name} confirmed ${p.name.split(' ')[0]} for ${fmtDate(e.slots[q.slot][0])}.`, at: new Date().toISOString() }); }
 }
+
+/* ---------- Reviews (two-way, shown when both sides are in or after 14 days) ---------- */
+const TAGS = ['As described', 'Pace fit my level', 'Felt part of the crew', 'Great route', 'Good food stop'];
+const REVEAL_DAYS = 14; // a side shows alone after two weeks so one silent side can't hide the other
+const revs = () => (db.reviews ||= []);
+const sideOf = (side, ex, date, user) => revs().find(r => r.side === side && r.exp === ex && r.date === date && r.user === user);
+function shown(r) {
+  if (!r.user) return true; // reviews written before two-way reviews existed
+  const other = sideOf(r.side === 'player' ? 'host' : 'player', r.exp, r.date, r.user);
+  return !!other || (Date.now() - new Date(r.date + 'T12:00')) / 864e5 > REVEAL_DAYS;
+}
+const playerReviews = f => revs().filter(r => r.side === 'player' && f(r) && shown(r)).sort((a, b) => b.at.localeCompare(a.at));
+const stars = n => `<span class="stars" aria-label="${n} of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+function hostRating(h) {
+  const rs = playerReviews(r => r.host === h.id);
+  const added = rs.filter(r => r.user); // seed rating already counts the older ones
+  return added.length ? +((h.rating * h.sessions + added.reduce((n, r) => n + r.hostStars, 0)) / (h.sessions + added.length)).toFixed(2) : h.rating;
+}
+function reviewCards(list) {
+  return list.map(r => { const who = r.user ? db.users.find(x => x.id === r.user) : null;
+    return `<figure class="rvw panel">${r.photo ? `<img src="${r.photo}" alt="" loading="lazy">` : ''}<div>${stars(r.expStars ?? r.hostStars)}<blockquote>${esc(r.text)}</blockquote>
+      ${r.tags?.length ? `<div class="tagrow">${r.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+      <figcaption class="small muted">${esc(who ? who.name.split(' ')[0] : r.name)}${who ? '' : ', ' + esc(r.country)} · ${new Date(r.date + 'T12:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</figcaption></div></figure>`; }).join('');
+}
+// Sessions this player played but hasn't reviewed yet.
+const toReview = u => (u.history || []).filter(x => !sideOf('player', x.exp, x.date, u.id));
+function reviewDrawer(key) {
+  const [ex, date] = key.split('|'), e = exp(ex), h = host(e.hostId);
+  const starRow = (name, label) => `<fieldset class="field"><legend class="lab">${label}</legend><div class="starpick" role="radiogroup">${[5, 4, 3, 2, 1].map(n => `<label><input type="radio" name="${name}" value="${n}" required><span aria-hidden="true">★</span><span class="sr">${n} stars</span></label>`).join('')}</div></fieldset>`;
+  openDrawer(`<p class="hp-where">${fmtDate(date)}</p><h2 style="font-size:32px">How was ${esc(e.title)}?</h2>
+    <form id="reviewForm" data-key="${key}" style="display:grid;gap:18px">
+      ${starRow('hs', `${esc(h.name)}, your host`)}${starRow('es', 'The route and the day')}
+      <fieldset class="field"><legend class="lab">What was true?</legend><div class="tagpick">${TAGS.map(t => `<label><input type="checkbox" value="${esc(t)}"><span>${esc(t)}</span></label>`).join('')}</div></fieldset>
+      <div class="field"><label for="rv-t">A few words for the next player</label><textarea id="rv-t" rows="3" maxlength="500" required placeholder="What should they know?"></textarea></div>
+      <div class="field"><label for="rv-p">A photo from the day</label><input id="rv-p" type="file" accept="image/*"><span class="hint">Optional. It shows with your review.</span></div>
+      <div class="field"><label for="rv-x">Just for Playcay</label><textarea id="rv-x" rows="2" maxlength="500" placeholder="Anything we should know. ${esc(h.name)} won’t see this."></textarea></div>
+      <p class="tiny muted">${esc(h.name)} reviews you too. Both show once you’ve both written, or in ${REVEAL_DAYS} days.</p>
+      <div class="acts-row"><button class="btn sun" type="submit">Send review</button><button class="btn ghost" type="button" data-close>Later</button></div>
+    </form>`);
+}
+async function saveReview(f) {
+  const u = me(), [ex, date] = f.dataset.key.split('|'), e = exp(ex), file = $('#rv-p', f).files[0];
+  let photo = null; if (file) { try { photo = await shrinkPhoto(file); } catch { return toast('That photo didn’t open. Try a JPG or PNG.'); } }
+  revs().push({ id: 'rv' + Date.now().toString(36), side: 'player', exp: ex, date, user: u.id, host: e.hostId, hostStars: +f.hs.value, expStars: +f.es.value,
+    tags: $$('.tagpick input:checked', f).map(x => x.value), text: $('#rv-t', f).value.trim(), photo, private: $('#rv-x', f).value.trim(), at: new Date().toISOString().slice(0, 10) });
+  save(); closeDrawer(); render(); toast(sideOf('host', ex, date, u.id) ? 'Thanks. Your review is live, next to ' + host(e.hostId).name + '’s.' : 'Thanks. It shows once ' + host(e.hostId).name + ' has reviewed you too.');
+}
+// Host side: marking a session played is the review. The note becomes the player's Playcay history line.
+function hostReviewDrawer(q) {
+  const e = exp(q.expId), p = db.users.find(x => x.id === q.userId), sp = SPORT[e.sport];
+  openDrawer(`<p class="hp-where">${fmtDate(e.slots[q.slot][0])} · ${esc(e.title)}</p><h2 style="font-size:32px">How did ${esc(p.name.split(' ')[0])} play?</h2>
+    <form id="hostReviewForm" data-rq="${q.id}" style="display:grid;gap:18px">
+      <div class="field"><label for="hr-l">${sp.name} level you saw</label><select id="hr-l">${sp.scale.map(l => `<option ${p.sports[e.sport]?.startsWith(l.split(' · ')[0]) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><span class="hint">This becomes “Checked by host” on their profile.</span></div>
+      <div class="two"><label class="addon"><input type="checkbox" id="hr-o" checked><span>On time</span></label><label class="addon"><input type="checkbox" id="hr-a" checked><span>I’d play with them again</span></label></div>
+      <div class="field"><label for="hr-n">One line for their Playcay history</label><textarea id="hr-n" rows="2" maxlength="200" required placeholder="What other hosts should know"></textarea></div>
+      <div class="field"><label for="hr-p">Photos from the session</label><input id="hr-p" type="file" accept="image/*" multiple><span class="hint">Players get them on their profile. Shown on your experience too.</span></div>
+      <div class="acts-row"><button class="btn sun" type="submit">Mark played</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+    </form>`);
+}
+async function saveHostReview(f) {
+  const q = db.requests.find(x => x.id === f.dataset.rq), e = exp(q.expId), p = db.users.find(x => x.id === q.userId), date = e.slots[q.slot][0];
+  const shots = []; for (const file of [...$('#hr-p', f).files].slice(0, 6)) { try { shots.push(await shrinkPhoto(file)); } catch { return toast('A photo didn’t open. Try JPG or PNG.'); } }
+  const note = $('#hr-n', f).value.trim(), level = $('#hr-l', f).value;
+  q.status = 'done';
+  (p.stamps ||= []).push([e.sport, e.city]); (p.checked ||= {})[e.sport] = true; p.sports[e.sport] = level;
+  (p.history ||= []).unshift({ exp: e.id, date, host: e.hostId, note });
+  revs().push({ id: 'rv' + Date.now().toString(36), side: 'host', exp: e.id, date, user: p.id, host: e.hostId, level, onTime: $('#hr-o', f).checked, again: $('#hr-a', f).checked, note, at: new Date().toISOString().slice(0, 10) });
+  shots.forEach(src => (db.photos ||= []).push({ exp: e.id, date, src, by: e.hostId }));
+  (db.alerts ||= []).push({ id: 'a' + Date.now().toString(36), user: p.id, text: `${host(e.hostId).name} stamped your passport for ${e.title}${shots.length ? ' and added photos' : ''}. Tell the next player how it was.`, href: '#me', at: new Date().toISOString().slice(0, 10), read: false });
+  save(); closeDrawer(); render(); toast('Played and stamped. ' + p.name.split(' ')[0] + ' gets your note and is asked to review the day.');
+}
+
+/* ---------- Find your trip: three taps before any sign-up ---------- */
+let quiz = { sport: null, level: null, month: 'any' };
+function quizDrawer() {
+  const sp = quiz.sport && SPORT[quiz.sport];
+  const res = quiz.sport ? db.experiences.filter(e => e.sport === quiz.sport && (quiz.month === 'any' || e.slots.some(x => x[0].startsWith(quiz.month)))) : [];
+  const fits = e => !quiz.level || e.level.includes(quiz.level.split(' · ')[0]) || e.level.includes(quiz.level.split(' ')[0]);
+  openDrawer(`<p class="hp-where">Find your trip</p><h2 style="font-size:32px">${!quiz.sport ? 'What do you play?' : !quiz.level ? 'How do you play it?' : 'When are you going?'}</h2>
+    <div class="quiz-steps"><i class="${quiz.sport ? 'on' : ''}"></i><i class="${quiz.level ? 'on' : ''}"></i><i class="${quiz.level ? 'on' : ''}"></i></div>
+    ${!quiz.sport ? `<div class="quiz-grid">${Object.entries(SPORT).map(([k, x]) => `<button type="button" data-qsport="${k}"><img src="${x.img}" alt=""><b>${x.name}</b></button>`).join('')}</div>`
+    : !quiz.level ? `<div class="lvl-opts">${sp.scale.map(l => { const [c, d] = l.split(' · '); return `<button type="button" data-qlevel="${esc(l)}"><b>${esc(c)}</b>${d ? `<span>${esc(d)}</span>` : ''}</button>`; }).join('')}</div><button class="link small" type="button" data-qback>← Change sport</button>`
+    : `<div class="lvl-opts" role="group" aria-label="Month">${[['any', 'Any time'], ['2027-01', 'January'], ['2027-02', 'February'], ['2027-03', 'March']].map(([v, l]) => `<button type="button" data-qmonth="${v}" aria-pressed="${quiz.month === v}"><b>${l}</b></button>`).join('')}</div>
+      <h3 style="margin-top:6px">${res.length ? `${res.length} ${res.length === 1 ? 'trip' : 'trips'} for you` : 'No host for that mix yet'}</h3>
+      ${res.length ? res.map(e => `<a class="qres" href="#exp-${e.id}" data-close><img src="${e.img}" alt=""><span><b>${esc(e.title)}</b><span class="small muted">${esc(e.city)}, ${FLAG[e.country]} · ${money(e.price)} · level ${esc(e.level)}</span><span class="tiny ${fits(e) ? 'ok' : 'muted'}">${fits(e) ? '✓ Your level fits' : 'Check the level with the host'}</span></span></a>`).join('')
+        : `<p class="muted small">Add your name and we tell you the day a host opens. Most places open at 30 players.</p><a class="btn sm" href="#unlock" data-close>See what opens next</a>`}
+      ${me() ? '' : `<button class="btn sun" type="button" data-qjoin>Save this and make my profile</button>`}
+      <button class="link small" type="button" data-qback>← Start over</button>`}`);
+}
+
+/* ---------- Trip prep: a reason to open Playcay every day before you go ---------- */
+const PACK = { hiking: ['Shoes with grip', 'Rain jacket', '2 L of water', 'Snacks for the climb', 'Cash for the market'], running: ['Running shoes', 'Light layer for 5 am', 'Water bottle', 'Change of shirt for breakfast'],
+  cycling: ['Helmet', 'Spare tube', 'Lights', 'Gloves', '2 bottles'], pickleball: ['Court shoes', 'Paddle (or borrow one)', 'Water', 'Towel'] };
+function tripView(id) {
+  const u = me(), q = db.requests.find(r => r.id === id);
+  if (!u || !q || q.userId !== u.id) return gate('This trip page is for the player who booked it.', 'me', 'Your journey');
+  const e = exp(q.expId), h = host(e.hostId), [date, time] = e.slots[q.slot], days = Math.ceil((new Date(date + 'T' + time) - Date.now()) / 864e5);
+  const crew = db.requests.filter(r => r.expId === q.expId && r.slot === q.slot && r.status === 'confirmed' && r.userId !== u.id).map(r => db.users.find(x => x.id === r.userId)).filter(Boolean);
+  const t = (db.threads || []).find(x => x.kind === 'booking' && x.expId === q.expId && x.slot === q.slot);
+  const done = (q.packed ||= []);
+  return `<div class="page"><div class="wrap" style="max-width:900px">
+    <a class="link small" href="#me">← Your journey</a>
+    <section class="trip-hero"><img src="${e.img}" alt=""><div><p class="hp-where">${fmtDate(date)} · ${time}</p><h1>${esc(e.title)}</h1><p class="countdown"><b>${Math.max(days, 0)}</b> ${days === 1 ? 'day' : 'days'} to go</p></div></section>
+    <div class="dash">
+      <div style="display:grid;gap:22px;align-content:start">
+        <div class="panel"><h3>Meet</h3><p>${esc(e.meet || (e.city + ', the point ' + h.name + ' sends in the chat'))} at ${time}</p><p class="small muted">${h.name} makes the weather call the evening before. Moved for free, or refunded in full.</p>
+          <div class="acts-row">${t ? `<a class="btn sm sun" href="#chat-${t.id}">Open the session chat</a>` : ''}<button class="btn sm line" type="button" data-ics="${q.id}">Add to calendar</button></div></div>
+        <div class="panel"><h3>Pack</h3>${PACK[e.sport].map((x, i) => `<label class="pack"><input type="checkbox" data-pack="${q.id}" value="${i}" ${done.includes(i) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}
+          <p class="tiny muted" id="packn" aria-live="polite">${done.length} of ${PACK[e.sport].length} packed</p></div>
+      </div>
+      <div style="display:grid;gap:22px;align-content:start">
+        <div class="panel"><h3>Your crew</h3><div class="pw">${face(h)}<div><b>${esc(h.name)}</b><span class="tiny muted">Your host</span></div></div>
+          ${crew.map(c => `<div class="pw">${face(c)}<div><a href="#player-${c.id}"><b>${esc(c.name.split(' ')[0])}</b></a><span class="tiny muted">${Object.entries(c.sports).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(' · ')}</span></div></div>`).join('') || '<p class="small muted">You’re the first to book this date. Others show here when the host confirms them.</p>'}</div>
+        <div class="panel"><h3>The route</h3>${routeSvg(e.route, 'trip-' + e.id)}<button class="btn sm line" type="button" data-gpx>Download GPX</button></div>
+      </div>
+    </div>
+  </div></div>${footer()}`;
+}
+function icsFor(q) {
+  const e = exp(q.expId), [d, t] = e.slots[q.slot], stamp = (d + 'T' + t).replace(/[-:]/g, '') + '00';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Playcay//Prototype//EN', 'BEGIN:VEVENT', 'UID:' + q.id + '@playcay.co', 'DTSTART:' + stamp, 'SUMMARY:' + e.title + ' with ' + host(e.hostId).name, 'LOCATION:' + e.city, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+const saved = u => u ? (u.saved ||= []) : [];
+const heart = e => `<button class="heart" type="button" data-save="${e.id}" aria-pressed="${saved(me()).includes(e.id)}" aria-label="${saved(me()).includes(e.id) ? 'Saved' : 'Save'} ${esc(e.title)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>`;
 
 /* ---------- Edit profile ---------- */
 function editDrawer() {
