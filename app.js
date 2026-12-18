@@ -97,7 +97,7 @@ function setOver(on) {
 
 /* ---------- Shared pieces ---------- */
 // The mark alone; a tap or hover opens it to say what it means.
-const badge = () => `<span class="badge" role="button" tabindex="0" aria-expanded="false" aria-label="Playcay host: ID, references and a trial session checked" data-badge><img src="brand/playcay-mark.svg" alt=""><span class="bl">Playcay host</span></span>`;
+const badge = (light) => `<span class="badge${light ? ' light' : ''}" role="button" tabindex="0" aria-expanded="false" aria-label="Playcay host: ID, references and a trial session checked" data-badge><img src="brand/playcay-mark${light ? '-light' : ''}.svg" alt=""><span class="bl">Playcay host</span></span>`;
 function expCard(e) {
   const h = host(e.hostId), left = e.slots.reduce((n, s) => n + (s[2] - s[3] > 0 ? 1 : 0), 0);
   return `<a class="card rv" href="#exp-${e.id}">
@@ -291,7 +291,7 @@ function hostView(id) {
   return `<div class="hp">
     <header class="hp-cover"><img src="${list[0]?.img || h.photo}" alt="" fetchpriority="high"><div class="wrap hp-id">
       <img class="hp-face" src="${h.photo}" alt="${esc(h.name)}">
-      <div><p class="hp-where">${esc(h.city)} · ${FLAG[h.country]}</p><h1>${esc(h.name)}</h1><div class="hp-follow">${badge()}${me()?.hostId === h.id ? '' : followBtn(h.id)}<span class="small">${(n => `${n} ${n === 1 ? 'follower' : 'followers'}`)((h.followers || 0) + followers(h.id))}</span></div></div></div></header>
+      <div><p class="hp-where">${esc(h.city)} · ${FLAG[h.country]}</p><h1>${esc(h.name)}</h1><div class="hp-follow">${badge(true)}${me()?.hostId === h.id ? '' : followBtn(h.id)}<span class="small">${(n => `${n} ${n === 1 ? 'follower' : 'followers'}`)((h.followers || 0) + followers(h.id))}</span></div></div></div></header>
     <div class="wrap">
       <div class="hp-stats">${[[h.sessions, 'sessions hosted'], ['★ ' + hostRating(h), 'from players'], [h.since, 'host since'], [h.langs.split(',').length, 'languages']].map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join('')}</div>
       <div class="hp-grid">
