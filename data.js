@@ -129,7 +129,7 @@ window.SEED = {
   // What brings players back between trips: a host opens a date on their trip, a place they want gets closer.
   alerts: [
     { id: 'a1', user: 'emma', text: 'Minh opened Sat, Jan 23 on The terrace path to Tả Van. It matches your January trip to Vietnam.', href: '#exp-sapa-ridge', at: '2026-12-15', read: false },
-    { id: 'a2', user: 'emma', text: 'Đà Lạt trail runs are at 22 of 30 players. Eight more and a host opens dates.', href: '#unlock', at: '2026-12-13', read: true },
+    { id: 'a2', user: 'emma', text: 'Đà Lạt trail runs are at 22 of 30 players. Eight more and a Playpal opens dates.', href: '#unlock', at: '2026-12-13', read: true },
   ],
   hostApps: [
     { id: 'ha1', name: 'Tuấn', city: 'Đà Nẵng', country: 'VN', sport: 'running', photo: 'img/p-an.jpg', submitted: '2026-12-12', status: 'in_review',

@@ -50,7 +50,7 @@ function routeMap(e, id, booked) {
 
 const maps = new Map();
 function newMap(el) {
-  if (!window.L) { el.innerHTML = '<p class="small muted map-off">The map didn’t load. Distance and climb above come from the host’s route.</p>'; return null; }
+  if (!window.L) { el.innerHTML = '<p class="small muted map-off">The map didn’t load. Distance and climb above come from the Playpal’s route.</p>'; return null; }
   // One finger scrolls the page on phones; two fingers or the buttons move the map.
   const m = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomSnap: .25, attributionControl: true });
   m.attributionControl.setPrefix(false); m.zoomControl.setPosition('topright');
