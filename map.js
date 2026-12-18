@@ -82,6 +82,11 @@ function mountMaps() {
     // Before booking the start shows as an area, not a pin: the exact point comes with the confirmation.
     booked ? dot(m, line[0], 'start') : L.circle(ll(line[0]), { radius: 220, color: INK, weight: 1.5, fillColor: SUN, fillOpacity: .35 }).addTo(m);
     dot(m, line.at(-1), 'end');
+    // Numbered stops from the host's plan of the day, placed by distance along the route.
+    const j = (window.JOURNEY || {})[e.id];
+    if (j) { const { at } = stats(line), total = at.at(-1); let n = 0;
+      m.stops = j.filter(x => x[1] != null && x[1] > 0 && x[1] < e.km).map(([, km]) => { let i = at.findIndex(d => d >= km / e.km * total); if (i < 0) i = line.length - 1;
+        return { km, mk: L.marker(ll(line[i]), { icon: L.divIcon({ className: 'mk stop', html: String(++n), iconSize: null }), keyboard: false, interactive: false }).addTo(m) }; }); }
     hoverProfile(el.id.slice(4), m, line);
     // The page may still be laying out (fonts, reveal), so measure again once it settles.
     setTimeout(() => { m.invalidateSize(); m.fitBounds(boundsOf(line), { padding: [28, 28] }); }, 400);
@@ -220,4 +225,8 @@ async function builderGpx(file) {
   if (line.length < 2) return toast('No track found in that file. Export it as GPX from Strava, Komoot or Garmin and try again.');
   app.route = line; app.pts = []; app.routeFrom = 'gpx'; builder.marks.forEach(m => m.remove()); builder.marks = [];
   drawLine(builder, line); builder.fitBounds(boundsOf(line), { padding: [24, 24] }); fillFromRoute();
+}
+
+function jrFocus(id, km, on) {
+  for (const [el, m] of maps) if (el.dataset.map === id) m.stops?.forEach(s => s.mk.getElement()?.classList.toggle('on', on && s.km === km));
 }
