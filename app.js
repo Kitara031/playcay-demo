@@ -79,7 +79,7 @@ function renderTrail(route) {
     <figure class="tr-photo">${stops.map((x, i) => `<img src="${x[3]}" alt="" class="${i === here ? 'on' : ''}" loading="lazy">`).join('')}<figcaption>${stops[here][2]}</figcaption></figure>
     <nav class="tr-route" aria-label="Pages"><svg class="line" preserveAspectRatio="none" viewBox="0 0 20 100" aria-hidden="true"><path d="M10 0V100" vector-effect="non-scaling-stroke"/></svg><img class="tr-sole" src="brand/playcay-sole.svg" alt="">
       <ol>${stops.map((x, i) => `<li class="${i === here ? 'here' : ''}"><a href="#${x[0]}" data-stop="${i}" ${i === here ? 'aria-current="page"' : ''}><span class="km">KM ${(i * 1.4).toFixed(1)}</span><b>${x[1]}</b><small>${x[2]}</small></a></li>`).join('')}</ol></nav>
-    <div class="tr-foot"><span class="tag">TRAVEL · PLAY · BELONG</span><span>Vietnam and Mexico first · playcay.co</span></div>`;
+    <div class="tr-foot"><span class="tag">TRAVEL · PLAY · BELONG</span><span>The US, Vietnam and Mexico first · playcay.co</span></div>`;
   $('#trail').dataset.here = here;
 }
 function setMenu(o) {
@@ -347,7 +347,7 @@ function journeyHtml(e, title = 'How the day goes') {
 }
 function postCard(p) {
   const h = host(p.by), e = exp(p.exp), clip = p.clip ? db.clips.find(c => c.id === p.clip) : null;
-  return `<article class="post rv"><header>${face(h)}<div><b class="vname">${esc(h.name)}${badge()}</b><span class="tiny muted">${fmtDate(p.at)}${e ? ` · <a href="#exp-${e.id}">${esc(e.title)}</a>` : ''}</span></div></header>
+  return `<article class="post rv"><header class="hhead sm">${hostHead(h, [fmtDate(p.at), e ? `<a href="#exp-${e.id}">${esc(e.title)}</a>` : ''])}</header>
     <p>${esc(p.text)}</p>
     ${clip ? `<button class="post-media reel" type="button" data-clip="${clip.id}" aria-label="Play video">${clipMedia(clip)}</button>` : p.img ? `<img class="post-media" src="${p.img}" alt="" loading="lazy">` : ''}
     ${actBar({ key: 'post:' + p.id, base: p.props || 0, owner: h.id })}</article>`;
@@ -522,7 +522,7 @@ function meView() {
       <div style="display:grid;gap:22px;align-content:start">
         <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId); return `<div class="row"><a href="#exp-${e.id}" style="text-decoration:none"><b>${esc(e.title)}</b><br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${e.slots[r.slot][1]} · with ${esc(host(e.hostId).name)}</span></a>${r.status === 'confirmed' ? `<a class="btn sm sun" href="#trip-${r.id}">Get ready</a>` : `<span class="status ${{ requested: 'wait', declined: 'no', done: 'ok' }[r.status]}">${{ requested: 'Waiting for host', declined: 'Host suggests another date', done: 'Played · stamped' }[r.status]}</span>`}</div>`; }).join('')
           : `<p class="muted">Nothing booked yet. ${matches.length === 1 ? 'One experience matches' : matches.length + ' experiences match'} you right now.</p><a class="btn sm" href="#explore" style="justify-self:start">Find a date</a>`}</div>
-        <div class="panel dark pass"><div class="pass-top"><h3 class="t-panel">Playcay passport</h3><span class="tiny">${got.size} of ${places.length} places · ${countries.size} ${countries.size === 1 ? 'country' : 'countries'}</span></div>
+        <div class="panel dark pass"><div class="pass-top"><h3 class="t-panel">Playcay passport</h3><span class="tiny">${got.size} of ${plural(places.length, 'place')} · ${countries.size} ${countries.size === 1 ? 'country' : 'countries'}</span></div>
           ${byC.map(([cc, list]) => { const n = list.filter(e => got.has(e.city)).length, trip = u.trips.find(t => t.country === cc);
             return `<div class="pass-c"><div class="pass-ch"><b>${FLAG[cc]}</b><span class="tiny">${n} of ${list.length}${trip ? ` · your trip${trip.month ? ' ' + new Date(trip.month + '-15').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : ''}` : ''}</span></div>
               <div class="pass-row">${[...list].sort((a, b) => got.has(b.city) - got.has(a.city)).map(e => { const st = (u.stamps || []).find(s => s[1] === e.city);
@@ -556,7 +556,7 @@ function becomeHost() {
   </div></section>
   <section class="paper"><div class="wrap trust">
     <div class="rv"><h2>You set the price. We show it as yours.</h2><p class="muted" style="margin:16px 0">Players see your price, and our service fee on its own line. Playcay takes 20% as a New host and 16% at Top, and pays the tax on your share for you. Paid 3 days after each session, the next morning once you’re Trusted.</p><ul class="checks">${[['Just the sport', 'Your session, and your gear for hire if you like. Players find their own food and bed; you tell them where.'], ['Your ID is checked by a partner', 'We keep the pass/fail result, never the document.'], ['Players are matched to your level', 'You see their sports, levels and Strava link before you confirm.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
-    <img class="rv" src="img/food-mx.jpg" alt="" style="border-radius:28px;aspect-ratio:4/5;object-fit:cover">
+    <img class="rv" src="img/food-mx.jpg" alt="" style="border-radius:var(--r-l);aspect-ratio:4/5;object-fit:cover">
   </div></section>
   <section class="sunband"><div class="wrap closing"><h2>Ready to take players along?</h2><a class="btn" href="#host-apply">Start your application</a></div></section>${footer()}`;
 }
@@ -652,12 +652,12 @@ function admin() {
   if (atab === 'requests') body = `<h1 class="t-page">Requests</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Player</th><th>Experience</th><th>Date</th><th>Status</th></tr></thead><tbody>${db.requests.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<tr><td>${esc(p?.name || '')}</td><td>${esc(e.title)} · ${esc(host(e.hostId).name)}</td><td>${fmtDate(e.slots[r.slot][0])}</td><td><span class="status ${r.status === 'requested' ? 'wait' : r.status === 'declined' ? 'no' : 'ok'}">${r.status}</span></td></tr>`; }).join('')}</tbody></table>`;
   if (atab === 'players') body = `<h1 class="t-page">Players</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Name</th><th>Sports and levels</th><th>Trips</th><th>Strava</th><th>Joined</th></tr></thead><tbody>${db.users.filter(u => u.role === 'player').map(u => `<tr><td>${esc(u.name)}<br><span class="tiny muted">${esc(u.home)}</span></td><td>${Object.entries(u.sports).map(([k, l]) => SPORT[k].name + ' ' + esc(l.split(' ·')[0])).join(', ')}</td><td>${u.trips.map(t => t.country + (t.month ? ' ' + t.month : '')).join(', ')}</td><td>${u.strava ? `<a class="strava-a" href="${esc(stravaHref(u.strava))}" target="_blank" rel="noopener noreferrer">${u.strava.verified ? 'Verified' : 'Linked'} ↗</a>` : '—'}</td><td>${u.joined}</td></tr>`).join('')}</tbody></table>`;
   if (atab === 'experiences') body = `<h1 class="t-page">Experiences</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Experience</th><th>Host</th><th>Gear for hire</th><th>Dates</th></tr></thead><tbody>${db.experiences.map(e => `<tr><td><a href="#exp-${e.id}">${esc(e.title)}</a></td><td>${esc(host(e.hostId).name)}</td><td>${e.addons.map(a => `${esc(a.label)} ${money(a.price)}`).join('<br>')}</td><td>${e.slots.length}</td></tr>`).join('')}</tbody></table>`;
-  if (atab === 'interest') body = `<h1 class="t-page">Interest</h1><p class="muted" style="margin-bottom:18px">Decides where we recruit hosts next.</p>${interestBars()}<h2 class="sec-t">Waitlists</h2><div class="bars">${db.unlocks.map(x => `<div class="b"><span>${esc(x.city)}</span><div><i class="sun" style="width:${x.have / x.need * 100}%"></i></div><span>${x.have}/${x.need}</span></div>`).join('')}</div>`;
+  if (atab === 'interest') body = `<h1 class="t-page">Interest</h1><p class="muted" style="margin-bottom:18px">Decides where we recruit hosts next.</p>${interestBars()}<h2 class="sec-t">Waitlists</h2><div class="hbars">${db.unlocks.map(x => `<div class="b"><span>${esc(x.city)}</span><div><i class="sun" style="width:${x.have / x.need * 100}%"></i></div><span>${x.have}/${x.need}</span></div>`).join('')}</div>`;
   return `<div class="admin"><aside><a class="logo" href="#home" style="padding:4px 10px 18px"><img src="brand/playcay-mark-light.svg" alt="" style="height:34px"><img class="word" src="brand/playcay-wordmark-light.svg" alt="Playcay" style="height:22px"></a>${tabs.map(([k, l, n]) => `<button type="button" data-tab="${k}" aria-current="${atab === k}">${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}<button type="button" data-reset style="margin-top:auto;opacity:.7">Reset demo data</button></aside><main>${body}</main></div>`;
 }
 function interestBars() {
-  const max = Math.max(...Object.values(db.interests).flatMap(c => [c.VN, c.MX]));
-  return `<div class="bars">${Object.entries(db.interests).flatMap(([k, c]) => [['US', 'United States'], ['VN', 'Vietnam'], ['MX', 'Mexico']].map(([cc, l]) => `<div class="b"><span>${SPORT[k].name} · ${cc}</span><div><i class="${cc === 'MX' ? 'sun' : ''}" style="width:${c[cc] / max * 100}%"></i></div><span>${c[cc]}</span></div>`)).join('')}</div>`;
+  const max = Math.max(...Object.values(db.interests).flatMap(c => Object.keys(FLAG).map(cc => c[cc] || 0)));
+  return `<div class="hbars">${Object.entries(db.interests).flatMap(([k, c]) => [['US', 'United States'], ['VN', 'Vietnam'], ['MX', 'Mexico']].map(([cc, l]) => `<div class="b"><span>${SPORT[k].name} · ${cc}</span><div><i class="${cc === 'MX' ? 'sun' : ''}" style="width:${c[cc] / max * 100}%"></i></div><span>${c[cc]}</span></div>`)).join('')}</div>`;
 }
 const REQUIRED = [['id', 'ID check passed (partner result)'], ['refs', 'Two references called'], ['call', 'Video call done'], ['trial', 'Trial session done with the team'], ['firstaid', 'First-aid certificate seen']];
 function appDrawer(id) {
@@ -678,7 +678,7 @@ function appDrawer(id) {
 function brand() {
   const sw = [['Ink', '#0E0E0C', 'The arch, text, dark sections'], ['Sun', '#FFB800', 'The sole. Buttons and one highlight per screen; ink text on it (11:1)'], ['Bone', '#F4F2ED', 'Light page ground'], ['White', '#FFFFFF', 'Cards and inputs'], ['Gold', '#7A5600', 'Small text accents on bone (6.6:1)']];
   return `<div class="page"><div class="wrap">
-    <p class="tagline" style="color:var(--clay)">BRAND GUIDELINE · V1</p><h1 style="font-size:clamp(44px,6vw,84px);max-width:12ch">Playcay, the doorway to new teammates.</h1>
+    <p class="tagline" style="color:var(--clay)">BRAND GUIDELINE · V1</p><h1 class="t-cover" style="max-width:12ch">Playcay, the doorway to new teammates.</h1>
     <p class="muted" style="max-width:38em;margin:18px 0 40px">The mark is a P drawn as a doorway, with a shoe sole stepping through it. Travel, play, belong.</p>
     <h2 style="margin-bottom:16px">Logo</h2>
     <div class="logo-tiles"><div style="background:var(--cream)"><img src="brand/playcay-mark.svg" alt="Playcay mark on cream"></div><div style="background:var(--night)"><img src="brand/playcay-mark-light.svg" alt="Playcay mark on dark"></div><div style="background:var(--sun)"><img class="tile" src="brand/playcay-icon.svg" alt="Playcay app icon on sun"></div>
@@ -959,7 +959,7 @@ function threadTitle(t, u) {
   if (t.kind === 'booking') { const e = exp(t.expId); return [e.title, `Session chat · ${fmtDate(e.slots[t.slot][0])}`]; }
   if (t.kind === 'ask') return u.hostId === t.hostId ? [person(t.members[0])?.name || 'Player', 'Question before booking'] : [host(t.hostId).name, 'Before you book'];
   const others = t.members.filter(m => m !== u.id).map(m => person(m)?.name.split(' ')[0]);
-  return t.kind === 'crew' ? [t.name, `Crew · ${t.members.length} players`] : [others.join(', '), 'Played together'];
+  return t.kind === 'crew' ? [t.name, `Crew · ${plural(t.members.length, 'player')}`] : [others.join(', '), 'Played together'];
 }
 // Contacts and links stay hidden so plans and payment stay inside Playcay, where both sides are protected.
 function mask(text) {
@@ -1188,7 +1188,7 @@ function clipViewer(id) {
     ${actBar({ key: 'clip:' + c.id, base: c.props, clip: c, exp: e, owner: c.by })}
     <h3>${esc(c.caption)}</h3>
     <div class="pw">${face(w)}<div><b>${esc((w?.name || '').split(' ')[0])}</b><span class="tiny muted">${c.kind === 'host' ? 'Hosts this route' : 'Played this route'} · <a href="#exp-${e.id}" data-close>${esc(e.title)}</a></span></div>${followable && w?.id !== u?.id ? followBtn(w.id) : ''}</div>
-    <section class="talk" id="talk" aria-label="Comments"><h3 style="font-size:18px">${talk.length ? talk.length + (talk.length === 1 ? ' comment' : ' comments') : 'Ask about this route'}</h3>
+    <section class="talk" id="talk" aria-label="Comments"><h3 class="t-panel">${talk.length ? talk.length + (talk.length === 1 ? ' comment' : ' comments') : 'Ask about this route'}</h3>
       ${talk.map(m => { const p = who(m.by), isHost = m.by === e.hostId; return `<div class="cmt">${face(p)}<div><b>${esc((p?.name || '').split(' ')[0])}</b>${isHost ? '<span class="lvl-tag ok">Host</span>' : ''}<p>${esc(m.text)}</p></div></div>`; }).join('')}
       ${u ? `<form id="cmtForm" data-clip="${c.id}" class="cmt-form"><label class="sr" for="cm-t">Comment</label><input id="cm-t" maxlength="300" required placeholder="${talk.length ? 'Add a comment' : 'Pace, gear, what to bring…'}" autocomplete="off"><button class="btn sm sun" type="submit">Send</button></form>` : `<a class="btn sm line" href="#join" data-close>Make a profile to comment</a>`}
       <p class="tiny muted">${esc(host(e.hostId).name)} answers here. Phone numbers and links are hidden: book through Playcay. <button class="link tiny" type="button" data-clipreport>Report this clip</button></p>

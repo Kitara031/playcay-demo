@@ -63,8 +63,8 @@ window.Motion = (() => {
     const mq = document.querySelector('.marquee .track');
     if (mq) {
       mq.innerHTML += mq.innerHTML;
-      // Slow and calm (founder 2026-12-17: too fast, dizzying): a scroll nudges it a little, then it settles back.
-      const loop = gsap.to(mq, { xPercent: -50, duration: 110, ease: 'none', repeat: -1 });
+      // Calm (founder 2026-12-17: first too fast and dizzying, then 1.5x the slow pace): a scroll nudges it, then it settles.
+      const loop = gsap.to(mq, { xPercent: -50, duration: 73, ease: 'none', repeat: -1 });
       ScrollTrigger.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top', onUpdate: s => gsap.to(loop, { timeScale: s.direction * Math.min(1.6, 1 + Math.abs(s.getVelocity()) / 3000), duration: .6, overwrite: true,
         onComplete: () => gsap.to(loop, { timeScale: s.direction, duration: 1.2 }) }) });
     }
