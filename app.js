@@ -1,7 +1,7 @@
 {
 // Playcay prototype: one page, hash routes, a browser-local "database" seeded from data.js.
 // shortcut: localStorage stands in for Supabase (docs/BACKEND.md); the real build swaps db.get/save for API calls.
-const KEY = 'playcay.v9'; // v9: sport only (no meals or stays), host prep lists; old demo data starts fresh
+const KEY = 'playcay.v11'; // v10: real routes and distances; old demo data starts fresh
 const S = window.SEED;
 const clone = o => JSON.parse(JSON.stringify(o));
 let db;
@@ -96,7 +96,8 @@ function setOver(on) {
 }
 
 /* ---------- Shared pieces ---------- */
-const badge = () => `<span class="badge"><img src="brand/playcay-mark.svg" alt="">Playcay host</span>`;
+// The mark alone; a tap or hover opens it to say what it means.
+const badge = () => `<span class="badge" role="button" tabindex="0" aria-expanded="false" aria-label="Playcay host: ID, references and a trial session checked" data-badge><img src="brand/playcay-mark.svg" alt=""><span class="bl">Playcay host</span></span>`;
 function expCard(e) {
   const h = host(e.hostId), left = e.slots.reduce((n, s) => n + (s[2] - s[3] > 0 ? 1 : 0), 0);
   return `<a class="card rv" href="#exp-${e.id}">
@@ -107,16 +108,6 @@ function expCard(e) {
     <div class="meta"><span>${e.km ? `${e.km} km · ${e.up.toLocaleString()} m up` : `${e.hours} h on court`}</span><b>${money(e.price)} <span class="muted small">/ person</span></b></div>
     <span class="tiny muted">${left ? `${left} dates open` : 'Full: join the waitlist'}${e.saves ? ` · ${e.saves + (saved(me()).includes(e.id) ? 1 : 0)} want to go` : ''}${playerReviews(r => r.exp === e.id).length ? ` · ★ ${(playerReviews(r => r.exp === e.id).reduce((n, r) => n + r.expStars, 0) / playerReviews(r => r.exp === e.id).length).toFixed(1)}` : ''}</span>
   </a>`;
-}
-function routeSvg(pts, id) {
-  if (!pts) return '';
-  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0] * 6 + 10},${p[1] * 1.6 + 10}`).join(' ');
-  return `<div class="route"><svg viewBox="0 0 620 180" role="img" aria-label="Planned route profile">
-    <path d="${d}" fill="none" stroke="#e2d5c4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="line" id="rl-${id}" d="${d}" fill="none" stroke="#23221e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="${pts[0][0] * 6 + 10}" cy="${pts[0][1] * 1.6 + 10}" r="8" fill="#eaaf06" stroke="#23221e" stroke-width="3"/>
-    <circle cx="${pts.at(-1)[0] * 6 + 10}" cy="${pts.at(-1)[1] * 1.6 + 10}" r="8" fill="#23221e"/>
-  </svg><p class="tiny muted">Planned route drawn by the host. The full GPX opens after your seat is confirmed.</p></div>`;
 }
 function footer() {
   return `<footer><div class="wrap cols">
@@ -257,7 +248,7 @@ function expView(id) {
     <div>
       <p style="font-size:21px;max-width:34em" class="rv">${esc(e.local)}</p>
       <div class="facts rv">${[e.km ? [e.km + ' km', 'Distance'] : [e.hours + ' h', 'On court'], e.up != null ? [e.up.toLocaleString() + ' m', 'Climb'] : [esc(e.level), 'DUPR range'], [e.hours + ' h', 'With the host'], [e.max, 'Players max']].map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
-      ${routeSvg(e.route, e.id)}
+      ${routeMap(e, e.id)}
       <h3 class="rv" style="margin-bottom:14px">Your host</h3>
       <a class="panel rv" href="#host-${h.id}" style="text-decoration:none;grid-template-columns:72px 1fr;align-items:center"><img src="${h.photo}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover"><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>${esc(h.name)}</h3>${badge()}</div><p class="muted small">${h.sessions} sessions · ★ ${hostRating(h)} from players · ${esc(h.langs)}</p></div><p style="grid-column:1/-1">${esc(h.bio)}</p></a>
       ${clipsFor(c => c.exp === e.id).length || canClip(e) ? `<h3 class="rv" style="margin:34px 0 12px">Clips from the day</h3>${clipRail(clipsFor(c => c.exp === e.id), e)}` : ''}
@@ -468,6 +459,9 @@ function becomeHost() {
   <section class="sunband"><div class="wrap closing"><h2>Ready to take players along?</h2><a class="btn" href="#host-apply">Start your application</a></div></section>${footer()}`;
 }
 const APP_ART = ['img/hammock.jpg', 'img/mtb.jpg', 'img/hagiang.jpg', 'img/hero-hike.jpg', 'img/hikers-peak.jpg'];
+// Most sessions start early, before the heat; anything else goes in Other.
+const DAY_NAME = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+const START_TIMES = ['05:00', '05:30', '06:00', '06:30', '07:00', '07:30', '08:00'];
 const APP_Q = ['Start with you.', 'Show us how you play.', 'The route you already love.', 'Help them arrive ready.', 'Safety first, then the fun.'];
 let app = (() => { try { return JSON.parse(sessionStorage.getItem('pc.app')) || null; } catch { return null; } })() || { step: 0, name: '', city: '', country: 'VN', langs: '', phone: '', sport: '', proof: '', story: '', title: '', local: '', meet: '', km: '', up: '', max: '6', price: '', days: [], time: '06:00', pack: '', train: '', fuel: '', travel: '', firstaid: false, agree: false };
 const keepApp = () => { try { sessionStorage.setItem('pc.app', JSON.stringify(app)); } catch {} };
@@ -477,7 +471,8 @@ function apply() {
   let body = '';
   if (st === 0) body = `<h2>About you</h2>${f('name', 'Full name', 'autocomplete="name"')}<div class="two">${f('city', 'Town or city')}<div class="field"><label for="a-country">Country</label><select id="a-country" data-a="country"><option value="VN" ${app.country === 'VN' ? 'selected' : ''}>Vietnam</option><option value="MX" ${app.country === 'MX' ? 'selected' : ''}>Mexico</option></select></div></div>${f('langs', 'Languages you can host in', 'placeholder="Vietnamese, English"')}${f('phone', 'Phone (WhatsApp or Zalo)', 'type="tel" autocomplete="tel"', 'Only Playcay sees this.')}`;
   if (st === 1) body = `<h2>Your sport</h2><div class="pick">${Object.entries(SPORT).map(([k, s]) => `<button type="button" data-asport="${k}" aria-pressed="${app.sport === k}"><img src="${s.img}" alt="">${s.name}</button>`).join('')}</div>${f('proof', 'Proof of level', 'placeholder="DUPR id, Strava link, race results"', 'Anything we can check. A link is best.')}<div class="field"><label for="a-story">How long, with whom, how often?</label><textarea id="a-story" data-a="story">${esc(app.story)}</textarea></div>`;
-  if (st === 2) body = `<h2>Your experience</h2>${f('title', 'Give it a name', 'placeholder="The terrace path to Tả Van"')}${f('local', 'What makes it the local way?', 'placeholder="The path my family walks to market"')}${f('meet', 'Meeting point', 'placeholder="Tả Van bridge, by the café"')}${app.sport !== 'pickleball' ? `<div class="two">${f('km', 'Distance (km)', 'inputmode="decimal"')}${f('up', 'Climb (m)', 'inputmode="numeric"')}</div><div class="field"><span class="lab">Planned route</span><input type="file" accept=".gpx,.fit,.tcx" aria-label="Upload a GPX file"><span class="hint">GPX from Strava, Komoot or Garmin. Players see a profile, the file after they are confirmed.</span></div>` : ''}<div class="two">${f('max', 'Players per session', 'inputmode="numeric"')}${f('price', 'Your price per person (USD)', 'inputmode="numeric"')}</div><p class="small muted" id="takehome" style="margin:-6px 0 14px">${takeHome()}</p><div class="field"><span class="lab">Days you usually go</span><div class="seg">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<button type="button" data-day="${d}" aria-pressed="${app.days.includes(d)}">${d}</button>`).join('')}</div></div>${f('time', 'Start time', 'type="time"')}`;
+  if (st === 2) body = `<h2>Your experience</h2>${f('title', 'Give it a name', 'placeholder="The terrace path to Tả Van"')}${f('local', 'What makes it the local way?', 'placeholder="The path my family walks to market"')}${f('meet', 'Meeting point', 'placeholder="Tả Van bridge, by the café"')}${app.sport !== 'pickleball' ? `<div class="two">${f('km', 'Distance (km)', 'inputmode="decimal"')}${f('up', 'Climb (m)', 'inputmode="numeric"')}</div>${builderHtml()}` : ''}<div class="two">${f('max', 'Players per session', 'inputmode="numeric"')}${f('price', 'Your price per person (USD)', 'inputmode="numeric"')}</div><p class="small muted" id="takehome" style="margin:-6px 0 14px">${takeHome()}</p><div class="field"><span class="lab" id="days-l">Days you usually go</span><div class="days" role="group" aria-labelledby="days-l">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<button type="button" data-day="${d}" aria-pressed="${app.days.includes(d)}" aria-label="${d}">${d.slice(0, 2)}</button>`).join('')}</div><span class="hint">${app.days.length ? `Every ${new Intl.ListFormat('en', { type: 'conjunction' }).format(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].filter(d => app.days.includes(d)).map(d => DAY_NAME[d]))}. You open exact dates later in your planner.` : 'Pick one or more. You open exact dates later in your planner.'}</span></div>
+    <div class="field"><span class="lab" id="time-l">Start time</span><div class="times" role="group" aria-labelledby="time-l">${START_TIMES.map(t => `<button type="button" data-time="${t}" aria-pressed="${app.time === t}">${t}</button>`).join('')}<button type="button" data-time="other" aria-pressed="${!START_TIMES.includes(app.time)}">Other</button></div>${START_TIMES.includes(app.time) ? '' : `<input id="a-time" data-a="time" type="time" value="${esc(app.time)}" aria-label="Other start time" style="margin-top:10px">`}</div>`;
   if (st === 3) body = `<h2>Get your players ready</h2><p class="muted">Players get this the day they book, and a reminder the week before.</p>
     <div class="field"><label for="a-pack">What to bring</label><textarea id="a-pack" data-a="pack" placeholder="Trail shoes with grip&#10;Rain jacket&#10;2 L of water">${esc(app.pack)}</textarea><span class="hint">One item per line. Players tick them off.</span></div>
     ${f('train', 'How to train for it', 'placeholder="Two 3-hour hikes with hills in the month before"')}
@@ -617,9 +612,9 @@ function render() {
   if (r !== 'me' && db.session.fresh) { delete db.session.fresh; save(); }
   view.innerHTML = r === 'home' ? home() : r === 'explore' ? explore() : r === 'unlock' ? unlock() : r.startsWith('exp-') ? expView(r.slice(4)) : r.startsWith('host-') && !['host-apply', 'host-dash'].includes(r) ? hostView(r.slice(5)) : r.startsWith('player-') ? playerView(r.slice(7)) : r === 'inbox' ? inboxView() : r.startsWith('trip-') ? tripView(r.slice(5)) : r.startsWith('chat-') ? chatView(r.slice(5)) : r === 'join' ? join() : r === 'me' ? meView() : r === 'become-host' ? becomeHost() : r === 'host-apply' ? apply() : r === 'host-dash' ? hostDash() : r === 'admin' ? admin() : r === 'brand' ? brand() : notFound();
   if (r === 'inbox' || r.startsWith('chat-')) renderBar(r); // reading marks things seen, so the count updates after the page
-  if (r.startsWith('exp-')) { const s = $('#sum'); if (s) s.innerHTML = sumHtml(exp(r.slice(4))); const p = $('.route path.line'); if (p) p.style.setProperty('--len', Math.ceil(p.getTotalLength())); }
+  if (r.startsWith('exp-')) { const s = $('#sum'); if (s) s.innerHTML = sumHtml(exp(r.slice(4))); }
   document.body.classList.toggle('has-sticky', r.startsWith('exp-'));
-  watchClips();
+  watchClips(); mountMaps(); mountBuilder();
   // instant: html has smooth scrolling, and a smooth jump to the top got cut short by the new page's scroll triggers
   if (render.last !== r) { scrollTo({ top: 0, behavior: 'instant' }); render.last = r; }
   const key = r === 'join' ? 'join' + draft.step : r === 'host-apply' ? 'app' + app.step + (app.sent || '') : r;
@@ -645,6 +640,10 @@ function walk() {
 addEventListener('scroll', () => { const r = (location.hash || '#home').slice(1); if (r === 'home' || r === 'become-host' || r.startsWith('exp-') || (r.startsWith('host-') && !['host-apply', 'host-dash'].includes(r))) setOver(scrollY < Math.min(innerHeight * .7, 500)); }, { passive: true });
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); if (bar.classList.contains('open')) $('.menu-btn', bar)?.click(); } });
 
+// The host badge opens in place, even inside a link card, so capture it before the link does.
+const openBadge = b => { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-badge]'); if (!b) return; e.preventDefault(); e.stopPropagation(); openBadge(b); }, true);
+document.addEventListener('keydown', e => { const b = e.target.closest?.('[data-badge]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBadge(b); } });
 document.addEventListener('click', e => {
   if (!e.target.closest('#demo')) $('#demo')?.classList.remove('open');
   const t = e.target.closest('button, a, tr[data-app], label'); if (!t) return;
@@ -683,6 +682,7 @@ document.addEventListener('click', e => {
   if (t.matches('[data-back]')) { if (r === 'join') { draft.step--; keepDraft(); } else { app.step--; keepApp(); } return render(); }
   // host application
   if (d.asport) { app.sport = d.asport; keepApp(); return render(); }
+  if (d.time) { app.time = d.time === 'other' ? (START_TIMES.includes(app.time) ? '09:00' : app.time) : d.time; keepApp(); return render(); }
   if (d.day) { app.days = app.days.includes(d.day) ? app.days.filter(x => x !== d.day) : [...app.days, d.day]; keepApp(); return render(); }
   if (t.matches('[data-newapp]')) { app = { ...app, sent: null, step: 0 }; keepApp(); return render(); }
   // host dashboard
@@ -714,7 +714,8 @@ document.addEventListener('click', e => {
   if (d.save) { e.preventDefault(); const u = me(); if (!u) { toast('Make your profile to save trips. We tell you when they open a date.'); location.hash = 'join'; return; }
     const sv = saved(u), on = sv.includes(d.save); on ? sv.splice(sv.indexOf(d.save), 1) : sv.push(d.save); save(); if ($('#drawer').classList.contains('on')) { t.setAttribute('aria-pressed', !on); const l = t.querySelector('span'); if (l) l.textContent = on ? 'Want to go' : 'Going list'; } else render(); return toast(on ? 'Off your going list.' : 'On your going list. We tell you when it opens a date that fits your trip.'); }
   if (d.ics) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsFor(db.requests.find(x => x.id === d.ics))], { type: 'text/calendar' })); a.download = 'playcay-trip.ics'; a.click(); return toast('Calendar file downloading.'); }
-  if (t.matches('[data-gpx]')) return toast('Prototype: the host’s GPX downloads here, ready for your watch.');
+  if (t.matches('[data-gpx]')) return downloadGpx(exp(t.dataset.gpx));
+  if (builderAct(t)) return;
   if (d.stamp) return stampDrawer(d.stamp);
   if (d.dm) { const o = db.users.find(x => x.id === d.dm); if (!o || !playedWith(me()).includes(o)) return toast('You can message people after you play a session together.'); return openThread('dm', [o.id]); }
   if (d.crew) { const o = db.users.find(x => x.id === d.crew); return openThread('crew', [o.id], { name: `${me().name.split(' ')[0]} & ${o.name.split(' ')[0]}`, msgs: [{ from: 'sys', text: 'Crew started. Invite up to 8 friends, pick a date, and everyone books their own seat.', at: new Date().toISOString() }] }); }
@@ -743,7 +744,7 @@ document.addEventListener('click', e => {
     if (d.decide === 'needs_info') a.note ||= 'Please send your first-aid certificate.';
     if (d.decide === 'approved' && !db.hosts.find(h => h.id === a.id)) {
       db.hosts.push({ id: a.id, name: a.name, photo: a.photo, city: a.city, country: a.country, sports: [a.sport], langs: a.langs || 'English', since: 'Dec 2026', sessions: 0, rating: '—', bio: a.story });
-      db.experiences.push({ id: a.id + '-1', hostId: a.id, sport: a.sport, country: a.country, city: a.city, img: SPORT[a.sport].img, title: a.exp.title, local: a.exp.local || a.story, level: '—', km: a.exp.km || null, up: a.exp.up ?? null, hours: 3, max: +a.exp.max || 6, price: +a.exp.price || 25, route: null, slots: [['2027-02-01', '07:00', +a.exp.max || 6, 0]], addons: [], prep: a.prep });
+      db.experiences.push({ id: a.id + '-1', hostId: a.id, sport: a.sport, country: a.country, city: a.city, img: SPORT[a.sport].img, title: a.exp.title, local: a.exp.local || a.story, level: '—', km: a.exp.km || null, up: a.exp.up ?? null, hours: 3, max: +a.exp.max || 6, price: +a.exp.price || 25, line: a.exp.line || null, slots: [['2027-02-01', '07:00', +a.exp.max || 6, 0]], addons: [], prep: a.prep });
     }
     save(); closeDrawer(); toast({ approved: `${a.name} is a Playcay host. Badge and first date are live.`, needs_info: `We asked ${a.name} for more.`, rejected: `${a.name} was declined with a kind note.` }[d.decide]); return render();
   }
@@ -753,6 +754,7 @@ $('#scrim').onclick = closeDrawer;
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-app]')) appDrawer(e.target.dataset.app); });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.bgpx != null) return builderGpx(t.files[0]);
   if (t.id === 'fm') { filt.month = t.value; return render(); }
   if (t.id === 's-e') { $('#demand').innerHTML = demandBox(exp(t.value)); return; }
   if (t.id === 's-r' || t.id === 's-d') { $('#s-prev').innerHTML = `<b>${planPreview()}</b>`; return; }
@@ -797,7 +799,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'appForm') {
     if (app.step < 4) { app.step++; keepApp(); return render(); }
     const id = 'ha' + Date.now().toString(36);
-    db.hostApps.unshift({ id, name: app.name.trim(), city: app.city.trim(), country: app.country, sport: app.sport, photo: 'img/p-an.jpg', langs: app.langs, submitted: new Date().toISOString().slice(0, 10), status: 'submitted', story: app.story.trim(), exp: { title: app.title.trim(), local: app.local.trim(), km: +app.km || null, up: +app.up || null, max: +app.max || 6, price: +app.price },
+    db.hostApps.unshift({ id, name: app.name.trim(), city: app.city.trim(), country: app.country, sport: app.sport, photo: 'img/p-an.jpg', langs: app.langs, submitted: new Date().toISOString().slice(0, 10), status: 'submitted', story: app.story.trim(), exp: { title: app.title.trim(), local: app.local.trim(), line: app.route?.length > 1 ? app.route : null, km: +app.km || null, up: +app.up || null, max: +app.max || 6, price: +app.price },
       checks: { id: false, refs: false, call: false, trial: false, firstaid: app.firstaid }, prep: { pack: app.pack.split('\n').map(x => x.trim()).filter(Boolean), train: app.train.trim(), fuel: app.fuel.trim(), travel: app.travel.trim() } });
     app.sent = id; save(); keepApp(); confetti(); return render();
   }
@@ -1005,7 +1007,7 @@ function tripView(id) {
       <div style="display:grid;gap:22px;align-content:start">
         <div class="panel"><h3>Your crew</h3><div class="pw">${face(h)}<div><b>${esc(h.name)}</b><span class="tiny muted">Your host</span></div></div>
           ${crew.map(c => `<div class="pw">${face(c)}<div><a href="#player-${c.id}"><b>${esc(c.name.split(' ')[0])}</b></a><span class="tiny muted">${Object.entries(c.sports).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(' · ')}</span></div></div>`).join('') || '<p class="small muted">You’re the first to book this date. Others show here when the host confirms them.</p>'}</div>
-        <div class="panel"><h3>The route</h3>${routeSvg(e.route, 'trip-' + e.id)}<button class="btn sm line" type="button" data-gpx>Download GPX</button></div>
+        <div class="panel"><h3>${pinOf(e) ? 'The court' : 'The route'}</h3>${routeMap(e, 'trip-' + e.id, true)}${lineOf(e) ? `<button class="btn sm line" type="button" data-gpx="${e.id}">Send to your watch (GPX)</button>` : ''}</div>
       </div>
     </div>
   </div></div>${footer()}`;
@@ -1247,6 +1249,8 @@ function stampDrawer(place) {
     ${hist[0] ? `<a class="btn sun" href="#exp-${hist[0].exp}">Play it again</a>` : ''}`);
 }
 
+// map.js sits outside this block and reads these helpers.
+Object.assign(window, { $, $$, esc, exp, host, toast, keepApp }); Object.defineProperty(window, 'app', { get: () => app, configurable: true });
 if (!location.hash) history.replaceState(null, '', '#home');
 render();
 }
