@@ -616,7 +616,7 @@ body.menu-open .demo{opacity:0;pointer-events:none}
 .pw:first-of-type{border-top:0}
 .pw > div:nth-child(2){display:grid;gap:2px}
 .pw .acts-row{grid-column:1 / -1}
-.lvl-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.08);color:inherit;width:max-content;margin-top:4px}
+.lvl-tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.08);color:inherit;width:max-content;margin-top:4px}
 .lvl-tag.ok{background:var(--sun);color:var(--ink)}
 .pp-edit{margin-top:12px}
 button.stamp{font:inherit;cursor:pointer;border:0}
@@ -664,7 +664,7 @@ fieldset.field{border:0;padding:0;margin:0;min-width:0}fieldset.field legend{pad
 .nudge > div{display:grid;gap:4px}
 .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .shots img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-s)}
-.heart{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:999px;border:0;display:grid;place-items:center;background:rgba(14,14,12,.45);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}
+.heart{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:999px;border:0;display:grid;place-items:center;background:rgba(14,14,12,.45);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}
 .heart path{fill:none;stroke:currentColor;stroke-width:2}
 .heart[aria-pressed=true]{background:var(--sun);color:var(--ink)}.heart[aria-pressed=true] path{fill:currentColor}
 
@@ -727,7 +727,7 @@ fieldset.field{border:0;padding:0;margin:0;min-width:0}fieldset.field legend{pad
 .act.pop svg{animation:stomp .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes stomp{0%{transform:translateY(-6px) rotate(-14deg) scale(1.25)}60%{transform:translateY(1px) rotate(4deg) scale(.92)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.act.pop svg{animation:none}}
-.hist .acts{margin-top:8px}.hist .act{padding:5px 10px 5px 7px;font-size:13px}.hist .act svg{width:18px;height:18px}
+.hist .acts{margin-top:8px}.hist .act{padding:10px 12px 10px 9px;font-size:13px}.hist .act svg{width:18px;height:18px}
 .heart svg path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .heart[aria-pressed=true] .fill{fill:currentColor}
 .talk{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
@@ -833,8 +833,8 @@ h1.vname{gap:.14em}h1.vname .badge{align-self:flex-start;margin-top:.08em}h1.vna
 .sec-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .sec-h h2{margin:0!important}
 #recs>.small{margin:-6px 0 14px}
-.hp-dates{list-style:none;margin:4px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.15);display:grid;gap:8px}
-.hp-dates a{color:inherit;font-size:13px;opacity:.85;text-decoration:none}.hp-dates a:hover{opacity:1;text-decoration:underline}
+.hp-dates{list-style:none;margin:4px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.15);display:grid;gap:0}
+.hp-dates a{display:block;padding:12px 0;color:inherit;font-size:15px;opacity:.85;text-decoration:none}.hp-dates a:hover{opacity:1;text-decoration:underline}
 /* Journey: the day as a timeline */
 .jr .sec-t{margin:0 0 16px}
 .jr ol{list-style:none;margin:0;padding:0;display:grid}
@@ -984,3 +984,7 @@ a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
 @keyframes spin{to{transform:rotate(1turn)}}
 .dupr-big{display:grid;grid-template-columns:1fr 1fr;gap:14px}.dupr-big div{display:grid;gap:4px;padding:18px;border-radius:var(--r);background:var(--ink);color:var(--paper)}.dupr-big b{font:800 44px/1 var(--display)}
 @media (prefers-reduced-motion:reduce){.df-spin{animation:none}}
+/* Review 2026-12-18b */
+.post .hhead a[href^="#exp-"],.pw .tiny a,.dash .row a[href^="#player-"],.dash .strava-a{display:inline-block;padding:12px 0;margin:-12px 0}
+.dupr-own{margin:14px 0 0}.dupr-own .dupr-card{margin:0}
+.bk-why{margin:-6px 0 0;text-align:center}

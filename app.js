@@ -1,7 +1,7 @@
 {
 // Playcay prototype: one page, hash routes, a browser-local "database" seeded from data.js.
 // shortcut: localStorage stands in for Supabase (docs/BACKEND.md); the real build swaps db.get/save for API calls.
-const KEY = 'playcay.v19'; // v17: seed invites (Linh invites Emma) and Sofia, who follows Emma back; old demo data starts fresh
+const KEY = 'playcay.v20'; // v17: seed invites (Linh invites Emma) and Sofia, who follows Emma back; old demo data starts fresh
 const S = window.SEED;
 const clone = o => JSON.parse(JSON.stringify(o));
 let db;
@@ -60,7 +60,7 @@ function renderBar(route) {
     <div class="acts">
       ${u ? `<a class="inbox-btn" href="#inbox" aria-label="Inbox${unreadCount(u) ? ', ' + unreadCount(u) + ' new' : ''}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16v12H4z M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${unreadCount(u) ? `<i>${unreadCount(u)}</i>` : ''}</a>` : ''}
       ${u ? `<a class="avatar" href="#${u.role === 'host' ? 'playpal-dash' : 'me'}" aria-label="Your profile">${u.photo ? `<img class="avatar" src="${u.photo}" alt="">` : esc(initials(u.name))}</a>`
-          : `<a class="btn sm sun hide-m" href="#join">Create your profile</a>`}
+          : location.hash === '#join' ? '' : `<a class="btn sm sun hide-m" href="#join">Create your profile</a>`}
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="trail" aria-label="Open menu"><span></span><span></span></button>
     </div>`;
 }
@@ -113,7 +113,7 @@ function expCard(e) {
 function footer() {
   return `<footer><div class="wrap cols">
     <div><img src="brand/playcay-wordmark-light.svg" alt="Playcay" style="height:34px;margin-bottom:14px"><p>Travel · Play · Belong.<br>The US, Vietnam and Mexico first.</p><p class="tiny" style="margin-top:14px;opacity:.7">Prototype with example Playpals and data.</p></div>
-    <div><h4>Play</h4><a href="#explore">Experiences</a><a href="#unlock">Coming next</a><a href="#join">Create your profile</a></div>
+    <div><h4>Play</h4><a href="#explore">Experiences</a><a href="#unlock">Coming next</a>${me() ? `<a href="#${me().role === 'host' ? 'playpal-dash' : 'me'}">Your journey</a>` : '<a href="#join">Create your profile</a>'}</div>
     <div><h4>Playpal</h4><a href="#become-playpal">Become a Playpal</a><a href="#playpal-apply">Apply to be a Playpal</a><a href="#playpal-dash">Playpal dashboard</a></div>
     <div><h4>Playcay</h4><a href="#brand">Brand guideline</a><a href="#admin">Team console</a></div>
   </div></footer>`;
@@ -132,7 +132,7 @@ function home() {
     <div class="wrap in">
       <h1 class="sl"><span class="sr">Hiking, running, cycling and pickleball with locals.</span>${HERO.map((h, i) => `<button type="button" class="sl-s" data-slide="${i}" aria-pressed="${!i}" aria-hidden="true" tabindex="-1">${h[1]}</button>`).join('')}<span class="sl-w" aria-hidden="true">with locals.</span></h1>
       <p class="lead">A verified local takes you along on the trail, road or court they’d be on anyway. The US, Vietnam and Mexico first.</p>
-      <div class="cta"><a class="btn sun" href="#join">Create your profile</a><button class="link light" type="button" data-quiz>Find your trip in 3 taps →</button></div>
+      <div class="cta">${me() ? `<a class="btn sun" href="#explore">Find a date</a>` : `<a class="btn sun" href="#join">Create your profile</a>`}<button class="link light" type="button" data-quiz>Find your trip in 3 taps →</button></div>
     </div>
     <p class="door-cap" id="doorCap">${HERO[0][2]}</p>
   </section>
@@ -181,7 +181,7 @@ function home() {
     <img class="tile" src="brand/playcay-icon.svg" alt="" data-bounce>
     <h2 data-split>Your next trip has<br>a team waiting.</h2>
     <p style="max-width:32em">Make your profile now. We tell you the day a Playpal opens on your dates, and early players get first pick of seats.</p>
-    <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#join">Create your profile</a><a class="btn ghost" href="#become-playpal">Be a Playpal in your town</a></div>
+    <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">${me() ? `<a class="btn" href="#explore">Find a date</a>` : `<a class="btn" href="#join">Create your profile</a>`}<a class="btn ghost" href="#become-playpal">Be a Playpal in your town</a></div>
   </div></section>
   ${footer()}`;
 }
@@ -221,7 +221,7 @@ function exploreResults() {
   return `${hosts.length ? `<h2 class="sec-t">Playpals${q ? ` for “${esc(q)}”` : ''}</h2><div class="hrail">${hosts.map(h => `<a class="hcard hhead" href="#playpal-${h.id}">${hostHead(h, [`★ ${hostRating(h)}`, `${h.sessions} sessions`, esc(h.city), ...h.sports.map(k => SPORT[k].name + (h.levels?.[k] ? ' ' + esc(h.levels[k].split(' ·')[0]) : ''))])}</a>`).join('')}</div>` : ''}
     <h2 class="sec-t">Routes${q ? ` for “${esc(q)}”` : ''}</h2>
     ${list.length ? `<div class="grid3">${list.map(expCard).join('')}</div>`
-      : `<div class="empty"><h3>${q ? `Nothing for “${esc(q)}” yet.` : 'No Playpal for that mix yet.'}</h3><p class="muted">Register interest and we email you the day one opens. Most destinations open at 30 players.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn sm sun" href="#unlock">See what opens next</a><button class="btn sm line" type="button" data-clear>Clear search and filters</button></div></div>`}`;
+      : `<div class="empty"><h3>${q ? `Nothing for “${esc(q)}” yet.` : 'No Playpal for that mix yet.'}</h3><p class="muted">Register interest and we email you the day one opens. Most destinations open at 30 players.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn sm" href="#unlock">See what opens next</a><button class="btn sm line" type="button" data-clear>Clear search and filters</button></div></div>`}`;
 }
 function explore() {
   const seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button type="button" data-f="${k}" data-v="${v}" aria-pressed="${filt[k] === v}">${l}</button>`).join('')}</div>`;
@@ -273,7 +273,7 @@ function expView(id) {
       <ul class="rv soles"><li>Your level is checked against the Playpal’s range before they confirm. If it is a stretch, they suggest a better date.</li><li>Weather call by the Playpal the evening before. Moved for free, or refunded in full.</li></ul>
     </div>
     <aside class="side" id="book">
-      ${mine ? `<h3>You’re on the list</h3><p><span class="status ${mine.status === 'confirmed' ? 'ok' : 'wait'}">${mine.status === 'confirmed' ? 'Confirmed by ' + esc(h.name) : 'Waiting for ' + esc(h.name)}</span></p><p class="muted small">${fmtDate(e.slots[mine.slot][0])} · ${e.slots[mine.slot][1]}</p><a class="btn" href="#me">Open my journey</a>` : `
+      ${mine ? `<h3>You’re on the list</h3><p><span class="status ${mine.status === 'confirmed' ? 'ok' : 'wait'}">${mine.status === 'confirmed' ? 'Confirmed by ' + esc(h.name) : 'Waiting for ' + esc(h.name)}</span></p><p class="muted small">${fmtDate(e.slots[mine.slot][0])} · ${e.slots[mine.slot][1]}</p><a class="btn" href="#me">Open my journey</a><button class="btn line" type="button" data-invdate>Invite a friend</button>` : `
       <div class="bk-price"><b>${money(e.price)}</b><span class="muted small">per person</span></div>
       ${pick.note ? `<p class="bk-note small">${esc(pick.note)}</p>` : ''}
       ${wantRow(e, u)}
@@ -281,7 +281,7 @@ function expView(id) {
       <div class="slots">${e.slots.map((s, i) => { const left = s[2] - s[3]; return `<button class="slot" type="button" data-slot="${i}" aria-pressed="${pick.slot === i}" ${left ? '' : 'disabled'}><b>${fmtDate(s[0])} · ${s[1]}</b><span class="left">${left ? left + ' left of ' + s[2] + (s[4] && s[3] < s[4] ? ` · runs from ${s[4]}` : '') : 'Full'}</span></button>`; }).join('')}</div>
       ${e.addons.length ? `<div><div class="lab">Gear from ${esc(h.name)}</div>${e.addons.map(a => `<label class="addon"><input type="checkbox" data-addon="${a.id}" ${pick.addons.includes(a.id) ? 'checked' : ''}><span>${esc(a.label)}</span><b>${money(a.price)}</b></label>`).join('')}</div>` : ''}
       <div id="sum"></div>
-      <button class="btn sun" type="button" id="reqBtn" ${pick.slot == null ? 'disabled' : ''}>${u ? 'Request a seat' : 'Create your profile'}</button>
+      <button class="btn sun" type="button" id="reqBtn" ${pick.slot == null ? 'disabled' : ''}>Request a seat</button>${pick.slot == null ? '<p class="tiny muted bk-why">Pick a date first.</p>' : ''}
       <button class="btn line" type="button" data-invdate>Invite a friend</button>
       <p class="note">You pay only when ${esc(h.name)} confirms. <button class="link" type="button" data-policy>Cancellation policy</button></p>`}
     </aside>
@@ -397,7 +397,7 @@ function postDrawer() {
       <div class="field"><label for="po-t">What’s new on your routes</label><textarea id="po-t" rows="4" maxlength="500" required placeholder="Trail news, the weather this week, a moment from the last session"></textarea><span class="hint">Phone numbers, emails and links are hidden, like in chats.</span></div>
       <div class="field"><label for="po-m">Photo or video (optional)</label><input id="po-m" type="file" accept="image/*,video/*"><span class="hint">Videos up to ${CLIP_MAX_S} seconds. Faces of players only with their OK.</span></div>
       <div class="field"><label for="po-e">About</label><select id="po-e">${list.map(e => `<option value="${e.id}">${esc(e.title)}</option>`).join('')}</select></div>
-      <div class="acts-row"><button class="btn sun" type="submit">Post</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+      <div class="acts-row"><button class="btn sun" type="submit">Post</button><button class="btn line" type="button" data-close>Cancel</button></div>
     </form>`);
 }
 async function savePost(f) {
@@ -432,7 +432,7 @@ function join() {
   if (st === 3) { const id = stravaId(draft.strava); body = `<h2>Link your Strava</h2><p class="muted">Optional, and it helps Playpals say yes faster.</p>
     <div class="field"><label for="js">Your Strava profile link</label><input id="js" inputmode="url" autocomplete="url" placeholder="strava.app.link/… or strava.com/athletes/…" value="${esc(draft.strava)}"><span class="hint">In the Strava app: You › Share profile › Copy link.</span>${draft.strava && !id ? '<span class="err">That doesn’t look like a Strava profile link.</span>' : ''}</div>
     ${id ? `<div class="strava-ok"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fc5200" d="M15.4 17.9l-2.1-4.1h-3.1l5.2 10.2 5.2-10.2h-3.1zM10.3 0L3.3 13.8h4.2l2.8-5.5 2.8 5.5h4.1z"/></svg><div><b>Strava linked</b><br><span class="tiny">${id === 'pending' ? 'Share link saved. We open it once to find your athlete page.' : 'Athlete ' + esc(id)}</span></div></div>
-    <div class="panel" style="background:var(--cream)"><b>Want a level suggestion?</b><p class="small muted">Connect with Strava and we read your last 90 days to suggest your level. Only you see it; Playpals only see “Strava linked”.</p><button class="btn sm ghost" type="button" data-oauth>Connect with Strava</button></div>` : ''}`; }
+    <div class="panel" style="background:var(--cream)"><b>Want a level suggestion?</b><p class="small muted">Connect with Strava and we read your last 90 days to suggest your level. Only you see it; Playpals only see “Strava linked”.</p><button class="btn sm line" type="button" data-oauth>Connect with Strava</button></div>` : ''}`; }
   if (st === 4) body = `<h2>Last bit: who are you?</h2><p class="muted">Playpals see your first name, sports and levels. Never your email.</p>
     <div class="field"><label for="jn">Full name</label><input id="jn" autocomplete="name" value="${esc(draft.name)}" required></div>
     <div class="field"><label for="je">Email</label><input id="je" type="email" autocomplete="email" value="${esc(draft.email)}" required><span class="hint">We send one email when a Playpal opens on your dates. That’s it.</span></div>
@@ -523,7 +523,7 @@ function finishJoin() {
   save(); draft = { step: 0, sports: [], levels: {}, countries: [], month: '', strava: '', name: '', email: '', home: '' }; keepDraft();
   // Back to what they were doing before the profile: a date they picked, or the Playpal application.
   const after = JSON.parse(sessionStorage.getItem('pc.after') || 'null'); sessionStorage.removeItem('pc.after');
-  if (after?.r?.startsWith('exp-') && after.slot != null) { delete db.session.fresh; save(); openOn = { r: after.r, slot: after.slot, addons: after.addons || [], book: true, note: `Profile made. Send your request to ${host(exp(after.r.slice(4)).hostId).name}.` }; location.hash = after.r; }
+  if (after?.r?.startsWith('exp-') && after.slot != null) { delete db.session.fresh; save(); openOn = { r: after.r, slot: after.slot, addons: after.addons || [], book: true, note: after.note || `Profile made. Send your request to ${host(exp(after.r.slice(4)).hostId).name}.` }; location.hash = after.r; }
   else location.hash = after?.r || 'me';
   confetti();
 }
@@ -550,10 +550,11 @@ function meView() {
         <p class="small" style="opacity:.75">Joined ${new Date((u.joined || '2026-12-01') + 'T12:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} · ${(u.stamps || []).length} ${(u.stamps || []).length === 1 ? "session" : "sessions"} played · ${u.trips.length} ${u.trips.length === 1 ? "trip" : "trips"} planned</p></div>
       <div class="pp-strava">${stravaPanel(u.strava, 'me', true)}</div>
     </section>
-    <div class="pp-sports">${Object.entries(u.sports).map(([k, l]) => `<div class="pp-sport rv"><img src="${SPORT[k].img}" alt="" loading="lazy"><div><span class="tiny">${SPORT[k].name}</span>${k === 'pickleball' && u.dupr ? `<b>DUPR ${u.dupr.rating.toFixed(2)}</b><span class="small">Doubles rating, read from DUPR</span><span class="lvl-tag ok">Verified by DUPR</span>` : `<b>${esc(l.split(' · ')[0])}</b><span class="small">${esc(l.split(' · ')[1] || SPORT[k].scaleNote)}</span><span class="lvl-tag ${u.checked?.[k] ? 'ok' : ''}">${u.checked?.[k] ? 'Checked by Playpal' : 'Self-declared'}</span>`}${k === 'pickleball' ? duprCard(u.dupr, true) : ''}</div></div>`).join('')}</div>
+    <div class="pp-sports">${Object.entries(u.sports).map(([k, l]) => `<div class="pp-sport rv"><img src="${SPORT[k].img}" alt="" loading="lazy"><div><span class="tiny">${SPORT[k].name}</span>${k === 'pickleball' && u.dupr ? `<b>DUPR ${u.dupr.rating.toFixed(2)}</b><span class="small">Doubles rating, read from DUPR</span><span class="lvl-tag ok">Verified by DUPR</span>` : `<b>${esc(l.split(' · ')[0])}</b><span class="small">${esc(l.split(' · ')[1] || SPORT[k].scaleNote)}</span><span class="lvl-tag ${u.checked?.[k] ? 'ok' : ''}">${u.checked?.[k] ? 'Checked by Playpal' : 'Self-declared'}</span>`}</div></div>`).join('')}</div>
+    ${u.sports.pickleball ? (u.dupr ? `<p class="dupr-own small muted">DUPR ID ••••${esc(u.dupr.id || '')} · updated today · <button class="link small" type="button" data-duprx>Disconnect DUPR</button></p>` : `<div class="dupr-own">${duprCard(null, true)}</div>`) : ''}
     <div class="dash">
       <div style="display:grid;gap:22px;align-content:start">
-        <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId); return `<div class="row"><a href="#exp-${e.id}" style="text-decoration:none"><b>${esc(e.title)}</b><br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${e.slots[r.slot][1]} · with ${esc(host(e.hostId).name)}</span></a>${r.status === 'confirmed' ? `<a class="btn sm" href="#trip-${r.id}">Get ready</a>` : `<span class="status ${{ requested: 'wait', declined: 'no', done: 'ok' }[r.status]}">${{ requested: 'Waiting for Playpal', declined: 'Playpal suggests another date', done: 'Played · stamped' }[r.status]}</span>`}</div>`; }).join('')
+        <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId); return `<div class="row"><a href="#exp-${e.id}" style="text-decoration:none"><b>${esc(e.title)}</b><br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${e.slots[r.slot][1]} · with ${esc(host(e.hostId).name)}</span></a>${r.status === 'confirmed' ? `<a class="btn sm" href="#trip-${r.id}">Get ready</a>` : `<span class="status ${{ requested: 'wait', declined: 'no', done: 'ok' }[r.status]}">${{ requested: 'Waiting for ' + host(e.hostId).name, declined: host(e.hostId).name + ' suggests another date', done: 'Played · stamped' }[r.status]}</span>`}</div>`; }).join('')
           : `<p class="muted">Nothing booked yet. ${matches.length === 1 ? 'One experience matches' : matches.length + ' experiences match'} you right now.</p><a class="btn sm" href="#explore" style="justify-self:start">Find a date</a>`}</div>
         <div class="panel dark pass"><div class="pass-top"><h3 class="t-panel">Playcay passport</h3><span class="tiny">${got.size} of ${plural(places.length, 'place')} · ${countries.size} ${countries.size === 1 ? 'country' : 'countries'}</span></div>
           ${byC.map(([cc, list]) => { const n = list.filter(e => got.has(e.city)).length, trip = u.trips.find(t => t.country === cc);
@@ -601,6 +602,7 @@ const APP_Q = ['Start with you.', 'Show us how you play.', 'The route you alread
 let app = (() => { try { return JSON.parse(sessionStorage.getItem('pc.app')) || null; } catch { return null; } })() || { step: 0, name: '', city: '', country: 'VN', langs: '', phone: '', sport: '', proof: '', story: '', title: '', local: '', meet: '', km: '', up: '', max: '6', price: '', days: [], time: '06:00', pack: '', train: '', fuel: '', travel: '', firstaid: false, agree: false };
 const keepApp = () => { try { sessionStorage.setItem('pc.app', JSON.stringify(app)); } catch {} };
 function apply() {
+  if (me() && !app.name && !app.city) { const u = me(), [c, k] = (u.home || '').split(/,\s*/); app.name = u.name; app.city = c || ''; if (['VN', 'MX', 'US'].includes(k)) app.country = k; }
   if (!me()) return gate('Make your profile first, then apply.', 'join', 'Create your profile', { after: 'playpal-apply', note: 'Two minutes, then you’re back here. Replies to your application go to your inbox.' });
   if (app.sent) return appStatus();
   const st = app.step, N = 5, f = (id, label, attrs = '', hint = '') => `<div class="field"><label for="a-${id}">${label}</label><input id="a-${id}" data-a="${id}" value="${esc(app[id])}" ${attrs}>${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
@@ -628,7 +630,7 @@ function appStatus() {
   const stage = { submitted: 0, in_review: 1, needs_info: 1, approved: 3, rejected: 1 }[a.status];
   return `<div class="page"><div class="wrap" style="max-width:760px">
     <img src="brand/playcay-mark.svg" alt="" style="width:80px;margin-bottom:18px"><h1 class="t-page">${a.status === 'approved' ? 'You’re a Playpal.' : 'Application sent.'}</h1>
-    <p class="muted" style="margin:14px 0 28px">${a.status === 'approved' ? 'Your badge is live. Add your first dates.' : a.status === 'needs_info' ? 'We need one more thing from you: ' + esc(a.note || '') : 'We reply within 3 working days. Watch for the ID-check link in your messages.'}</p>
+    <p class="muted" style="margin:14px 0 28px">${a.status === 'approved' ? 'Your badge is live. Add your first dates.' : a.status === 'needs_info' ? 'We need one more thing from you: ' + esc(a.note || '') : 'We reply within 3 working days. Watch for the ID-check link in your inbox.'}</p>
     <div class="panel">${['Submitted', 'ID check and video call', 'Trial session', 'Badge and first dates'].map((s, i) => `<div class="row"><span><b>${s}</b></span><span class="status ${i < stage ? 'ok' : i === stage ? 'wait' : ''}">${i < stage ? 'Done' : i === stage ? (a.status === 'needs_info' ? 'Needs info' : 'Now') : 'Next'}</span></div>`).join('')}</div>
     <p class="small muted" style="margin-top:18px">Prototype: switch to “Playcay team” below to review this application.</p>
     ${a.status === 'approved' ? '<a class="btn sun" href="#playpal-dash">Open Playpal dashboard</a>' : '<button class="link" type="button" data-newapp>Start another application</button>'}
@@ -647,7 +649,7 @@ function hostDash() {
     <div class="page-head"><div class="host-line"><img class="face" src="${h.photo}" alt="" style="width:64px;height:64px"><div><h1 class="vname t-page">Hi ${esc(h.name)}${badge()}</h1></div></div><button class="btn sun" type="button" data-addslot>Plan dates</button></div>
     <div class="kpis">${[[reqs.filter(r => r.status === 'requested').length, 'Requests to answer'], [mine.reduce((n, e) => n + e.slots.filter(s => s[0] >= '2027-01-01').length, 0), 'Open dates'], [usd(earned), 'You receive'], [h.rating, 'Player rating']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
     <div class="dash">
-      <div style="display:grid;gap:22px;align-content:start"><div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<div class="row" style="flex-wrap:wrap"><div><a href="#player-${p?.id}"><b>${esc(p?.name.split(' ')[0] || 'Player')}</b></a> · ${esc(e.title)}<br>${facts([fmtDate(e.slots[r.slot][0]), ...Object.entries(p?.sports || {}).map(([k, l]) => SPORT[k].name + ' ' + lvlText(p, k, l)), plural((p?.history || []).length, 'Playcay session'), p?.strava ? `<a class="strava-a" href="${esc(stravaHref(p.strava))}" target="_blank" rel="noopener noreferrer">Strava${p.strava.verified ? ' ✓' : ''} ↗</a>` : '', r.addons.length ? '+ ' + r.addons.join(', ') : ''])}</div>${r.status === 'requested' ? `<div class="acts-row"><button class="btn sm" type="button" data-rq="${r.id}" data-to="confirmed">Confirm</button><button class="btn sm ghost" type="button" data-rq="${r.id}" data-to="declined">Suggest another date</button></div>` : r.status === 'confirmed' ? `<button class="btn sm sun" type="button" data-hostreview="${r.id}">Mark played and review</button>` : `<span class="status ${r.status === 'done' ? 'ok' : 'no'}">${r.status === 'done' ? 'Played' : 'Date suggested'}</span>`}</div>`; }).join('') : '<p class="muted">No requests yet. Players see your dates in Experiences; more open dates mean more requests.</p><button class="btn sm line" type="button" data-addslot>Plan dates</button>'}</div><div class="panel"><h3>Your dates</h3>${mine.map(e => `<div><div class="row"><b>${esc(e.title)}</b><button class="btn sm line" type="button" data-addclip="${e.id}">Add a clip</button></div>${e.slots.map(s => `<div class="row"><span class="small">${fmtDate(s[0])} · ${s[1]}</span><span class="small"><b>${s[3]}</b> of ${s[2]} booked</span></div>`).join('')}</div>`).join('')}</div></div>
+      <div style="display:grid;gap:22px;align-content:start"><div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<div class="row" style="flex-wrap:wrap"><div><a href="#player-${p?.id}"><b>${esc(p?.name.split(' ')[0] || 'Player')}</b></a> · ${esc(e.title)}<br>${facts([fmtDate(e.slots[r.slot][0]), ...Object.entries(p?.sports || {}).map(([k, l]) => SPORT[k].name + ' ' + lvlText(p, k, l)), plural((p?.history || []).length, 'Playcay session'), p?.strava ? `<a class="strava-a" href="${esc(stravaHref(p.strava))}" target="_blank" rel="noopener noreferrer">Strava${p.strava.verified ? ' ✓' : ''} ↗</a>` : '', r.addons.length ? '+ ' + r.addons.join(', ') : ''])}</div>${r.status === 'requested' ? `<div class="acts-row"><button class="btn sm" type="button" data-rq="${r.id}" data-to="confirmed">Confirm</button><button class="btn sm line" type="button" data-rq="${r.id}" data-to="declined">Suggest another date</button></div>` : r.status === 'confirmed' ? `<button class="btn sm" type="button" data-hostreview="${r.id}">Mark played and review</button>` : `<span class="status ${r.status === 'done' ? 'ok' : 'no'}">${r.status === 'done' ? 'Played' : 'Date suggested'}</span>`}</div>`; }).join('') : '<p class="muted">No requests yet. Players see your dates in Experiences; more open dates mean more requests.</p><button class="btn sm line" type="button" data-addslot>Plan dates</button>'}</div><div class="panel"><h3>Your dates</h3>${mine.map(e => `<div><div class="row"><b>${esc(e.title)}</b><button class="btn sm line" type="button" data-addclip="${e.id}">Add a clip</button></div>${e.slots.map(s => `<div class="row"><span class="small">${fmtDate(s[0])} · ${s[1]}</span><span class="small"><b>${s[3]}</b> of ${s[2]} booked</span></div>`).join('')}</div>`).join('')}</div></div>
       <div style="display:grid;gap:22px;align-content:start">${tierCard(h)}${payoutPanel(paid)}<div class="panel"><h3>Session chats</h3>${threadList(me(), 'Confirm a player and a chat for that date opens here.')}</div><div class="panel"><h3>Your Strava</h3>${stravaPanel(h.strava, 'host')}</div></div>
     </div>
   </div></div>${footer()}`;
@@ -664,7 +666,7 @@ function slotDrawer() {
       <p class="hint" id="s-why">Under 3 players ${MIN_PLAYERS_HOURS} hours before, players are moved for free or refunded. You decide nothing at 5 am.</p>
       <p class="small" id="s-prev" aria-live="polite"><b>${planPreview() || ''}</b></p>
       <div class="field"><span class="lab">Route for this date</span><input type="file" accept=".gpx" aria-label="Upload GPX"><span class="hint">Leave empty to reuse the experience’s route.</span></div>
-      <div class="acts-row"><button class="btn sun" type="submit">Publish</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+      <div class="acts-row"><button class="btn sun" type="submit">Publish</button><button class="btn line" type="button" data-close>Cancel</button></div>
     </form>`);
 }
 
@@ -702,7 +704,7 @@ function appDrawer(id) {
     <div class="panel" style="background:var(--cream)"><b>${esc(a.exp.title)}</b><span class="small muted">${a.exp.km ? a.exp.km + ' km · ' + a.exp.up + ' m up · ' : ''}${a.exp.max} players · $${a.exp.price} per person</span></div>
     <div class="checklist">${need.map(([k, l]) => `<label><input type="checkbox" data-chk="${k}" ${a.checks[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     ${a.note ? `<p class="small"><b>Note:</b> ${esc(a.note)}</p>` : ''}
-    <div class="acts-row"><button class="btn sun" type="button" data-decide="approved" ${ready ? '' : 'disabled'}>Approve and give badge</button><button class="btn ghost" type="button" data-decide="needs_info">Ask for more</button><button class="link" type="button" data-decide="rejected">Decline</button></div>
+    <div class="acts-row"><button class="btn sun" type="button" data-decide="approved" ${ready ? '' : 'disabled'}>Approve and give badge</button><button class="btn line" type="button" data-decide="needs_info">Ask for more</button><button class="link" type="button" data-decide="rejected">Decline</button></div>
     <p class="tiny muted">${ready ? 'All required checks done.' : 'The badge unlocks when every required check is ticked.'}</p>`);
   $('#drawer').dataset.app = id;
 }
@@ -774,7 +776,7 @@ function reveal() {
 // A fast fling can jump clean over a block, so the observer never sees it: anything already above the fold shows.
 let revealRaf = 0;
 addEventListener('scroll', () => { revealRaf ||= requestAnimationFrame(() => { revealRaf = 0; $$('.rv:not(.in)').forEach(el => { if (el.getBoundingClientRect().top < innerHeight) { el.classList.add('in'); reveal.io?.unobserve(el); } }); }); }, { passive: true });
-addEventListener('hashchange', () => window.Motion ? Motion.wipe(render) : render());
+addEventListener('hashchange', () => { closeDrawer(); window.Motion ? Motion.wipe(render) : render(); });
 document.addEventListener('input', e => { if (e.target.id === 'inv-q') inviteDrawer(e.target.dataset.exp, e.target.value); });
 addEventListener('scroll', walk, { passive: true });
 function walk() {
@@ -807,10 +809,15 @@ document.addEventListener('click', e => {
   if (t.matches('.sport[data-sport]') && !me()) { draft.sports = [d.sport]; draft.step = 0; keepDraft(); }
   if (d.f) { filt[d.f] = d.v; return render(); }
   if (t.matches('[data-clear]')) { Object.assign(filt, { sport: 'all', country: 'all', month: 'all', q: '' }); return render(); }
-  if (d.want) { const u = me(); if (!u) { toast('Make your profile first, then add your name.'); location.hash = 'join'; return; } (u.unlocks ||= []).push(d.want); save(); toast('You’re on the list. We email you when it opens.'); return render(); }
+  if (d.want) { const u = me(); if (!u) { toast('Make your profile first, then add your name.'); sessionStorage.setItem('pc.after', JSON.stringify({ r })); location.hash = 'join'; return; } (u.unlocks ||= []).push(d.want); save(); toast('You’re on the list. We email you when it opens.'); return render(); }
   if (d.share || t.matches('[data-invite]')) { navigator.clipboard?.writeText('https://playcay.co/join?ref=' + (db.session.me || 'demo')).catch(() => {}); return toast(d.share ? 'Link copied. Each friend who joins with it moves this place one closer, and you both get first pick of dates.' : 'Invite link copied: playcay.co/join?ref=…'); }
   // experience booking
-  if (t.matches('[data-invdate]')) { if (!me()) { toast('Make your profile to invite friends. It takes two minutes.'); location.hash = 'join'; return; } return inviteDrawer(r.slice(4)); }
+  if (t.matches('[data-invdate]')) {
+    if (!me()) { sessionStorage.setItem('pc.after', JSON.stringify({ r, slot: pick.slot ?? 0, note: 'Profile made. Now invite your friend.' })); toast('Make your profile to invite friends. Two minutes, then you’re back here.'); location.hash = 'join'; return; }
+    const m = db.requests.find(x => x.expId === r.slice(4) && x.userId === me().id && x.status !== 'declined'); if (m) pick.slot = m.slot;
+    return inviteDrawer(r.slice(4));
+  }
+  if (d.invtrip) { const q = db.requests.find(x => x.id === d.invtrip); pick.slot = q.slot; return inviteDrawer(q.expId); }
   if (d.invslot != null) { pick.slot = +d.invslot; inviteDrawer(r.slice(4), $('#inv-q')?.value || ''); return render(); }
   if (d.invto) { const u = me(), e2 = exp(d.exp), s = e2.slots[pick.slot], o = db.users.find(x => x.id === d.invto);
     db.invites.push({ from: u.id, to: o.id, exp: e2.id, slot: pick.slot, at: new Date().toISOString() });
@@ -821,12 +828,12 @@ document.addEventListener('click', e => {
   if (t.id === 'reqBtn') {
     const u = me(), id = r.slice(4); if (!u) { sessionStorage.setItem('pc.after', JSON.stringify({ r, slot: pick.slot, addons: pick.addons })); toast('Two minutes, then you’re back on this date to send it.'); location.hash = 'join'; return; }
     db.requests.push({ id: 'rq' + Date.now().toString(36), expId: id, slot: pick.slot, userId: u.id, addons: pick.addons, status: 'requested', created: new Date().toISOString().slice(0, 10) });
-    delete pick.note; save(); toast(`Request sent to ${host(exp(id).hostId).name}. Most Playpals answer within a day.`); return render();
+    delete pick.note; save(); toast(`Request sent to ${host(exp(id).hostId).name}. Most Playpals answer within a day.`); openOn = { r, slot: pick.slot, book: true }; return render();
   }
   if (t.matches('[data-scroll]')) { e.preventDefault(); $('#book')?.scrollIntoView({ behavior: 'smooth' }); return; }
   // join wizard
   if (d.pick) { draft.sports = draft.sports.includes(d.pick) ? draft.sports.filter(x => x !== d.pick) : [...draft.sports, d.pick]; keepDraft(); return render(); }
-  if (d.lvl) { draft.levels[d.lvl] = d.v; delete draft.dupr; keepDraft(); return render(); }
+  if (d.lvl) { const had = d.lvl === 'pickleball' && draft.dupr && draft.levels.pickleball !== d.v; draft.levels[d.lvl] = d.v; if (had) { delete draft.dupr; toast('DUPR disconnected: you picked your level yourself. Connect again any time.'); } keepDraft(); return render(); }
   if (t.matches('[data-dupr]')) return duprDrawer('ask');
   if (t.matches('[data-duprgo]')) {
     duprDrawer('wait');
@@ -863,13 +870,13 @@ document.addEventListener('click', e => {
   if (d.review) return reviewDrawer(d.review);
   if (d.clip) return clipViewer(d.clip);
   if (t.matches('[data-talk]')) { e.preventDefault(); $('#cm-t')?.focus(); $('#talk')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (d.props) { const u = me(); if (!u) { toast('Make your profile to give props.'); location.hash = 'join'; closeDrawer(); return; }
+  if (d.props) { const u = me(); if (!u) { toast('Make your profile to give props.'); sessionStorage.setItem('pc.after', JSON.stringify({ r })); location.hash = 'join'; closeDrawer(); return; }
     const l = ((db.props ||= {})[d.props] ||= []), on = l.includes(u.id); on ? l.splice(l.indexOf(u.id), 1) : l.push(u.id); save();
     t.setAttribute('aria-pressed', !on); const b = t.querySelector('b'); b.textContent = +b.textContent + (on ? -1 : 1); if (!on) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); } return; }
   if (d.clipshare) { navigator.clipboard?.writeText('https://playcay.co/c/' + d.clipshare).catch(() => {}); return toast('Link copied. It opens this clip and the dates.'); }
   if (d.month) { const m = d.month, cur = $('#s-d').value; $('#s-d').value = m + '-' + (cur ? cur.slice(8) : '06'); $('#s-prev').innerHTML = `<b>${planPreview()}</b>`; return; }
   if (d.addclip) return clipDrawer(d.addclip);
-  if (d.askhost) { if (!me()) { toast('Make your profile to message a Playpal. It takes two minutes.'); location.hash = 'join'; return; }
+  if (d.askhost) { if (!me()) { sessionStorage.setItem('pc.after', JSON.stringify({ r })); toast('Make your profile to message a Playpal. Two minutes, then you’re back here.'); location.hash = 'join'; return; }
     if (me().hostId === d.askhost) return; return openThread('ask', [], { hostId: d.askhost }); }
   if (t.matches('[data-newpost]')) return postDrawer();
   if (d.fill) { const i = $('#cm'); if (i) { i.value = d.fill; i.focus(); } return; }
@@ -877,9 +884,9 @@ document.addEventListener('click', e => {
     if (i >= 0) { list.splice(i, 1); save(); render(); return toast('Recommendation removed.'); }
     return openDrawer(`<p class="hp-where">${esc(host(d.rec).name)}</p><h2>Recommend ${esc(host(d.rec).name)}</h2>
       <form id="recForm" data-h="${d.rec}" style="display:grid;gap:18px"><div class="field"><label for="rc-t">One line for the next player (optional)</label><textarea id="rc-t" rows="3" maxlength="200" placeholder="What made the day"></textarea><span class="hint">Shows with your first name and city on ${esc(host(d.rec).name)}’s page.</span></div>
-      <div class="acts-row"><button class="btn sun" type="submit">Recommend</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`); }
+      <div class="acts-row"><button class="btn sun" type="submit">Recommend</button><button class="btn line" type="button" data-close>Cancel</button></div></form>`); }
   if (t.matches('[data-clipreport]')) { closeDrawer(); return toast('Thanks. The Playcay team checks this clip within 24 hours.'); }
-  if (d.follow) { const u = me(); if (!u) { toast('Make your profile to follow Playpals. We tell you when they open a date.'); location.hash = 'join'; return; }
+  if (d.follow) { const u = me(); if (!u) { toast('Make your profile to follow Playpals. We tell you when they open a date.'); sessionStorage.setItem('pc.after', JSON.stringify({ r })); location.hash = 'join'; return; }
     const f = follows(u), on = f.includes(d.follow), who = host(d.follow)?.name || db.users.find(x => x.id === d.follow)?.name.split(' ')[0];
     on ? f.splice(f.indexOf(d.follow), 1) : f.push(d.follow); save(); if ($('#drawer').classList.contains('on')) t.outerHTML = followBtn(d.follow); else render();
     return toast(on ? `You no longer follow ${who}.` : host(d.follow) ? `Following ${who}. We tell you the day they open a date.` : `Following ${who}. You see where they play next.`); }
@@ -889,8 +896,8 @@ document.addEventListener('click', e => {
   if (d.qlevel) { quiz.level = d.qlevel; return quizDrawer(); }
   if (d.qmonth) { quiz.month = d.qmonth; return quizDrawer(); }
   if (t.matches('[data-qback]')) { quiz = quiz.level ? { sport: quiz.sport, level: null, month: 'any' } : { sport: null, level: null, month: 'any' }; return quizDrawer(); }
-  if (t.matches('[data-qjoin]')) { draft.sports = [quiz.sport]; draft.levels = { [quiz.sport]: quiz.level }; if (quiz.month !== 'any') draft.month = quiz.month; draft.step = 2; keepDraft(); closeDrawer(); location.hash = 'join'; return toast('Saved your sport and level. Three quick steps to go.'); }
-  if (d.save) { e.preventDefault(); const u = me(); if (!u) { toast('Make your profile to save trips. We tell you when they open a date.'); location.hash = 'join'; return; }
+  if (t.matches('[data-qjoin]')) { draft.sports = [quiz.sport]; draft.levels = { [quiz.sport]: quiz.level }; if (quiz.month !== 'any') draft.month = quiz.month; draft.step = 2; keepDraft(); closeDrawer(); location.hash = 'join'; return toast('Saved your sport and level. Three quick steps to go.'); } // no pc.after: the quiz itself ends in sign-up, so #me is where it lands
+  if (d.save) { e.preventDefault(); const u = me(); if (!u) { toast('Make your profile to save trips. We tell you when they open a date.'); sessionStorage.setItem('pc.after', JSON.stringify({ r })); location.hash = 'join'; return; }
     const sv = saved(u), on = sv.includes(d.save); on ? sv.splice(sv.indexOf(d.save), 1) : sv.push(d.save); save(); if ($('#drawer').classList.contains('on')) { t.setAttribute('aria-pressed', !on); const l = t.querySelector('span'); if (l) l.textContent = on ? 'Want to go' : 'Going list'; } else render(); return toast(on ? 'Off your going list.' : 'On your going list. We tell you when it opens a date that fits your trip.'); }
   if (d.ics) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsFor(db.requests.find(x => x.id === d.ics))], { type: 'text/calendar' })); a.download = 'playcay-trip.ics'; a.click(); return toast('Calendar file downloading.'); }
   if (d.hstrava) return toast(`Prototype: this opens ${host(d.hstrava).name}’s Strava profile, linked and verified by Strava sign-in.`);
@@ -923,6 +930,8 @@ document.addEventListener('click', e => {
     const a = db.hostApps.find(x => x.id === $('#drawer').dataset.app); a.status = d.decide;
     if (d.decide === 'needs_info') a.note ||= 'Please send your first-aid certificate.';
     if (d.decide === 'approved' && !db.hosts.find(h => h.id === a.id)) {
+      const owner = db.users.find(x => x.id === a.userId);
+      if (owner) { owner.hostId = a.id; owner.role = 'host'; (db.alerts ||= []).push({ id: 'a' + Date.now().toString(36), user: owner.id, text: 'You’re a Playpal. Your badge is live: plan your first dates.', href: '#playpal-dash', at: new Date().toISOString().slice(0, 10), read: false }); }
       db.hosts.push({ id: a.id, name: a.name, photo: a.photo, city: a.city, country: a.country, sports: [a.sport], langs: a.langs || 'English', since: 'Dec 2026', sessions: 0, rating: '—', bio: a.story });
       db.experiences.push({ id: a.id + '-1', hostId: a.id, sport: a.sport, country: a.country, city: a.city, img: SPORT[a.sport].img, title: a.exp.title, local: a.exp.local || a.story, level: '—', km: a.exp.km || null, up: a.exp.up ?? null, hours: 3, max: +a.exp.max || 6, price: +a.exp.price || 25, line: a.exp.line || null, slots: [['2027-02-01', '07:00', +a.exp.max || 6, 0]], addons: [], prep: a.prep });
     }
@@ -992,8 +1001,9 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'appForm') {
     if (app.step < 4) { app.step++; keepApp(); return render(); }
     const id = 'ha' + Date.now().toString(36);
-    db.hostApps.unshift({ id, name: app.name.trim(), city: app.city.trim(), country: app.country, sport: app.sport, photo: 'img/p-an.jpg', langs: app.langs, submitted: new Date().toISOString().slice(0, 10), status: 'submitted', story: app.story.trim(), exp: { title: app.title.trim(), local: app.local.trim(), line: app.route?.length > 1 ? app.route : null, km: +app.km || null, up: +app.up || null, max: +app.max || 6, price: +app.price },
+    db.hostApps.unshift({ id, userId: me()?.id, name: app.name.trim(), city: app.city.trim(), country: app.country, sport: app.sport, photo: 'img/p-an.jpg', langs: app.langs, submitted: new Date().toISOString().slice(0, 10), status: 'submitted', story: app.story.trim(), exp: { title: app.title.trim(), local: app.local.trim(), line: app.route?.length > 1 ? app.route : null, km: +app.km || null, up: +app.up || null, max: +app.max || 6, price: +app.price },
       checks: { id: false, refs: false, call: false, trial: false, firstaid: app.firstaid }, prep: { pack: app.pack.split('\n').map(x => x.trim()).filter(Boolean), train: app.train.trim(), fuel: app.fuel.trim(), travel: app.travel.trim() } });
+    (db.alerts ||= []).push({ id: 'a' + Date.now().toString(36), user: me()?.id, text: 'Application received. We reply within 3 working days; the ID-check link comes here.', href: '#playpal-apply', at: new Date().toISOString().slice(0, 10), read: false });
     app.sent = id; save(); keepApp(); return render();
   }
   if (e.target.id === 'slotForm') {
@@ -1040,7 +1050,7 @@ function threadList(u, empty) {
       <span><b>${esc(title)}</b><span class="tiny muted">${esc(sub)}</span><span class="small">${last ? esc((last.from === myId(u) ? 'You: ' : '') + last.text) : 'No messages yet'}</span></span>${n > 0 ? `<i class="dot" aria-label="${n} new">${n}</i>` : ''}</a>`; }).join('');
 }
 function inboxView() {
-  const u = me(); if (!u) return gate('Make your profile to get updates and chats.', 'join', 'Create your profile');
+  const u = me(); if (!u) return gate('Make your profile to get updates and chats.', 'join', 'Create your profile', { after: 'inbox' });
   const al = myAlerts(u).sort((a, b) => b.at.localeCompare(a.at));
   const html = `<div class="page"><div class="wrap" style="max-width:860px">
     <div class="page-head"><div><h1 class="t-page">Inbox</h1><p class="muted">Dates that match your trips, places getting closer, and your chats.</p></div></div>
@@ -1053,7 +1063,7 @@ function inboxView() {
 }
 function chatView(id) {
   const u = me(), t = (db.threads || []).find(x => x.id === id);
-  if (!u) return gate('Make your profile to chat.', 'join', 'Create your profile');
+  if (!u) return gate('Make your profile to chat.', 'join', 'Create your profile', { after: 'inbox' });
   if (!t || !isMember(t, u)) return gate('This chat is only for the people in it.', 'inbox', 'Back to inbox');
   (t.seen ||= {})[myId(u)] = t.msgs.length; save();
   const [title, sub] = threadTitle(t, u), closed = t.kind === 'booking' && bookingEnd(t) < new Date(), blocked = t.blocked?.includes(myId(u));
@@ -1142,7 +1152,7 @@ function hostReviewDrawer(q) {
       <div class="two"><label class="addon"><input type="checkbox" id="hr-o" checked><span>On time</span></label><label class="addon"><input type="checkbox" id="hr-a" checked><span>I’d play with them again</span></label></div>
       <div class="field"><label for="hr-n">One line for their Playcay history</label><textarea id="hr-n" rows="2" maxlength="200" required placeholder="What other Playpals should know"></textarea></div>
       <div class="field"><label for="hr-p">Photos from the session</label><input id="hr-p" type="file" accept="image/*" multiple><span class="hint">Players get them on their profile. Shown on your experience too.</span></div>
-      <div class="acts-row"><button class="btn sun" type="submit">Mark played</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+      <div class="acts-row"><button class="btn sun" type="submit">Mark played</button><button class="btn line" type="button" data-close>Cancel</button></div>
     </form>`);
 }
 async function saveHostReview(f) {
@@ -1195,7 +1205,7 @@ function tripView(id) {
     <div class="dash">
       <div style="display:grid;gap:22px;align-content:start">
         <div class="panel"><h3>Meet</h3><p>${esc(e.meet || (e.city + ', the point ' + h.name + ' sends in the chat'))} at ${time}</p><p class="small muted">${h.name} makes the weather call the evening before. Moved for free, or refunded in full.</p>
-          <div class="acts-row">${t ? `<a class="btn sm sun" href="#chat-${t.id}">Open the session chat</a>` : ''}<button class="btn sm line" type="button" data-ics="${q.id}">Add to calendar</button></div></div>
+          <div class="acts-row">${t ? `<a class="btn sm sun" href="#chat-${t.id}">Open the session chat</a>` : ''}<button class="btn sm line" type="button" data-ics="${q.id}">Add to calendar</button><button class="btn sm line" type="button" data-invtrip="${q.id}">Invite a friend</button></div></div>
         <div class="panel"><h3>Pack</h3>${packOf(e).map((x, i) => `<label class="pack"><input type="checkbox" data-pack="${q.id}" value="${i}" ${done.includes(i) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}
           <p class="tiny muted" id="packn" aria-live="polite">${done.length} of ${packOf(e).length} packed</p></div>
         ${e.prep ? `<div class="panel"><h3>From ${esc(h.name)}</h3>${prepRows(e)}</div>` : ''}
@@ -1266,7 +1276,7 @@ function clipDrawer(ex) {
     <form id="clipForm" data-exp="${e.id}" style="display:grid;gap:18px">
       <div class="field"><label for="cl-v">Video, up to ${CLIP_MAX_S} seconds</label><input id="cl-v" type="file" accept="video/*" required><span class="hint">Shot on the day. Faces of other players only with their OK.</span></div>
       <div class="field"><label for="cl-c">Caption</label><input id="cl-c" maxlength="80" required placeholder="What it felt like, in a line"></div>
-      <div class="acts-row"><button class="btn sun" type="submit">Post clip</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+      <div class="acts-row"><button class="btn sun" type="submit">Post clip</button><button class="btn line" type="button" data-close>Cancel</button></div>
     </form>`);
 }
 // Reads the length and a poster frame (shrunk to 320 px wide) from the chosen video.
@@ -1292,7 +1302,7 @@ async function saveClip(f) {
 /* ---------- Follow: hosts, and people you played with ---------- */
 const follows = u => u ? (u.follows ||= []) : [];
 const followers = id => db.users.filter(x => (x.follows || []).includes(id)).length;
-const followBtn = id => { const on = follows(me()).includes(id); return `<button class="btn sm ${on ? 'line' : 'sun'} follow" type="button" data-follow="${id}" aria-pressed="${on}">${on ? 'Following' : 'Follow'}</button>`; };
+const followBtn = id => { const on = follows(me()).includes(id); return `<button class="btn sm ${on ? 'line' : ''} follow" type="button" data-follow="${id}" aria-pressed="${on}">${on ? 'Following' : 'Follow'}</button>`; };
 function followingPanel(u) {
   const list = follows(u).map(id => host(id) ? { h: host(id) } : { p: db.users.find(x => x.id === id) }).filter(x => x.h || x.p);
   if (!list.length) return `<div class="panel"><h3>Following</h3><p class="small muted">Follow a Playpal to hear the day they open a date, and the people you played with to see where they go next.</p><a class="btn sm line" href="#explore" style="justify-self:start">Find a Playpal</a></div>`;
@@ -1438,7 +1448,7 @@ function editDrawer() {
         <span class="hint">We alert you when a Playpal opens a date in your sport and month.</span></fieldset>
       ${u.strava ? `<label class="tiny"><input type="checkbox" id="ep-rmst"> Unlink my Strava</label>` : ''}
       <div class="locked small"><b>Kept as played</b><span class="muted">Your sessions, Playpals’ notes and passport stamps can’t be edited, so Playpals can trust them. Something wrong?</span><button class="link small" type="button" data-report="profile">Report it</button></div>
-      <div class="acts-row"><button class="btn sun" type="submit">Save</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+      <div class="acts-row"><button class="btn sun" type="submit">Save</button><button class="btn line" type="button" data-close>Cancel</button></div>
       <div class="danger small"><button class="link small" type="button" data-export>Download my data</button><button class="link small" type="button" data-delacct>Delete my account</button></div>
     </form>`);
 }
