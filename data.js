@@ -61,7 +61,7 @@ window.SEED = {
       trips: [{ country: 'VN', month: '2027-01' }, { country: 'MX', month: '2027-03' }], stamps: [['running', 'Hà Nội']],
       history: [{ exp: 'hanoi-dawn', date: '2026-11-12', host: 'mai', note: 'Held a steady R3 pace and waited for the group at every light. Welcome back any time.' }], checked: { running: true } },
     { id: 'sofia', follows: ['emma'], name: 'Sofia Reyes', email: 'sofia@example.com', home: 'Austin, US', photo: null, role: 'player', joined: '2026-11-02',
-      sports: { pickleball: '3.5', cycling: 'C2 · 60 km, 600 m up' }, strava: null, dupr: { rating: 3.62, kind: 'doubles' },
+      sports: { pickleball: '3.5', cycling: 'C2 · 60 km, 600 m up' }, strava: null, dupr: { rating: 3.62, singles: 3.41, id: '7Q4K' },
       trips: [{ country: 'MX', month: '2027-01' }], stamps: [], checked: {}, history: [] },
     { id: 'linh', follows: ['emma'], name: 'Linh Tran', email: 'linh@example.com', home: 'Melbourne, AU', photo: null, role: 'player', joined: '2026-10-20',
       sports: { running: 'R3 · 5K 23–28', cycling: 'C2 · 60 km, 600 m up' }, strava: null,

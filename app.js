@@ -1,7 +1,7 @@
 {
 // Playcay prototype: one page, hash routes, a browser-local "database" seeded from data.js.
 // shortcut: localStorage stands in for Supabase (docs/BACKEND.md); the real build swaps db.get/save for API calls.
-const KEY = 'playcay.v18'; // v17: seed invites (Linh invites Emma) and Sofia, who follows Emma back; old demo data starts fresh
+const KEY = 'playcay.v19'; // v17: seed invites (Linh invites Emma) and Sofia, who follows Emma back; old demo data starts fresh
 const S = window.SEED;
 const clone = o => JSON.parse(JSON.stringify(o));
 let db;
@@ -444,10 +444,33 @@ function join() {
     </form></div>`;
 }
 // A Strava share link (strava.app.link) is resolved server-side to /athletes/<id>; a direct profile URL carries the id.
-function duprRow() {
-  return draft.dupr ? `<p class="dupr-ok small"><b>DUPR ${draft.dupr.rating.toFixed(2)}</b> doubles, verified by DUPR. Playpals see this, not the guess.</p>`
-    : `<div class="dupr-row"><button class="btn sm line" type="button" data-dupr>Connect DUPR</button><span class="tiny muted">Have a DUPR rating? Sign in with DUPR and it fills in, verified.</span></div>`;
+// DUPR's own logo waits on DUPR's written OK (its terms: no use of its marks unless authorized), so the tile is our type, not theirs.
+const DUPR_TILE = '<span class="dupr-tile" aria-hidden="true">DUPR</span>';
+const duprOf = () => location.hash === '#join' ? draft.dupr : me()?.dupr;
+function duprCard(dp, own) {
+  if (!dp) return `<div class="dupr-card">${DUPR_TILE}<div><b>Have a DUPR rating?</b><span class="small muted">Connect it and Playpals see a verified level, not a guess.</span></div><button class="btn sm" type="button" data-dupr>Connect</button></div>`;
+  return `<div class="dupr-card on">${DUPR_TILE}<div><b>Doubles ${dp.rating.toFixed(2)}${dp.singles ? ` · Singles ${dp.singles.toFixed(2)}` : ''}</b><span class="small muted">${dp.id ? `DUPR ID ••••${esc(dp.id)} · ` : ''}updated today</span></div><span class="lvl-tag ok">Verified by DUPR</span>${own ? '<button class="link small" type="button" data-duprx>Disconnect</button>' : ''}</div>`;
 }
+const duprRow = () => duprCard(draft.dupr, true);
+function duprDrawer(stage) {
+  if (stage === 'ask') return openDrawer(`<div class="dupr-pair">${DUPR_TILE}<i></i><img src="brand/playcay-mark.svg" alt=""></div>
+    <h2>Connect your DUPR rating</h2><p class="muted" style="margin:0">Playpals see your rating as verified, so you skip the level check on court and get confirmed faster.</p>
+    <div class="dupr-share"><div><b class="small">DUPR shares with Playcay</b><ul><li>Your DUPR ID</li><li>First name and last initial</li><li>Doubles and singles ratings</li><li>Birth year</li></ul></div>
+      <div><b class="small">You choose on DUPR’s screen</b><ul><li>Full name</li><li>Gender</li><li>Location</li></ul></div></div>
+    <div class="dupr-never"><b class="small">We never</b><span class="small">post matches for you, or share your rating outside Playcay. Disconnect any time.</span></div>
+    <button class="btn sun" type="button" data-duprgo>Continue to DUPR</button>
+    <p class="tiny muted" style="margin:0;text-align:center">You sign in on DUPR’s own page. Playcay never sees your password.</p>`);
+  if (stage === 'wait') return openDrawer(`<h2>Signing in with DUPR</h2>
+    <div class="dupr-frame" role="img" aria-label="DUPR’s sign-in page"><div class="df-bar"><i></i><i></i><i></i><span>dashboard.dupr.com</span></div><div class="df-body"><span class="df-spin"></span><b>DUPR’s sign-in opens here</b><span class="tiny muted">Prototype: you sign in, agree to share, and come back.</span></div></div>`);
+  const dp = duprOf();
+  openDrawer(`<div class="dupr-pair">${DUPR_TILE}<i class="ok"></i><img src="brand/playcay-mark.svg" alt=""></div>
+    <h2>DUPR connected</h2>
+    <div class="dupr-big"><div><span class="tiny">Doubles</span><b>${dp.rating.toFixed(2)}</b></div><div><span class="tiny">Singles</span><b>${dp.singles.toFixed(2)}</b></div></div>
+    <p class="small" style="margin:0">Your pickleball level on Playcay is now <b>${esc(lvlBucket(dp.rating))}</b>, from your DUPR doubles rating. It updates when DUPR does.</p>
+    <button class="btn" type="button" data-close>Done</button>`);
+}
+// The self-declared scale is New, 2.5 ... 4.5+: a rating rounds down to its half step.
+const lvlBucket = r => r < 2.5 ? 'New' : r >= 4.5 ? '4.5+' : (Math.floor(r * 2) / 2).toFixed(1);
 function stravaId(v) {
   v = (v || '').trim(); if (!v) return null;
   const m = v.match(/^(?:https?:\/\/)?(?:www\.)?strava\.com\/athletes\/(\d{1,12})(?:[/?#].*)?$/i); if (m) return m[1];
@@ -527,7 +550,7 @@ function meView() {
         <p class="small" style="opacity:.75">Joined ${new Date((u.joined || '2026-12-01') + 'T12:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} · ${(u.stamps || []).length} ${(u.stamps || []).length === 1 ? "session" : "sessions"} played · ${u.trips.length} ${u.trips.length === 1 ? "trip" : "trips"} planned</p></div>
       <div class="pp-strava">${stravaPanel(u.strava, 'me', true)}</div>
     </section>
-    <div class="pp-sports">${Object.entries(u.sports).map(([k, l]) => `<div class="pp-sport rv"><img src="${SPORT[k].img}" alt="" loading="lazy"><div><span class="tiny">${SPORT[k].name}</span>${k === 'pickleball' && u.dupr ? `<b>DUPR ${u.dupr.rating.toFixed(2)}</b><span class="small">Doubles rating, read from DUPR</span><span class="lvl-tag ok">Verified by DUPR</span>` : `<b>${esc(l.split(' · ')[0])}</b><span class="small">${esc(l.split(' · ')[1] || SPORT[k].scaleNote)}</span><span class="lvl-tag ${u.checked?.[k] ? 'ok' : ''}">${u.checked?.[k] ? 'Checked by Playpal' : 'Self-declared'}</span>`}</div></div>`).join('')}</div>
+    <div class="pp-sports">${Object.entries(u.sports).map(([k, l]) => `<div class="pp-sport rv"><img src="${SPORT[k].img}" alt="" loading="lazy"><div><span class="tiny">${SPORT[k].name}</span>${k === 'pickleball' && u.dupr ? `<b>DUPR ${u.dupr.rating.toFixed(2)}</b><span class="small">Doubles rating, read from DUPR</span><span class="lvl-tag ok">Verified by DUPR</span>` : `<b>${esc(l.split(' · ')[0])}</b><span class="small">${esc(l.split(' · ')[1] || SPORT[k].scaleNote)}</span><span class="lvl-tag ${u.checked?.[k] ? 'ok' : ''}">${u.checked?.[k] ? 'Checked by Playpal' : 'Self-declared'}</span>`}${k === 'pickleball' ? duprCard(u.dupr, true) : ''}</div></div>`).join('')}</div>
     <div class="dash">
       <div style="display:grid;gap:22px;align-content:start">
         <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId); return `<div class="row"><a href="#exp-${e.id}" style="text-decoration:none"><b>${esc(e.title)}</b><br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${e.slots[r.slot][1]} · with ${esc(host(e.hostId).name)}</span></a>${r.status === 'confirmed' ? `<a class="btn sm" href="#trip-${r.id}">Get ready</a>` : `<span class="status ${{ requested: 'wait', declined: 'no', done: 'ok' }[r.status]}">${{ requested: 'Waiting for Playpal', declined: 'Playpal suggests another date', done: 'Played · stamped' }[r.status]}</span>`}</div>`; }).join('')
@@ -804,10 +827,19 @@ document.addEventListener('click', e => {
   // join wizard
   if (d.pick) { draft.sports = draft.sports.includes(d.pick) ? draft.sports.filter(x => x !== d.pick) : [...draft.sports, d.pick]; keepDraft(); return render(); }
   if (d.lvl) { draft.levels[d.lvl] = d.v; delete draft.dupr; keepDraft(); return render(); }
-  if (t.matches('[data-dupr]')) {
-    toast('Prototype: DUPR’s sign-in opens here. You agree to share your rating, we read it from DUPR.');
-    setTimeout(() => { draft.dupr = { rating: 3.62, kind: 'doubles' }; draft.levels.pickleball = '3.5'; keepDraft(); render(); toast('DUPR connected: 3.62 doubles.'); }, 1400);
-    return;
+  if (t.matches('[data-dupr]')) return duprDrawer('ask');
+  if (t.matches('[data-duprgo]')) {
+    duprDrawer('wait');
+    return setTimeout(() => {
+      const dp = { rating: 3.62, singles: 3.41, id: '7Q4K' }, u = me();
+      if (location.hash === '#join') { draft.dupr = dp; draft.levels.pickleball = lvlBucket(dp.rating); keepDraft(); }
+      else { u.dupr = dp; u.sports.pickleball = lvlBucket(dp.rating); save(); }
+      render(); duprDrawer('done');
+    }, 1600);
+  }
+  if (t.matches('[data-duprx]')) {
+    if (location.hash === '#join') { delete draft.dupr; keepDraft(); } else { me().dupr = null; save(); }
+    render(); return toast('DUPR disconnected. Your level shows as self-declared until you connect again.');
   }
   if (d.ctry) { draft.countries = draft.countries.includes(d.ctry) ? draft.countries.filter(x => x !== d.ctry) : [...draft.countries, d.ctry]; keepDraft(); return render(); }
   if (d.sverify) {
