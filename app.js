@@ -123,7 +123,7 @@ function footer() {
 /* ---------- Home ---------- */
 // [photo, sport, where the photo is] — the four sports are the headline, so nobody reads the hero as one sport.
 // A fourth value keeps the subject in frame when a phone crops the photo to its middle.
-const HERO = [['img/hero-hike.jpg', 'Hiking', 'Village paths, Sierra Norte'], ['img/hero-run.jpg', 'Running', 'Ridge runs above the clouds'], ['img/hero-pickle.jpg', 'Pickleball', '6 am doubles with the regulars'], ['img/hero-ride.jpg', 'Cycling', 'Open roads at golden hour', '72%']];
+const HERO = [['img/hero-hike.jpg', 'Hiking', 'Village paths, Sierra Norte'], ['img/hero-run.jpg', 'Running', 'Sunrise runs with locals'], ['img/hero-pickle.jpg', 'Pickleball', '6 am doubles with the regulars'], ['img/hero-ride.jpg', 'Cycling', 'Golden-hour rides with friends', '58%']];
 // Logo accent: the sole from the mark walks across the page, left foot, right foot.
 const prints = (n = 7, cls = '') => `<div class="prints ${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<img src="brand/playcay-sole.svg" alt="" class="${i % 2 ? 'r' : 'l'}">`).join('')}</div>`;
 function home() {
