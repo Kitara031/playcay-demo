@@ -996,3 +996,7 @@ a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
 .pk-chips .chip{max-width:100%;white-space:normal;text-align:left}
 .pk-add input,.pk-add .btn{height:48px;min-height:48px}
 .prep-row b + .pk-chips{margin:0}
+.sec-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+/* Updates: data-rows rows closed; open shows the first three rows' height and scrolls the rest in place */
+.al-list[data-rows="1"]:not(.open) .alert:nth-child(n+2),.al-list[data-rows="2"]:not(.open) .alert:nth-child(n+3),.al-list[data-rows="3"]:not(.open) .alert:nth-child(n+4){display:none}
+.al-list.open{overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}

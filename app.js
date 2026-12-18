@@ -757,8 +757,8 @@ function render() {
   if (!r.startsWith('exp-')) pick = { slot: null, addons: [] };
   if (openOn?.r === r) { pick = { slot: openOn.slot, addons: openOn.addons || [], note: openOn.note }; }
   if (r !== 'me' && db.session.fresh) { delete db.session.fresh; save(); }
-  view.innerHTML = r === 'home' ? home() : r === 'explore' ? explore() : r === 'unlock' ? unlock() : r.startsWith('exp-') ? expView(r.slice(4)) : r.startsWith('playpal-') && !['playpal-apply', 'playpal-dash'].includes(r) ? hostView(r.slice(8)) : r.startsWith('player-') ? playerView(r.slice(7)) : r === 'inbox' ? inboxView() : r.startsWith('trip-') ? tripView(r.slice(5)) : r.startsWith('chat-') ? chatView(r.slice(5)) : r === 'join' ? join() : r === 'me' ? meView() : r === 'become-playpal' ? becomeHost() : r === 'playpal-apply' ? apply() : r === 'playpal-dash' ? hostDash() : r === 'admin' ? admin() : r === 'brand' ? brand() : notFound();
-  if (r === 'inbox' || r.startsWith('chat-')) renderBar(r); // reading marks things seen, so the count updates after the page
+  view.innerHTML = r === 'home' ? home() : r === 'explore' ? explore() : r === 'unlock' ? unlock() : r.startsWith('exp-') ? expView(r.slice(4)) : r.startsWith('playpal-') && !['playpal-apply', 'playpal-dash'].includes(r) ? hostView(r.slice(8)) : r.startsWith('player-') ? playerView(r.slice(7)) : r === 'inbox' ? inboxView() : r === 'updates' ? updatesView() : r.startsWith('trip-') ? tripView(r.slice(5)) : r.startsWith('chat-') ? chatView(r.slice(5)) : r === 'join' ? join() : r === 'me' ? meView() : r === 'become-playpal' ? becomeHost() : r === 'playpal-apply' ? apply() : r === 'playpal-dash' ? hostDash() : r === 'admin' ? admin() : r === 'brand' ? brand() : notFound();
+  if (r === 'inbox' || r === 'updates' || r.startsWith('chat-')) renderBar(r); // reading marks things seen, so the count updates after the page
   if (r.startsWith('exp-')) { const s = $('#sum'); if (s) s.innerHTML = sumHtml(exp(r.slice(4))); }
   document.body.classList.toggle('has-sticky', r.startsWith('exp-'));
   watchClips(); mountMaps(); mountBuilder();
@@ -892,6 +892,7 @@ document.addEventListener('click', e => {
   if (d.review) return reviewDrawer(d.review);
   if (d.clip) return clipViewer(d.clip);
   if (t.matches('[data-talk]')) { e.preventDefault(); $('#cm-t')?.focus(); $('#talk')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (t.matches('[data-almore]')) { const l = $('#al-list'), open = l.classList.toggle('open'); l.style.maxHeight = open ? [...l.children].slice(0, 3).reduce((n, x) => n + x.offsetHeight, 0) + 'px' : ''; t.setAttribute('aria-expanded', open); t.textContent = open ? 'Show less' : 'Show more'; if (!open) l.scrollTop = 0; return; }
   if (d.props) { const u = me(); if (u && db.posts.find(p => p.id === d.props)?.by === u.hostId) return toast('That’s your post: Props come from players.'); if (!u) { toast('Make your profile to give props.'); sessionStorage.setItem('pc.after', JSON.stringify({ r, tap: tapSel() })); location.hash = 'join'; closeDrawer(); return; }
     const l = ((db.props ||= {})[d.props] ||= []), on = l.includes(u.id); on ? l.splice(l.indexOf(u.id), 1) : l.push(u.id); save();
     t.setAttribute('aria-pressed', !on); t.querySelector('b')?.remove(); if (l.length) t.querySelector('span').insertAdjacentHTML('beforebegin', `<b>${l.length}</b>`); t.setAttribute('aria-label', `Props, ${l.length}`); if (!on) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); } return; }
@@ -1082,13 +1083,25 @@ function threadList(u, empty) {
 }
 function inboxView() {
   const u = me(); if (!u) return gate('Make your profile to get updates and chats.', 'join', 'Create your profile', { after: 'inbox' });
-  const al = myAlerts(u).map((a, i) => [a, i]).sort(([a, i], [b, j]) => b.at.localeCompare(a.at) || j - i).map(([a]) => a); // newest first, same day too
+  const al = alertsOf(u), shown = Math.max(1, Math.min(al.filter(a => !a.read).length, UPDATES_OPEN));
   const html = `<div class="page"><div class="wrap" style="max-width:860px">
     <div class="page-head"><div><h1 class="t-page">Inbox</h1><p class="muted">Dates that match your trips, places getting closer, and your chats.</p></div></div>
-    <div class="panel"><h3>Updates</h3>${al.length ? al.map(a => `<a class="alert ${a.read ? '' : 'new'}" href="${a.href}"${a.slot != null ? ` data-date="${a.slot}"` : ''}><i aria-hidden="true"></i><span>${esc(a.text)}<span class="tiny muted">${fmtDate(a.at)}</span></span></a>`).join('')
+    <div class="panel"><div class="sec-row"><h3>Updates</h3>${al.length > shown ? `<a class="link small" href="#updates">See all ${al.length}</a>` : ''}</div>${al.length ? `<div class="al-list" id="al-list" data-rows="${shown}">${al.map(alertRow).join('')}</div>${al.length > shown ? `<button class="link small" type="button" data-almore aria-expanded="false" aria-controls="al-list">Show more</button>` : ''}`
       : u.hostId ? `<p class="muted small">Nothing new yet. Requests, cancellations and team notes land here.</p><a class="link small" href="#playpal-dash">Your dashboard</a>` : u.trips?.length ? `<p class="muted small">Nothing new yet. We tell you here the moment a Playpal opens a date on your trip.</p><a class="link small" href="#explore">Find a date</a>` : `<p class="muted small">Save a trip on your profile and we tell you the moment a Playpal opens a date in your sport and month.</p><a class="link small" href="#me">Add a trip</a>`}</div>
     <div class="panel" style="margin-top:22px"><h3>Chats</h3>${threadList(u, u.hostId ? 'When you confirm a player, a chat for that date opens here.' : 'A chat opens when a Playpal confirms your date. People you played with can message you too.')}${u.hostId ? '<a class="link small" href="#playpal-dash">Your dashboard</a>' : '<a class="link small" href="#explore">Find a date</a>'}</div>
   </div></div>${footer()}`;
+  al.forEach(a => a.read = true); save();
+  return html;
+}
+// The inbox opens on the newest update (every unread one, up to UPDATES_OPEN); Show more scrolls the rest in place, See all is its own page.
+const UPDATES_OPEN = 3;
+const alertsOf = u => myAlerts(u).map((a, i) => [a, i]).sort(([a, i], [b, j]) => b.at.localeCompare(a.at) || j - i).map(([a]) => a); // newest first, same day too
+const alertRow = a => `<a class="alert ${a.read ? '' : 'new'}" href="${a.href}"${a.slot != null ? ` data-date="${a.slot}"` : ''}><i aria-hidden="true"></i><span>${esc(a.text)}<span class="tiny muted">${fmtDate(a.at)}</span></span></a>`;
+function updatesView() {
+  const u = me(); if (!u) return gate('Make your profile to get updates and chats.', 'join', 'Create your profile', { after: 'updates' });
+  const al = alertsOf(u), html = `<div class="page"><div class="wrap" style="max-width:860px"><a class="link small" href="#inbox">← Inbox</a>
+    <div class="page-head"><div><h1 class="t-page">All updates</h1><p class="muted">${plural(al.length, 'update')}, newest first.</p></div></div>
+    <div class="panel">${al.map(alertRow).join('') || '<p class="muted small">Nothing yet.</p>'}</div></div></div>${footer()}`;
   al.forEach(a => a.read = true); save();
   return html;
 }
