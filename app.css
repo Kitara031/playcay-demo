@@ -971,3 +971,4 @@ a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
 .pass .acts-row{align-items:center;margin-top:12px}.pass .btn.line{color:var(--paper);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}.pass .link{color:var(--paper)}
 .pw a:has(> b),.post a:has(> b){display:inline-block;padding:10px 0;margin:-10px 0;text-decoration:none;color:inherit}.pw a:has(> b):hover{text-decoration:underline}
 @media (max-width:700px){footer a{padding:10px 0}}
+.dupr-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.dupr-ok{margin:12px 0 0;padding:10px 14px;border-radius:var(--r-s);background:var(--cream)}
