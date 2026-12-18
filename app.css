@@ -387,7 +387,7 @@ html,body{overflow-x:clip}
   .host-top{grid-template-columns:1fr !important;justify-items:start}
   .host-top > img{width:108px !important;height:108px !important}
   .hero{height:auto !important;min-height:100svh}
-  .hero .in{padding-top:118px;padding-bottom:64px}
+  .hero .in{height:auto;min-height:100svh;padding-top:118px;padding-bottom:64px}
   .hero h1{font-size:clamp(38px,10.6vw,58px)}
   /* one row per filter group, swipe sideways instead of a wrapped pill */
   .filters .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
@@ -993,3 +993,6 @@ a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
 .pk-add{display:flex;gap:8px;margin-top:10px}.pk-add input{flex:1}
 .lab-t{display:block;font-weight:700;font-size:15px}
 .dupr-own{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:14px 0 0}.dupr-own > .dupr-card{flex:1}
+.pk-chips .chip{max-width:100%;white-space:normal;text-align:left}
+.pk-add input,.pk-add .btn{height:48px;min-height:48px}
+.prep-row b + .pk-chips{margin:0}

@@ -49,13 +49,17 @@ function routeMap(e, id, booked) {
 }
 
 const maps = new Map();
-function newMap(el) {
+// The Claude page blocks remote images, so its build carries the OSM tiles around each route (tiles/index.js sets
+// PC_TILES: place id → [min zoom, max zoom]); everywhere else the live OSM server serves them.
+function newMap(el, id) {
   if (!window.L) { el.innerHTML = '<p class="small muted map-off">The map didn’t load. Distance and climb above come from the Playpal’s route.</p>'; return null; }
   // One finger scrolls the page on phones; two fingers or the buttons move the map.
   const m = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomSnap: .25, attributionControl: true });
   m.attributionControl.setPrefix(false); m.zoomControl.setPosition('topright');
-  // The Claude page blocks remote images: draw the route on a quiet grid instead of broken tiles.
-  L.tileLayer(TILES, { attribution: TILE_CREDIT, maxZoom: 19 }).on('tileerror', () => el.classList.add('notiles')).addTo(m);
+  const own = window.PC_TILES?.[id];
+  if (own) { m.setMinZoom(own[0]); m.setMaxZoom(own[1] + 1); }
+  // Anything still missing (a new Playpal's route on the Claude page) draws on a quiet grid instead of broken tiles.
+  L.tileLayer(own ? 'tiles/{z}/{x}/{y}.png' : TILES, { attribution: TILE_CREDIT, maxZoom: 19, ...(own && { maxNativeZoom: own[1] }) }).on('tileerror', () => el.classList.add('notiles')).addTo(m);
   return m;
 }
 const dot = (m, p, cls) => L.marker(ll(p), { icon: L.divIcon({ className: 'mk ' + cls, iconSize: null }), keyboard: false, interactive: false }).addTo(m);
@@ -71,7 +75,7 @@ function mountMaps() {
   $$('.map[data-map]').forEach(el => {
     if (maps.has(el)) return;
     const e = exp(el.dataset.map), line = lineOf(e), pin = pinOf(e), booked = !!el.dataset.booked;
-    const m = newMap(el); if (!m) return; maps.set(el, m);
+    const m = newMap(el, e.id); if (!m) return; maps.set(el, m);
     if (pin) {
       m.setView(ll(pin), 15);
       booked ? dot(m, pin, 'end') : L.circle(ll(pin), { radius: 250, color: INK, weight: 1.5, fillColor: SUN, fillOpacity: .35 }).addTo(m);

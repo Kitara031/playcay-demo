@@ -59,7 +59,7 @@ function renderBar(route) {
     <nav id="nav">${link('explore', 'Experiences')}${link('unlock', 'Coming next')}${u?.role === 'host' ? link('playpal-dash', 'Your dashboard') : link('become-playpal', 'Become a Playpal')}</nav>
     <div class="acts">
       ${u ? `<a class="inbox-btn" href="#inbox" aria-label="Inbox${unreadCount(u) ? ', ' + unreadCount(u) + ' new' : ''}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16v12H4z M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${unreadCount(u) ? `<i>${unreadCount(u)}</i>` : ''}</a>` : ''}
-      ${u ? `<a class="avatar" href="#${u.role === 'host' ? 'playpal-dash' : 'me'}" aria-label="Your profile">${u.photo ? `<img class="avatar" src="${u.photo}" alt="">` : esc(initials(u.name))}</a>`
+      ${u ? `<a class="avatar" href="#me" aria-label="Your journey">${u.photo ? `<img class="avatar" src="${u.photo}" alt="">` : esc(initials(u.name))}</a>`
           : location.hash === '#join' ? '' : `<a class="btn sm hide-m" href="#join">Create your profile</a>`}
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="trail" aria-label="Open menu"><span></span><span></span></button>
     </div>`;
@@ -68,11 +68,12 @@ function renderBar(route) {
 function renderTrail(route) {
   const u = me(), open = db.experiences.reduce((n, e) => n + e.slots.filter(x => x[3] < x[2]).length, 0);
   const stops = [
-    ['home', 'Start', 'Travel, play, belong', 'img/hero-hike.jpg'],
-    ['explore', 'Experiences', `${open} dates open with local Playpals`, 'img/sapa.jpg'],
-    ['unlock', 'Coming next', 'Places that open when enough of you want them', 'img/dalat.jpg'],
-    ...(u?.role === 'host' ? [] : [['become-playpal', 'Become a Playpal', 'Your weekend route, someone’s best day', 'img/campfire.jpg']]),
-    u ? u.role === 'host' ? ['playpal-dash', 'Your dashboard', 'Requests, dates and payouts', 'img/hero-run.jpg'] : ['me', 'Your journey', 'Requests, stamps and your level', 'img/hero-run.jpg'] : ['join', 'Create your profile', 'Two minutes, four sports', 'img/hero-run.jpg']];
+    ['home', 'Start', 'Travel, play, belong', 'img/menu-forest.jpg'],
+    ['explore', 'Experiences', `${open} dates open with local Playpals`, 'img/gal-mist.jpg'],
+    ['unlock', 'Coming next', 'Places that open when enough of you want them', 'img/menu-lake.jpg'],
+    ...(u?.role === 'host' ? [] : [['become-playpal', 'Become a Playpal', 'Your weekend route, someone’s best day', 'img/menu-guide.jpg']]),
+    ...(u?.role === 'host' ? [['playpal-dash', 'Your dashboard', 'Requests, dates and payouts', 'img/menu-road.jpg']] : []),
+    u ? ['me', 'Your journey', 'Trips, stamps and your level', 'img/menu-point.jpg'] : ['join', 'Create your profile', 'Two minutes, four sports', 'img/menu-point.jpg']];
   const here = Math.max(0, stops.findIndex(x => x[0] === route));
   $('#trail').innerHTML = `
     <figure class="tr-photo">${stops.map((x, i) => `<img src="${x[3]}" alt="" class="${i === here ? 'on' : ''}" loading="lazy">`).join('')}<figcaption>${stops[here][2]}</figcaption></figure>
@@ -113,15 +114,15 @@ function expCard(e) {
 function footer() {
   return `<footer><div class="wrap cols">
     <div><img src="brand/playcay-wordmark-light.svg" alt="Playcay" style="height:34px;margin-bottom:14px"><p>Travel · Play · Belong.<br>The US, Vietnam and Mexico first.</p><p class="tiny" style="margin-top:14px;opacity:.7">Prototype with example Playpals and data.</p></div>
-    <div><h4>Play</h4><a href="#explore">Experiences</a><a href="#unlock">Coming next</a>${me() ? `<a href="#${me().role === 'host' ? 'playpal-dash' : 'me'}">${me().role === 'host' ? 'Your dashboard' : 'Your journey'}</a>` : '<a href="#join">Create your profile</a>'}</div>
-    <div><h4>Playpal</h4><a href="#become-playpal">Become a Playpal</a><a href="#playpal-apply">Apply to be a Playpal</a><a href="#playpal-dash">Playpal dashboard</a></div>
+    <div><h4>Play</h4><a href="#explore">Experiences</a><a href="#unlock">Coming next</a>${me() ? '<a href="#me">Your journey</a>' : '<a href="#join">Create your profile</a>'}</div>
+    <div><h4>Playpal</h4>${me()?.role === 'host' ? '<a href="#playpal-dash">Your dashboard</a>' : '<a href="#become-playpal">Become a Playpal</a><a href="#playpal-apply">Apply to be a Playpal</a>'}</div>
     <div><h4>Playcay</h4><a href="#brand">Brand guideline</a><a href="#admin">Team console</a></div>
   </div></footer>`;
 }
 
 /* ---------- Home ---------- */
 // [photo, sport, where the photo is] — the four sports are the headline, so nobody reads the hero as one sport.
-const HERO = [['img/hero-hike.jpg', 'Hiking', 'Village paths, Sierra Norte'], ['img/hero-run.jpg', 'Running', 'Dawn loops with local crews'], ['img/hero-ride.jpg', 'Cycling', 'Club roads and mountain passes'], ['img/hero-pickle.jpg', 'Pickleball', '6 am doubles with the regulars']];
+const HERO = [['img/hero-hike.jpg', 'Hiking', 'Village paths, Sierra Norte'], ['img/hero-run.jpg', 'Running', 'Dawn loops with local crews'], ['img/hero-pickle.jpg', 'Pickleball', '6 am doubles with the regulars'], ['img/hero-ride.jpg', 'Cycling', 'Club roads and mountain passes']];
 // Logo accent: the sole from the mark walks across the page, left foot, right foot.
 const prints = (n = 7, cls = '') => `<div class="prints ${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<img src="brand/playcay-sole.svg" alt="" class="${i % 2 ? 'r' : 'l'}">`).join('')}</div>`;
 function home() {
@@ -130,7 +131,7 @@ function home() {
   <section class="door" aria-label="Playcay">
     <div class="door-win">${HERO.map((h, i) => `<img src="${h[0]}" alt="" class="${i ? '' : 'on'}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>
     <div class="wrap in">
-      <h1 class="sl"><span class="sr">Hiking, running, cycling and pickleball with locals.</span>${HERO.map((h, i) => `<button type="button" class="sl-s" data-slide="${i}" aria-pressed="${!i}" aria-hidden="true" tabindex="-1">${h[1]}</button>`).join('')}<span class="sl-w" aria-hidden="true">with locals.</span></h1>
+      <h1 class="sl"><span class="sr">Hiking, running, pickleball and cycling with locals.</span>${HERO.map((h, i) => `<button type="button" class="sl-s" data-slide="${i}" aria-pressed="${!i}" aria-hidden="true" tabindex="-1">${h[1]}</button>`).join('')}<span class="sl-w" aria-hidden="true">with locals.</span></h1>
       <p class="lead">A verified local takes you along on the trail, road or court they’d be on anyway. The US, Vietnam and Mexico first.</p>
       <div class="cta">${me() ? `<a class="btn sun" href="#explore">Find a date</a>` : `<a class="btn sun" href="#join">Create your profile</a>`}<button class="link light" type="button" data-quiz>Find your trip in 3 taps →</button></div>
     </div>
@@ -140,7 +141,7 @@ function home() {
   <section>${prints()}<div class="wrap">
     <div class="sec-head"><h2 data-split>From outsider<br>to teammate.</h2><p class="muted">No tours, no guides with flags. A Playpal who lives there takes you along on their own Saturday.</p></div>
     <div class="steps">
-      ${[['img/hero-run.jpg', 'Tell us how you play', 'Four sports, your level in plain numbers, a link to your Strava. Two minutes.'], ['img/sapa.jpg', 'Pick a Playpal’s date', 'Every Playpal is checked by our team: ID, references, a video call and a trial session.'], ['img/hikers-peak.jpg', 'Arrive ready, then play', 'Your Playpal sends what to bring, how to train and how to get there. Each session stamps your Playcay passport.']].map(([img, t, d], i) => `<div class="step rv"><div class="ph"><img src="${img}" alt="" loading="lazy"><b>${i + 1}</b></div><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}
+      ${[['img/how-shoes.jpg', 'Tell us how you play', 'Four sports, your level in plain numbers, a link to your Strava. Two minutes.'], ['img/how-map.jpg', 'Pick a Playpal’s date', 'Every Playpal is checked by our team: ID, references, a video call and a trial session.'], ['img/how-pack.jpg', 'Arrive ready, then play', 'Your Playpal sends what to bring, how to train and how to get there. Each session stamps your Playcay passport.']].map(([img, t, d], i) => `<div class="step rv"><div class="ph"><img src="${img}" alt="" loading="lazy"><b>${i + 1}</b></div><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}
     </div>
   </div></section>
 
@@ -155,9 +156,9 @@ function home() {
   </div></section>
 
   <section style="padding-top:0"><div class="wrap countries">
-    <div class="country rv"><img src="img/sapa.jpg" alt="" loading="lazy"><span class="chip sun" style="justify-self:start;align-self:flex-start">Vietnam</span><h2>Terraces, passes and 5:30 lake loops.</h2><ul>${['Hà Nội', 'Sa Pa', 'Hà Giang', 'Ho Chi Minh City', 'Đà Lạt soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#explore" data-country="VN" style="align-self:flex-start">Vietnam Playpals</a></div>
-    <div class="country rv"><img src="img/sierranorte.jpg" alt="" loading="lazy"><span class="chip sun" style="align-self:flex-start">Mexico</span><h2>Canyon paths, village trails, Sunday rides.</h2><ul>${['Oaxaca', 'Sierra Norte', 'Barrancas del Cobre', 'Mexico City soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#explore" data-country="MX" style="align-self:flex-start">Mexico Playpals</a></div>
-    <div class="country rv"><img src="img/flatirons.jpg" alt="" loading="lazy"><span class="chip sun" style="align-self:flex-start">United States</span><h2>Players from home, Playpals in their own towns.</h2><ul>${['Boulder', 'Austin soon', 'San Diego soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#explore" data-country="US" style="align-self:flex-start">US Playpals</a></div>
+    <div class="country rv"><img src="img/vn-karst.jpg" alt="" loading="lazy"><span class="chip sun" style="justify-self:start;align-self:flex-start">Vietnam</span><h2>Terraces, passes and 5:30 lake loops.</h2><ul>${['Hà Nội', 'Sa Pa', 'Hà Giang', 'Ho Chi Minh City', 'Đà Lạt soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#explore" data-country="VN" style="align-self:flex-start">Vietnam Playpals</a></div>
+    <div class="country rv"><img src="img/mx-hierve.jpg" alt="" loading="lazy"><span class="chip sun" style="align-self:flex-start">Mexico</span><h2>Canyon paths, village trails, Sunday rides.</h2><ul>${['Oaxaca', 'Sierra Norte', 'Barrancas del Cobre', 'Mexico City soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#explore" data-country="MX" style="align-self:flex-start">Mexico Playpals</a></div>
+    <div class="country rv"><img src="img/us-peaks.jpg" alt="" loading="lazy"><span class="chip sun" style="align-self:flex-start">United States</span><h2>Players from home, Playpals in their own towns.</h2><ul>${['Boulder', 'Austin soon', 'San Diego soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#explore" data-country="US" style="align-self:flex-start">US Playpals</a></div>
   </div></section>
 
   <section class="night"><div class="wrap trust">
@@ -261,7 +262,7 @@ function expView(id) {
   <div class="wrap exp-body">
     <div>
       <p style="font-size:21px;max-width:34em" class="rv">${esc(e.local)}</p>
-      <div class="facts rv">${[e.km ? [e.km + ' km', 'Distance'] : [e.hours + ' h', 'On court'], e.up != null ? [e.up.toLocaleString() + ' m', 'Climb'] : [esc(e.level), 'DUPR range'], [e.hours + ' h', 'With your Playpal'], [e.max, 'Players max']].map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+      <div class="facts rv">${[e.km ? [e.km + ' km', 'Distance'] : [e.hours + ' h', e.sport === 'pickleball' ? 'On court' : 'Session'], e.up != null ? [e.up.toLocaleString() + ' m', 'Climb'] : [esc(e.level), e.sport === 'pickleball' ? 'DUPR range' : 'Level'], [e.hours + ' h', 'With your Playpal'], [e.max, 'Players max']].map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
       ${routeMap(e, e.id)}
       ${journeyHtml(e)}
       <h2 class="sec-t rv">Your Playpal</h2>
@@ -274,7 +275,7 @@ function expView(id) {
       <ul class="rv soles"><li>Your level is checked against the Playpal’s range before they confirm. If it is a stretch, they suggest a better date.</li><li>Weather call by the Playpal the evening before. Moved for free, or refunded in full.</li></ul>
     </div>
     <aside class="side" id="book">
-      ${own ? `<h3>Your experience</h3><p class="muted small">Players request seats here; you confirm them from your dashboard.</p><a class="btn" href="#playpal-dash">Open your dashboard</a>` : mine ? `<h3>You’re on the list</h3><p><span class="status ${mine.status === 'confirmed' ? 'ok' : 'wait'}">${mine.status === 'confirmed' ? 'Confirmed by ' + esc(h.name) : 'Waiting for ' + esc(h.name)}</span></p><p class="muted small">${fmtDate(e.slots[mine.slot][0])} · ${e.slots[mine.slot][1]}</p><a class="btn" href="#me">Open my journey</a><button class="btn line" type="button" data-invdate>Invite a friend</button><p class="note"><button class="link" type="button" data-cancelrq="${mine.id}">Cancel your seat</button> · <button class="link" type="button" data-policy>Cancellation policy</button></p>` : `
+      ${own ? `<h3>Your experience</h3><p class="muted small">Players request seats here; you confirm them from your dashboard.</p><a class="btn" href="#playpal-dash">Your dashboard</a>` : mine ? `<h3>You’re on the list</h3><p><span class="status ${mine.status === 'confirmed' ? 'ok' : 'wait'}">${mine.status === 'confirmed' ? 'Confirmed by ' + esc(h.name) : 'Waiting for ' + esc(h.name)}</span></p><p class="muted small">${fmtDate(e.slots[mine.slot][0])} · ${e.slots[mine.slot][1]}</p><a class="btn" href="#me">Open my journey</a><button class="btn line" type="button" data-invdate>Invite a friend</button><p class="note"><button class="link" type="button" data-cancelrq="${mine.id}">Cancel your seat</button> · <button class="link" type="button" data-policy>Cancellation policy</button></p>` : `
       <div class="bk-price"><b>${money(e.price)}</b><span class="muted small">per person</span></div>
       ${pick.note ? `<p class="bk-note small">${esc(pick.note)}</p>` : ''}
       ${wantRow(e, u)}
@@ -415,7 +416,7 @@ async function savePost(f) {
 }
 
 /* ---------- Join wizard (player profile) ---------- */
-const JOIN_ART = ['img/hero-run.jpg', 'img/hikers-peak.jpg', 'img/sierranorte.jpg', 'img/ride-mountain.jpg', 'img/campfire.jpg'];
+const JOIN_ART = ['img/join-stretch.jpg', 'img/join-finish.jpg', 'img/join-terraces.jpg', 'img/join-boots.jpg', 'img/join-road.jpg'];
 const JOIN_Q = ['Strangers on the trail at 7, friends by lunch.', 'Same level, same pace, no awkward first mile.', 'Tell us when. We tell you who.', 'Your miles already say who you are.', 'One profile. Every trip from here.'];
 let draft = (() => { try { return JSON.parse(sessionStorage.getItem('pc.join')) || null; } catch { return null; } })() || { step: 0, sports: [], levels: {}, countries: [], month: '', strava: '', name: '', email: '', home: '' };
 const keepDraft = () => { try { sessionStorage.setItem('pc.join', JSON.stringify(draft)); } catch {} };
@@ -428,7 +429,7 @@ function join() {
   if (st === 1) body = `<h2>How do you play?</h2><p class="muted">Honest is best: Playpals match the pace to the group.</p>
     <div class="levels">${draft.sports.map(k => `<div class="lvl"><div class="lvl-h"><img src="${SPORT[k].img}" alt=""><div><b>${SPORT[k].name}</b><span class="small muted">${SPORT[k].scaleNote}</span></div></div><div class="lvl-opts ${SPORT[k].scale.some(l => l.includes(' · ')) ? '' : 'short'}" role="group" aria-label="${SPORT[k].name} level">${SPORT[k].scale.map(l => { const [c, d] = l.split(' · '); return `<button type="button" data-lvl="${k}" data-v="${esc(l)}" aria-pressed="${draft.levels[k] === l}"><b>${esc(c)}</b>${d ? `<span>${esc(d)}</span>` : ''}</button>`; }).join('')}</div>${k === 'pickleball' ? duprRow() : ''}</div>`).join('')}</div>`;
   if (st === 2) body = `<h2>Where are you heading?</h2><p class="muted">We use this to tell you when a Playpal opens on your dates.</p>
-    <div class="pick">${[['US', 'USA', 'img/flatirons.jpg'], ['VN', 'Vietnam', 'img/hagiang.jpg'], ['MX', 'Mexico', 'img/oaxaca.jpg']].map(([k, l, im]) => `<button type="button" data-ctry="${k}" aria-pressed="${draft.countries.includes(k)}"><img src="${im}" alt="">${l}</button>`).join('')}</div>
+    <div class="pick">${[['US', 'USA', 'img/us-trailrun.jpg'], ['VN', 'Vietnam', 'img/food-vn.jpg'], ['MX', 'Mexico', 'img/food-mx.jpg']].map(([k, l, im]) => `<button type="button" data-ctry="${k}" aria-pressed="${draft.countries.includes(k)}"><img src="${im}" alt="">${l}</button>`).join('')}</div>
     <div class="field"><label for="jm">When, roughly?</label><select id="jm"><option value="">Not sure yet</option>${['2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06'].map(m => `<option value="${m}" ${draft.month === m ? 'selected' : ''}>${new Date(m + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</option>`).join('')}</select></div>`;
   if (st === 3) { const id = stravaId(draft.strava); body = `<h2>Link your Strava</h2><p class="muted">Optional, and it helps Playpals say yes faster.</p>
     <div class="field"><label for="js">Your Strava profile link</label><input id="js" inputmode="url" autocomplete="url" placeholder="strava.app.link/… or strava.com/athletes/…" value="${esc(draft.strava)}"><span class="hint">In the Strava app: You › Share profile › Copy link.</span>${draft.strava && !id ? '<span class="err">That doesn’t look like a Strava profile link.</span>' : ''}</div>
@@ -591,11 +592,11 @@ function becomeHost() {
   </div></section>
   <section class="paper"><div class="wrap trust">
     <div class="rv"><h2>You set the price. We show it as yours.</h2><p class="muted" style="margin:16px 0">Players see your price, and our service fee on its own line. Playcay takes 20% as a New Playpal and 16% at Top, and pays the tax on your share for you. Paid 3 days after each session, the next morning once you’re Trusted.</p><ul class="checks">${[['Just the sport', 'Your session, and your gear for hire if you like. Players find their own food and bed; you tell them where.'], ['Your ID is checked by a partner', 'We keep the pass/fail result, never the document.'], ['Players are matched to your level', 'You see their sports, levels and Strava link before you confirm.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
-    <img class="rv" src="img/pb-group.jpg" alt="A Playpal with players after a pickleball session" style="border-radius:var(--r-l);aspect-ratio:4/5;object-fit:cover">
+    <img class="rv" src="img/become-group.jpg" alt="A Playpal with players at the top of a hike" style="border-radius:var(--r-l);aspect-ratio:4/5;object-fit:cover">
   </div></section>
   <section class="sunband"><div class="wrap closing"><h2>Ready to take players along?</h2><a class="btn" href="#playpal-apply">Apply to be a Playpal</a></div></section>${footer()}`;
 }
-const APP_ART = ['img/hammock.jpg', 'img/mtb.jpg', 'img/hagiang.jpg', 'img/hero-hike.jpg', 'img/hikers-peak.jpg'];
+const APP_ART = ['img/hammock.jpg', 'img/mtb.jpg', 'img/app-compass.jpg', 'img/app-trail.jpg', 'img/menu-road.jpg'];
 // Most sessions start early, before the heat; anything else goes in Other.
 const DAY_NAME = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 const START_TIMES = ['05:00', '05:30', '06:00', '06:30', '07:00', '07:30', '08:00'];
@@ -630,9 +631,9 @@ function appStatus(a = { status: 'submitted' }) {
   return `<div class="page"><div class="wrap" style="max-width:760px">
     <img src="brand/playcay-mark.svg" alt="" style="width:80px;margin-bottom:18px"><h1 class="t-page">${a.status === 'approved' ? 'You’re a Playpal.' : a.status === 'rejected' ? 'Not this time.' : a.status === 'needs_info' ? 'One more thing.' : 'Application sent.'}</h1>
     <p class="muted" style="margin:14px 0 28px">${a.status === 'approved' ? 'Your badge is live. Add your first dates.' : a.status === 'rejected' ? 'Thanks for applying. We can’t give a badge for this route yet: ' + esc(a.note || 'this route needs more players coming through first.') + ' You can apply again in 3 months.' : a.status === 'needs_info' ? 'We need one more thing from you: ' + esc(a.note || '') : 'We reply within 3 working days. Watch for the ID-check link in your inbox.'}</p>
-    <div class="panel">${['Submitted', 'ID check and video call', 'Trial session', 'Badge and first dates'].map((s, i) => `<div class="row"><span><b>${s}</b></span><span class="status ${i < stage ? 'ok' : i === stage ? 'wait' : ''}">${i < stage ? 'Done' : i === stage ? (a.status === 'needs_info' ? 'Needs info' : 'Now') : 'Next'}</span></div>`).join('')}</div>
+    <div class="panel">${a.status === 'rejected' ? '<div class="row"><span><b>Submitted</b></span><span class="status ok">Done</span></div><div class="row"><span><b>Reviewed</b></span><span class="status">Not this time</span></div>' : ['Submitted', 'ID check and video call', 'Trial session', 'Badge and first dates'].map((s, i) => `<div class="row"><span><b>${s}</b></span><span class="status ${i < stage ? 'ok' : i === stage ? 'wait' : ''}">${i < stage ? 'Done' : i === stage ? (a.status === 'needs_info' ? 'Needs info' : 'Now') : 'Next'}</span></div>`).join('')}</div>
     ${['submitted', 'in_review'].includes(a.status) ? '<p class="small muted" style="margin-top:18px">Prototype: switch to “Playcay team” below to review this application.</p>' : ''}
-    ${a.status === 'approved' ? '<a class="btn sun" href="#playpal-dash">Open Playpal dashboard</a>'
+    ${a.status === 'approved' ? '<a class="btn sun" href="#playpal-dash">Your dashboard</a>'
       : a.status === 'needs_info' ? `<form class="form" id="appReply" style="margin-top:22px"><div class="field"><label for="a-reply">Your answer</label><textarea id="a-reply" rows="3" required placeholder="A link to the certificate, or a few words"></textarea><span class="hint">It goes to the Playcay team with your application.</span></div><button class="btn sun" type="submit">Send</button></form>`
       : a.status === 'rejected' ? '<a class="btn" href="#explore">See experiences</a>' : '<button class="link" type="button" data-newapp>Start another application</button>'}
   </div></div>`;
@@ -704,7 +705,9 @@ function appDrawer(id) {
     <p>${esc(a.story)}</p>
     <div class="panel" style="background:var(--cream)"><b>${esc(a.exp.title)}</b><span class="small muted">${a.exp.km ? a.exp.km + ' km · ' + a.exp.up + ' m up · ' : ''}${a.exp.max} players · $${a.exp.price} per person</span></div>
     <div class="checklist">${need.map(([k, l]) => `<label><input type="checkbox" data-chk="${k}" ${a.checks[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
-    ${a.note ? `<p class="small"><b>Note:</b> ${esc(a.note)}</p>` : ''}
+    ${a.exp.lvl ? `<p class="small"><b>Level it suits:</b> ${esc(a.exp.lvl)}</p>` : ''}
+    ${a.prep ? `<div class="panel prep" style="background:var(--cream)"><b>Get ready</b><div class="prep-row"><b>Bring</b><p class="small">${a.prep.pack.length ? a.prep.pack.map(esc).join(', ') : 'Nothing special'}</p></div>${prepRows(a)}</div>` : ''}
+    ${a.note ? `<p class="small"><b>Our note:</b> ${esc(a.note)}</p>` : ''}${a.reply ? `<p class="small"><b>Their answer:</b> ${esc(a.reply)}</p>` : ''}
     <div class="acts-row"><button class="btn sun" type="button" data-decide="approved" ${ready ? '' : 'disabled'}>Approve and give badge</button><button class="btn line" type="button" data-decide="needs_info">Ask for more</button><button class="link" type="button" data-decide="rejected">Decline</button></div>
     <p class="tiny muted">${ready ? 'All required checks done.' : 'The badge unlocks when every required check is ticked.'}</p>`);
   $('#drawer').dataset.app = id;
@@ -738,7 +741,7 @@ function gate(msg, to, label, o = {}) {
 }
 const notFound = () => `<div class="page"><div class="wrap empty" style="margin-top:40px"><img src="brand/playcay-mark.svg" alt="" style="width:72px"><h2>That page moved or never existed.</h2><p class="muted">Nothing is lost. Pick up from the experiences or go home.</p><div class="acts-row" style="justify-content:center"><a class="btn sun" href="#explore">See experiences</a><a class="btn line" href="#home">Go home</a></div></div></div>${footer()}`;
 function openDrawer(html) { const d = $('#drawer'); d.innerHTML = `<button class="link" type="button" data-close style="justify-self:end">Close</button>` + html; d.classList.add('on'); $('#scrim').classList.add('on'); d.scrollTop = 0; d.querySelector('input,button:not([data-close])')?.focus({ preventScroll: true }); }
-function closeDrawer() { prepEdit = null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
+function closeDrawer() { if (prepEdit) prepKept = prepEdit; prepEdit = null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
 
 /* ---------- Router ---------- */
 function render() {
@@ -750,7 +753,7 @@ function render() {
   window.Motion?.unmount();
   bar.style.display = r === 'admin' ? 'none' : '';
   if (bar.classList.contains('open')) setMenu(false);
-  renderBar(r); renderTrail(r); setOver(overHero && scrollY < 40);
+  renderBar(r); renderTrail(r); setOver(overHero && scrollY < 40); if (overHero) requestAnimationFrame(() => setOver(overStill()));
   if (!r.startsWith('exp-')) pick = { slot: null, addons: [] };
   if (openOn?.r === r) { pick = { slot: openOn.slot, addons: openOn.addons || [], note: openOn.note }; }
   if (r !== 'me' && db.session.fresh) { delete db.session.fresh; save(); }
@@ -763,7 +766,7 @@ function render() {
   // instant: html has smooth scrolling, and a smooth jump to the top got cut short by the new page's scroll triggers
   if (render.last !== r) { scrollTo({ top: 0, behavior: 'instant' }); render.last = r; }
   if (r !== 'join' && !me()) sessionStorage.removeItem('pc.after');
-  if (pendingTap?.r === r) { const s = pendingTap.sel; pendingTap = null; setTimeout(() => $(s)?.click(), 450); }
+  if (pendingTap?.r === r) { const s = pendingTap.sel; pendingTap = null; setTimeout(() => { const el = $(s); el?.scrollIntoView({ block: 'center' }); el?.click(); }, 450); }
   if (openOn?.r === r) { const bk = openOn.book && $('#book'); openOn = null; if (bk) requestAnimationFrame(() => scrollTo({ top: bk.getBoundingClientRect().top + scrollY - bar.offsetHeight - 12, behavior: 'instant' })); }
   const key = r === 'join' ? 'join' + draft.step : r === 'playpal-apply' ? 'app' + app.step + (app.sent || '') : r;
   // A re-render of the same page (filter, picked date) shows its content at once instead of fading it in again.
@@ -788,7 +791,7 @@ function walk() {
 }
 // The bar stays clear over a photo only while nothing readable sits under it: it fills in as the host's face or the
 // experience chips reach it, so text never runs under the logo.
-const overStill = () => { const el = $('.hp-face, .exp-hero .chip'); return el ? el.getBoundingClientRect().top > bar.offsetHeight + 12 : scrollY < Math.min(innerHeight * .7, 500); };
+const overStill = () => { const el = $('.hp-face, .exp-hero .chip, .hero .in > :first-child, .door .in > :first-child'); return el ? el.getBoundingClientRect().top > bar.offsetHeight + 12 : scrollY < Math.min(innerHeight * .7, 500); };
 addEventListener('scroll', () => { const r = (location.hash || '#home').slice(1); if (r === 'home' || r === 'become-playpal' || r.startsWith('exp-') || (r.startsWith('playpal-') && !['playpal-apply', 'playpal-dash'].includes(r))) setOver(overStill()); }, { passive: true });
 addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pk-new') { e.preventDefault(); return $('[data-pkadd]').click(); } if (e.key === 'Escape') { closeDrawer(); if (bar.classList.contains('open')) $('.menu-btn', bar)?.click(); } });
 
@@ -830,7 +833,10 @@ document.addEventListener('click', e => {
     const q = db.requests.find(x => x.id === d.cancelgo), e2 = exp(q.expId), h2 = host(e2.hostId), paid = q.status === 'confirmed';
     closeDrawer();
     if (paid) e2.slots[q.slot][3] = Math.max(0, e2.slots[q.slot][3] - 1);
-    q.status = 'cancelled'; save(); toast(`Seat cancelled. ${h2.name} is told${paid ? '; the refund follows the policy' : ''}.`);
+    q.status = 'cancelled'; q.refund = paid ? refundLine(e2.slots[q.slot]) : '';
+    const who = me()?.name.split(' ')[0] || 'A player';
+    (db.alerts ||= []).push({ id: 'a' + Date.now().toString(36), host: e2.hostId, text: `${who} cancelled ${fmtDate(e2.slots[q.slot][0])} on ${e2.title}. The seat is open again.`, href: '#playpal-dash', at: new Date().toISOString().slice(0, 10), read: false });
+    save(); toast(`Seat cancelled. ${h2.name} is told${paid ? '; the refund follows the policy' : ''}.`);
     return r.startsWith('trip-') ? (location.hash = 'exp-' + e2.id) : render();
   }
   if (d.invtrip) { const q = db.requests.find(x => x.id === d.invtrip); return inviteDrawer(q.expId, '', q.slot); }
@@ -886,16 +892,17 @@ document.addEventListener('click', e => {
   if (d.review) return reviewDrawer(d.review);
   if (d.clip) return clipViewer(d.clip);
   if (t.matches('[data-talk]')) { e.preventDefault(); $('#cm-t')?.focus(); $('#talk')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (d.props) { const u = me(); if (!u) { toast('Make your profile to give props.'); sessionStorage.setItem('pc.after', JSON.stringify({ r, tap: tapSel() })); location.hash = 'join'; closeDrawer(); return; }
+  if (d.props) { const u = me(); if (u && db.posts.find(p => p.id === d.props)?.by === u.hostId) return toast('That’s your post: Props come from players.'); if (!u) { toast('Make your profile to give props.'); sessionStorage.setItem('pc.after', JSON.stringify({ r, tap: tapSel() })); location.hash = 'join'; closeDrawer(); return; }
     const l = ((db.props ||= {})[d.props] ||= []), on = l.includes(u.id); on ? l.splice(l.indexOf(u.id), 1) : l.push(u.id); save();
     t.setAttribute('aria-pressed', !on); t.querySelector('b')?.remove(); if (l.length) t.querySelector('span').insertAdjacentHTML('beforebegin', `<b>${l.length}</b>`); t.setAttribute('aria-label', `Props, ${l.length}`); if (!on) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); } return; }
   if (d.clipshare) { navigator.clipboard?.writeText('https://playcay.co/c/' + d.clipshare).catch(() => {}); return toast('Link copied. It opens this clip and the dates.'); }
   if (d.month) { const m = d.month, cur = $('#s-d').value; $('#s-d').value = m + '-' + (cur ? cur.slice(8) : '06'); $('#s-prev').innerHTML = `<b>${planPreview()}</b>`; return; }
   if (d.addclip) return clipDrawer(d.addclip);
-  if (d.editprep) { const e2 = exp(d.editprep); prepEdit = { eid: e2.id, p: JSON.parse(JSON.stringify(e2.prep || newPrep(e2.sport))) }; return prepDrawer(); }
-  if (d.pk != null && t.matches('[data-pk]')) { const p = curPrep(), i = p.pack.indexOf(d.pk); i < 0 ? p.pack.push(d.pk) : p.pack.splice(i, 1); return prepRedraw(); }
-  if (t.matches('[data-pkadd]')) { const v = $('#pk-new').value.trim(), p = curPrep(); if (!v) return $('#pk-new').focus(); if (!p.pack.includes(v)) p.pack.push(v); prepRedraw(); return $('#pk-new')?.focus(); }
-  if (t.matches('[data-prepsave]')) { const e2 = exp(prepEdit.eid); e2.prep = prepEdit.p; save(); closeDrawer(); toast('Saved. Players who booked see it on their trip page.'); return render(); }
+  if (d.editprep) { const e2 = exp(d.editprep); prepEdit = prepKept?.eid === e2.id ? prepKept : { eid: e2.id, p: JSON.parse(JSON.stringify(e2.prep || newPrep(e2.sport))) }; return prepDrawer(); }
+  if (t.matches('[data-prepcancel]')) { prepKept = null; return closeDrawer(); }
+  if (d.pk != null && t.matches('[data-pk]')) { const p = curPrep(), i = p.pack.indexOf(d.pk); if (i < 0) { p.pack.push(d.pk); p.gone = (p.gone || []).filter(x => x !== d.pk); } else { p.pack.splice(i, 1); p.gone = [...new Set([...(p.gone || []), d.pk])]; } return prepRedraw(d.pk); }
+  if (t.matches('[data-pkadd]')) { const v = $('#pk-new').value.trim(), p = curPrep(); if (!v) return $('#pk-new').focus(); if (!p.pack.includes(v)) p.pack.push(v.slice(0, PACK_ITEM_MAX)); prepRedraw(); return $('#pk-new')?.focus(); }
+  if (t.matches('[data-prepsave]')) { const e2 = exp(prepEdit.eid), { gone, ...p } = prepEdit.p; e2.prep = p; prepKept = null; save(); closeDrawer(); toast('Saved. Players who booked see it on their trip page.'); return render(); }
   if (d.askhost) { if (!me()) { sessionStorage.setItem('pc.after', JSON.stringify({ r, tap: tapSel() })); toast('Make your profile to message a Playpal. Two minutes, then you’re back here.'); location.hash = 'join'; return; }
     if (me().hostId === d.askhost) return; return openThread('ask', [], { hostId: d.askhost }); }
   if (t.matches('[data-newpost]')) return postDrawer();
@@ -954,8 +961,8 @@ document.addEventListener('click', e => {
     if (d.decide === 'approved' && !db.hosts.find(h => h.id === a.id)) {
       const owner = db.users.find(x => x.id === a.userId);
       if (owner) { owner.hostId = a.id; owner.role = 'host'; (db.alerts ||= []).push({ id: 'a' + Date.now().toString(36), user: owner.id, text: 'You’re a Playpal. Your badge is live: plan your first dates.', href: '#playpal-dash', at: new Date().toISOString().slice(0, 10), read: false }); }
-      db.hosts.push({ id: a.id, name: a.name, photo: a.photo, city: a.city, country: a.country, sports: [a.sport], langs: a.langs || 'English', since: 'Dec 2026', sessions: 0, rating: '—', bio: a.story });
-      db.experiences.push({ id: a.id + '-1', hostId: a.id, sport: a.sport, country: a.country, city: a.city, img: SPORT[a.sport].img, title: a.exp.title, local: a.exp.local || a.story, level: a.exp.lvl || 'All levels', km: a.exp.km || null, up: a.exp.up ?? null, hours: 3, max: +a.exp.max || 6, price: +a.exp.price || 25, line: a.exp.line || null, slots: [['2027-02-01', '07:00', +a.exp.max || 6, 0]], addons: [], prep: a.prep });
+      db.hosts.push({ id: a.id, name: a.name.split(' ')[0], photo: a.photo, city: a.city, country: a.country, sports: [a.sport], langs: a.langs || 'English', since: 'Dec 2026', sessions: 0, rating: 'New', bio: a.story });
+      db.experiences.push({ id: a.id + '-1', hostId: a.id, sport: a.sport, country: a.country, city: a.city, img: SPORT[a.sport].img, title: a.exp.title, local: a.exp.local || a.story, level: a.exp.lvl || 'All levels', km: a.exp.km || null, up: a.exp.up ?? null, hours: 3, max: +a.exp.max || 6, price: +a.exp.price || 25, line: a.exp.line || null, meet: a.exp.meet || null, slots: [[firstDay(a.exp.days), a.exp.time || '07:00', +a.exp.max || 6, 0]], addons: [], prep: a.prep });
     }
     save(); closeDrawer(); toast({ approved: `${a.name} is a Playpal. Badge and first date are live.`, needs_info: `We asked ${a.name} for more.`, rejected: `${a.name} was declined with a kind note.` }[d.decide]); return render();
   }
@@ -974,7 +981,7 @@ document.addEventListener('change', e => {
   if (t.id === 's-e') { $('#demand').innerHTML = demandBox(exp(t.value)); return; }
   if (t.id === 's-r' || t.id === 's-d') { $('#s-prev').innerHTML = `<b>${planPreview()}</b>`; return; }
   if (t.id === 's-n' || t.id === 's-c') { $('#s-why').textContent = `Under ${Math.min(+$('#s-n').value, +$('#s-c').value)} players ${MIN_PLAYERS_HOURS} hours before, players are moved for free or refunded. You decide nothing at 5 am.`; return; }
-  if (t.dataset.pack) { const q = db.requests.find(x => x.id === t.dataset.pack), i = +t.value; q.packed = t.checked ? [...new Set([...(q.packed || []), i])] : (q.packed || []).filter(x => x !== i); save(); $('#packn').textContent = `${q.packed.length} of ${PACK[exp(q.expId).sport].length} packed`; return; }
+  if (t.dataset.pack) { const q = db.requests.find(x => x.id === t.dataset.pack), items = packOf(exp(q.expId)), v = t.value, kept = (q.packed || []).filter(x => items.includes(x)); q.packed = t.checked ? [...new Set([...kept, v])] : kept.filter(x => x !== v); save(); $('#packn').textContent = `${q.packed.length} of ${items.length} packed`; return; }
   if (t.dataset.addon) { const id = t.dataset.addon; pick.addons = t.checked ? [...pick.addons, id] : pick.addons.filter(x => x !== id); const r = location.hash.slice(5); $('#sum').innerHTML = sumHtml(exp(r)); return; }
   if (t.id === 'jm') { draft.month = t.value; keepDraft(); return; }
   if (t.dataset.chk) { const a = db.hostApps.find(x => x.id === $('#drawer').dataset.app); a.checks[t.dataset.chk] = t.checked; if (a.status === 'submitted') a.status = 'in_review'; save(); appDrawer(a.id); render(); return; }
@@ -1024,8 +1031,8 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'appForm') {
     if (app.step < 4) { app.step++; keepApp(); return render(); }
     const id = 'ha' + Date.now().toString(36);
-    db.hostApps.unshift({ id, userId: me()?.id, name: app.name.trim(), city: app.city.trim(), country: app.country, sport: app.sport, photo: me()?.photo || 'img/campfire.jpg', langs: app.langs, submitted: new Date().toISOString().slice(0, 10), status: 'submitted', story: app.story.trim(), exp: { title: app.title.trim(), local: app.local.trim(), lvl: (app.lvl || '').trim(), line: app.route?.length > 1 ? app.route : null, km: +app.km || null, up: +app.up || null, max: +app.max || 6, price: +app.price },
-      checks: { id: false, refs: false, call: false, trial: false, firstaid: app.firstaid }, prep: { ...(app.prep || newPrep(app.sport, app)), train: (app.prep?.train || '').trim(), fuel: (app.prep?.fuel || '').trim(), travel: (app.prep?.travel || '').trim() } });
+    db.hostApps.unshift({ id, userId: me()?.id, name: app.name.trim(), city: app.city.trim(), country: app.country, sport: app.sport, photo: me()?.photo || 'img/campfire.jpg', langs: app.langs, submitted: new Date().toISOString().slice(0, 10), status: 'submitted', story: app.story.trim(), exp: { title: app.title.trim(), local: app.local.trim(), lvl: (app.lvl || '').trim(), meet: app.meet.trim(), days: app.days, time: app.time, line: app.route?.length > 1 ? app.route : null, km: +app.km || null, up: +app.up || null, max: +app.max || 6, price: +app.price },
+      checks: { id: false, refs: false, call: false, trial: false, firstaid: app.firstaid }, prep: { pack: (app.prep || newPrep(app.sport, app)).pack, train: (app.prep?.train || '').trim(), fuel: (app.prep?.fuel || '').trim(), travel: (app.prep?.travel || '').trim() } });
     (db.alerts ||= []).push({ id: 'a' + Date.now().toString(36), user: me()?.id, text: 'Application received. We reply within 3 working days; the ID-check link comes here.', href: '#playpal-apply', at: new Date().toISOString().slice(0, 10), read: false });
     app.sent = id; app.again = false; save(); keepApp(); return render();
   }
@@ -1047,7 +1054,8 @@ const person = id => id.startsWith('h:') ? host(id.slice(2)) : db.users.find(x =
 const face = (pp, cls = '') => pp?.photo ? `<img class="cf ${cls}" src="${pp.photo}" alt="">` : `<span class="cf ${cls}">${esc(initials(pp?.name || '?'))}</span>`;
 const fmtAt = at => new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const myThreads = u => (db.threads ||= []).filter(t => isMember(t, u));
-const myAlerts = u => (db.alerts ||= []).filter(a => a.user === u.id);
+// An alert for a Playpal is addressed to the Playpal, so it reaches whichever account runs that Playpal.
+const myAlerts = u => (db.alerts ||= []).filter(a => a.user === u.id || (a.host && a.host === u.hostId));
 const unseen = (t, u) => t.msgs.length - ((t.seen || {})[myId(u)] || 0);
 const unreadCount = u => myAlerts(u).filter(a => !a.read).length + myThreads(u).filter(t => unseen(t, u) > 0).length;
 // People you played with: same experience, same date. Only they can message you directly.
@@ -1074,12 +1082,12 @@ function threadList(u, empty) {
 }
 function inboxView() {
   const u = me(); if (!u) return gate('Make your profile to get updates and chats.', 'join', 'Create your profile', { after: 'inbox' });
-  const al = myAlerts(u).sort((a, b) => b.at.localeCompare(a.at));
+  const al = myAlerts(u).map((a, i) => [a, i]).sort(([a, i], [b, j]) => b.at.localeCompare(a.at) || j - i).map(([a]) => a); // newest first, same day too
   const html = `<div class="page"><div class="wrap" style="max-width:860px">
     <div class="page-head"><div><h1 class="t-page">Inbox</h1><p class="muted">Dates that match your trips, places getting closer, and your chats.</p></div></div>
     <div class="panel"><h3>Updates</h3>${al.length ? al.map(a => `<a class="alert ${a.read ? '' : 'new'}" href="${a.href}"${a.slot != null ? ` data-date="${a.slot}"` : ''}><i aria-hidden="true"></i><span>${esc(a.text)}<span class="tiny muted">${fmtDate(a.at)}</span></span></a>`).join('')
-      : u.trips?.length ? `<p class="muted small">Nothing new yet. We tell you here the moment a Playpal opens a date on your trip.</p><a class="link small" href="#explore">Find a date</a>` : `<p class="muted small">Save a trip on your profile and we tell you the moment a Playpal opens a date in your sport and month.</p><a class="link small" href="#me">Add a trip</a>`}</div>
-    <div class="panel" style="margin-top:22px"><h3>Chats</h3>${threadList(u, u.hostId ? 'When you confirm a player, a chat for that date opens here.' : 'A chat opens when a Playpal confirms your date. People you played with can message you too.')}${u.hostId ? '<a class="link small" href="#playpal-dash">Open your dashboard</a>' : '<a class="link small" href="#explore">Find a date</a>'}</div>
+      : u.hostId ? `<p class="muted small">Nothing new yet. Requests, cancellations and team notes land here.</p><a class="link small" href="#playpal-dash">Your dashboard</a>` : u.trips?.length ? `<p class="muted small">Nothing new yet. We tell you here the moment a Playpal opens a date on your trip.</p><a class="link small" href="#explore">Find a date</a>` : `<p class="muted small">Save a trip on your profile and we tell you the moment a Playpal opens a date in your sport and month.</p><a class="link small" href="#me">Add a trip</a>`}</div>
+    <div class="panel" style="margin-top:22px"><h3>Chats</h3>${threadList(u, u.hostId ? 'When you confirm a player, a chat for that date opens here.' : 'A chat opens when a Playpal confirms your date. People you played with can message you too.')}${u.hostId ? '<a class="link small" href="#playpal-dash">Your dashboard</a>' : '<a class="link small" href="#explore">Find a date</a>'}</div>
   </div></div>${footer()}`;
   al.forEach(a => a.read = true); save();
   return html;
@@ -1210,10 +1218,12 @@ function quizDrawer() {
       <button class="link small" type="button" data-qback>← Start over</button>`}`);
 }
 
+// A new Playpal's first date: the first of their usual days from February, when the season's first dates open.
+const firstDay = (days = []) => { const d = new Date('2027-02-01T12:00'), want = days.map(x => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(x)).filter(i => i >= 0); while (want.length && !want.includes(d.getDay())) d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
 /* ---------- Trip prep: a reason to open Playcay every day before you go ---------- */
 const PACK = { hiking: ['Shoes with grip', 'Rain jacket', '2 L of water', 'Snacks for the climb', 'Cash for the market'], running: ['Running shoes', 'Light layer for 5 am', 'Water bottle', 'Change of shirt for breakfast'],
   cycling: ['Helmet', 'Spare tube', 'Lights', 'Gloves', '2 bottles'], pickleball: ['Court shoes', 'Paddle (or borrow one)', 'Water', 'Towel'] };
-const packOf = e => e.prep?.pack?.length ? e.prep.pack : PACK[e.sport];
+const packOf = e => e.prep?.pack || PACK[e.sport] || [];
 // What a Playpal typed before (older drafts kept Bring as lines) or the sport's list, ticked.
 const newPrep = (sport, o = {}) => ({ pack: o.pack ? String(o.pack).split('\n').map(x => x.trim()).filter(Boolean) : [...(PACK[sport] || [])], train: o.train || '', fuel: o.fuel || '', travel: o.travel || '' });
 const PREP_HINT = {
@@ -1221,29 +1231,38 @@ const PREP_HINT = {
   running: ['Three easy 5Ks a week; one at 5 am to get used to it', 'Banana and water before; breakfast together after', 'Meet at the lake gate; any Grab driver knows it'],
   cycling: ['An hour on a bike once or twice in the week before', 'Coffee before; two bottles on the bike', 'Start at the park in the centre; any taxi knows it'],
   pickleball: ['None needed: we rotate by level', 'Water and a snack; coffee together after', 'Courts behind the school; park on the street'] };
-let prepEdit = null; // the dashboard's Get ready sheet: { eid, p }
+let prepEdit = null, prepKept = null; // the dashboard's Get ready sheet: { eid, p }; a sheet closed without Save or Cancel keeps its draft
+const PACK_ITEM_MAX = 40; // one chip on one line at 395 px
+const PREP_FIELDS = [['train', 'Train'], ['fuel', 'Eat and drink'], ['travel', 'Getting there']];
 const curPrep = () => prepEdit ? prepEdit.p : app.prep;
 function prepEditor(p, sport) {
-  const all = [...new Set([...(PACK[sport] || []), ...p.pack])], hint = PREP_HINT[sport] || PREP_HINT.hiking;
-  return `<div class="field"><span class="lab-t">What to bring</span><div class="pk-chips">${all.map(x => `<button type="button" class="chip line" data-pk="${esc(x)}" aria-pressed="${p.pack.includes(x)}">${esc(x)}</button>`).join('')}</div>
-      <div class="pk-add"><input id="pk-new" placeholder="Add your own" aria-label="Add something to bring" autocomplete="off"><button class="btn sm line" type="button" data-pkadd>Add</button></div><span class="hint">Tap to add or take off. Players tick these off on their trip page.</span></div>
-    ${[['train', 'How to train for it'], ['fuel', 'Food and water on the day'], ['travel', 'Getting there']].map(([k, l], i) => `<div class="field"><label for="pe-${k}">${l}</label><input id="pe-${k}" data-pe="${k}" value="${esc(p[k] || '')}" placeholder="${esc(hint[i])}"></div>`).join('')}`;
+  // Their list first, in the order players see it; then the sport's usual items and anything taken off this time.
+  const more = [...new Set([...(PACK[sport] || []), ...(p.gone || [])])].filter(x => !p.pack.includes(x)), hint = PREP_HINT[sport] || PREP_HINT.hiking;
+  const chip = (x, on) => `<button type="button" class="chip line" data-pk="${esc(x)}" aria-pressed="${on}">${on ? '' : '+ '}${esc(x)}</button>`;
+  return `<div class="field"><span class="lab-t">Bring</span><div class="pk-chips">${p.pack.map(x => chip(x, true)).join('') || '<span class="small muted">Nothing yet: players see “Nothing special to bring”.</span>'}</div>
+      ${more.length ? `<span class="hint" style="margin-top:12px">Tap to add</span><div class="pk-chips">${more.map(x => chip(x, false)).join('')}</div>` : ''}
+      <div class="pk-add"><input id="pk-new" maxlength="${PACK_ITEM_MAX}" placeholder="Add your own" aria-label="Add something to bring" autocomplete="off"><button class="btn sm line" type="button" data-pkadd>Add</button></div><span class="hint">Tap a ticked item to take it off. Players tick these off on their trip page.</span></div>
+    ${PREP_FIELDS.map(([k, l], i) => `<div class="field"><label for="pe-${k}">${l}</label><textarea id="pe-${k}" data-pe="${k}" rows="2" placeholder="${esc(hint[i])}">${esc(p[k] || '')}</textarea></div>`).join('')}`;
 }
 function prepDrawer() {
   const e = exp(prepEdit.eid);
   openDrawer(`<h2>Get ready notes</h2><p class="muted small" style="margin:0">${esc(e.title)}. Players see this on the page and on their trip page.</p>${prepEditor(prepEdit.p, e.sport)}
-    <div class="acts-row"><button class="btn sun" type="button" data-prepsave>Save</button><button class="btn line" type="button" data-close>Cancel</button></div>`);
+    <div class="acts-row"><button class="btn sun" type="button" data-prepsave>Save</button><button class="btn line" type="button" data-prepcancel>Cancel</button></div>`);
 }
-function prepRedraw() { if (prepEdit) { const y = $('#drawer').scrollTop; prepDrawer(); $('#drawer').scrollTop = y; } else { keepApp(); render(); } }
-const prepRows = e => [['Train', e.prep.train], ['Eat and drink', e.prep.fuel], ['Getting there', e.prep.travel]].filter(([, v]) => v).map(([k, v]) => `<div class="prep-row"><b>${k}</b><p class="small">${esc(v)}</p></div>`).join('');
-const prepBlock = (e, h) => e.prep ? `<h2 class="sec-t rv">Get ready with ${esc(h.name)}</h2><div class="panel rv prep"><div class="prep-row"><b>Bring</b><ul class="pk-chips">${packOf(e).map(x => `<li class="chip">${esc(x)}</li>`).join('')}</ul></div>${prepRows(e)}</div>` : '';
+// After a redraw the focus goes back to the chip that was tapped, not the top of the page.
+function prepRedraw(focus) { if (prepEdit) { const y = $('#drawer').scrollTop; prepDrawer(); $('#drawer').scrollTop = y; } else { keepApp(); render(); } if (focus) $(`[data-pk="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true }); }
+const prepRows = e => PREP_FIELDS.map(([k, l]) => [l, e.prep?.[k]]).filter(([, v]) => v).map(([k, v]) => `<div class="prep-row"><b>${k}</b><p class="small">${esc(v)}</p></div>`).join('');
+const prepBlock = (e, h) => e.prep ? `<h2 class="sec-t rv">Get ready with ${esc(h.name)}</h2><div class="panel rv prep"><div class="prep-row"><b>Bring</b>${packOf(e).length ? `<ul class="pk-chips">${packOf(e).map(x => `<li class="chip">${esc(x)}</li>`).join('')}</ul>` : '<p class="small">Nothing special: your Playpal has it covered.</p>'}</div>${prepRows(e)}</div>` : '';
 function tripView(id) {
   const u = me(), q = db.requests.find(r => r.id === id);
   if (!u || !q || q.userId !== u.id) return gate('This trip page is for the player who booked it.', 'me', 'Your journey');
   const e = exp(q.expId), h = host(e.hostId), [date, time] = e.slots[q.slot], days = Math.ceil((new Date(date + 'T' + time) - Date.now()) / 864e5);
+  if (q.status === 'cancelled') return `<div class="page"><div class="wrap" style="max-width:760px"><a class="link small" href="#me">← Your journey</a>
+    <h1 class="t-page" style="margin-top:14px">You cancelled this seat.</h1><p class="muted">${esc(e.title)}, ${fmtDate(date)} · ${time}. ${q.refund ? esc(q.refund) : 'Nothing was charged.'} ${esc(h.name)} was told and the seat is open again.</p>
+    <div class="acts-row" style="margin-top:22px"><a class="btn sun" href="#exp-${e.id}">Find another date</a><a class="btn line" href="#explore">See experiences</a></div></div></div>${footer()}`;
   const crew = db.requests.filter(r => r.expId === q.expId && r.slot === q.slot && r.status === 'confirmed' && r.userId !== u.id).map(r => db.users.find(x => x.id === r.userId)).filter(Boolean);
   const t = (db.threads || []).find(x => x.kind === 'booking' && x.expId === q.expId && x.slot === q.slot);
-  const done = (q.packed ||= []);
+  const items = packOf(e), done = (q.packed || []).filter(x => items.includes(x));
   return `<div class="page"><div class="wrap" style="max-width:900px">
     <a class="link small" href="#me">← Your journey</a>
     <section class="trip-hero"><img src="${e.img}" alt=""><div><p class="hp-where">${fmtDate(date)} · ${time}</p><h1>${esc(e.title)}</h1><p class="countdown"><b>${Math.max(days, 0)}</b> ${days === 1 ? 'day' : 'days'} to go</p></div></section>
@@ -1251,14 +1270,13 @@ function tripView(id) {
       <div style="display:grid;gap:22px;align-content:start">
         <div class="panel"><h3>Meet</h3><p>${esc(e.meet || (e.city + ', the point ' + h.name + ' sends in the chat'))} at ${time}</p><p class="small muted">${h.name} makes the weather call the evening before. Moved for free, or refunded in full.</p>
           <div class="acts-row">${t ? `<a class="btn sm sun" href="#chat-${t.id}">Open the session chat</a>` : ''}<button class="btn sm line" type="button" data-ics="${q.id}">Add to calendar</button><button class="btn sm line" type="button" data-invtrip="${q.id}">Invite a friend</button></div><button class="link small" type="button" data-cancelrq="${q.id}">Cancel your seat</button></div>
-        <div class="panel"><h3>Pack</h3>${packOf(e).map((x, i) => `<label class="pack"><input type="checkbox" data-pack="${q.id}" value="${i}" ${done.includes(i) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}
-          <p class="tiny muted" id="packn" aria-live="polite">${done.length} of ${packOf(e).length} packed</p></div>
-        ${e.prep ? `<div class="panel"><h3>From ${esc(h.name)}</h3>${prepRows(e)}</div>` : ''}
+        <div class="panel"><h3>Bring</h3>${items.length ? items.map(x => `<label class="pack"><input type="checkbox" data-pack="${q.id}" value="${esc(x)}" ${done.includes(x) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('') + `<p class="tiny muted" id="packn" aria-live="polite">${done.length} of ${items.length} packed</p>` : `<p class="small muted">Nothing special to bring: ${esc(h.name)} has it covered.</p>`}</div>
+        ${prepRows(e) ? `<div class="panel"><h3>From ${esc(h.name)}</h3>${prepRows(e)}</div>` : ''}
       </div>
       <div style="display:grid;gap:22px;align-content:start">
         <div class="panel"><h3>Your crew</h3><div class="pw">${face(h)}<div><b>${esc(h.name)}</b><span class="tiny muted">Your Playpal</span></div></div>
           ${crew.map(c => `<div class="pw">${face(c)}<div><a href="#player-${c.id}"><b>${esc(c.name.split(' ')[0])}</b></a><span class="tiny muted">${Object.entries(c.sports).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(' · ')}</span></div></div>`).join('') || '<p class="small muted">You’re the first to book this date. Others show here when the Playpal confirms them.</p>'}</div>
-        <div class="panel"><h3>${pinOf(e) ? 'The court' : 'The route'}</h3>${routeMap(e, 'trip-' + e.id, true)}${lineOf(e) ? `<button class="btn sm line" type="button" data-gpx="${e.id}">Send to your watch (GPX)</button>` : ''}</div>
+        ${lineOf(e) || pinOf(e) ? `<div class="panel"><h3>${pinOf(e) ? 'The court' : 'The route'}</h3>${routeMap(e, 'trip-' + e.id, true)}${lineOf(e) ? `<button class="btn sm line" type="button" data-gpx="${e.id}">Send to your watch (GPX)</button>` : ''}</div>` : ''}
       </div>
     </div>
   </div></div>${footer()}`;

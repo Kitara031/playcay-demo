@@ -1,9 +1,9 @@
 // Seed data for the prototype. Every host, experience and number here is example data; the shapes match docs/BACKEND.md.
 window.SEED = {
   sports: {
-    pickleball: { name: 'Pickleball', img: 'img/pb-group.jpg', scale: ['New', '2.5', '3.0', '3.5', '4.0', '4.5+'], scaleNote: 'DUPR or your best guess' },
+    pickleball: { name: 'Pickleball', img: 'img/sport-pickle.jpg', scale: ['New', '2.5', '3.0', '3.5', '4.0', '4.5+'], scaleNote: 'DUPR or your best guess' },
     hiking: { name: 'Hiking', img: 'img/hikers-peak.jpg', scale: ['H1 · up to 10 km', 'H2 · 10–18 km, 800 m up', 'H3 · 18 km+, 1,200 m up'], scaleNote: 'Distance and climb you enjoy in one day' },
-    running: { name: 'Running', img: 'img/run-road.jpg', scale: ['R1 · 5K 35 min+', 'R2 · 5K 28–35', 'R3 · 5K 23–28', 'R4 · 5K 19–23', 'R5 · under 19'], scaleNote: 'From your recent 5K time' },
+    running: { name: 'Running', img: 'img/sport-run.jpg', scale: ['R1 · 5K 35 min+', 'R2 · 5K 28–35', 'R3 · 5K 23–28', 'R4 · 5K 19–23', 'R5 · under 19'], scaleNote: 'From your recent 5K time' },
     cycling: { name: 'Cycling', img: 'img/ride-mountain.jpg', scale: ['C1 · 30 km easy', 'C2 · 60 km, 600 m up', 'C3 · 100 km, 1,500 m up'], scaleNote: 'A ride you could do tomorrow' },
   },
   hosts: [
@@ -17,12 +17,8 @@ window.SEED = {
   experiences: [
     { id: 'sapa-ridge', saves: 64, hostId: 'minh', sport: 'hiking', country: 'VN', city: 'Sa Pa', img: 'img/sapa.jpg', title: 'The terrace path to Tả Van', local: 'The path Minh’s family walks to market, not the tour trail.', level: 'H2', km: 11.2, up: 159, hours: 6, max: 6, price: 38,
       slots: [['2027-01-09', '07:00', 6, 2], ['2027-01-16', '07:00', 6, 5], ['2027-01-23', '07:00', 6, 0], ['2027-02-06', '07:00', 6, 6]],
-      prep: { pack: ['Trail shoes with grip (the clay is slick after rain)', 'Rain jacket', '2 L of water', 'Snacks for the climb', 'Small cash for the market'], train: 'Two walks of 2 to 3 hours in the month before. It is 11 km and mostly downhill on clay: knees and grip matter more than lungs.', fuel: 'A real breakfast before 7. We stop for phở in Tả Van; bring a snack for the last hour.', travel: 'Night bus or train to Lào Cai, then 1 hour to Sa Pa. Sleep in Sa Pa the night before.' },
+      prep: { pack: ['Shoes with grip', 'Rain jacket', '2 L of water', 'Snacks for the climb', 'Cash for the market'], train: 'Two walks of 2 to 3 hours in the month before. It is 11 km and mostly downhill on clay: knees and grip matter more than lungs.', fuel: 'A real breakfast before 7. We stop for phở in Tả Van; bring a snack for the last hour.', travel: 'Night bus or train to Lào Cai, then 1 hour to Sa Pa. Sleep in Sa Pa the night before.' },
       addons: [] },
-    { id: 'hagiang-pass', saves: 41, hostId: 'minh', sport: 'cycling', country: 'VN', city: 'Hà Giang', img: 'img/hagiang.jpg', title: 'Mã Pí Lèng at riding pace', local: 'The pass the local club climbs on Sunday mornings, café stop included.', level: 'C3', km: 24, up: 1442, hours: 7, max: 5, price: 65,
-      slots: [['2027-02-13', '06:00', 5, 1], ['2027-03-06', '06:00', 5, 4]],
-      prep: { pack: ['Helmet', 'Two bottles', 'Spare tube and levers', 'Lights', 'Windproof layer for the descent'], train: 'Three rides of 40 km with 1,000 m of climbing in the last month. 24 km with 1,400 m up: long and steady, not steep.', fuel: 'Eat every 45 minutes: rice cakes, bananas. Café stop at the top, lunch in Đồng Văn.', travel: 'Sleeper bus from Hà Nội to Hà Giang, then to Đồng Văn the day before. Your bike can ride under the bus.' },
-      addons: [{ id: 'bike', label: 'Road bike rental, fitted the night before', price: 18 }] },
     { id: 'hanoi-dawn', saves: 57, hostId: 'mai', sport: 'running', country: 'VN', city: 'Hà Nội', img: 'img/run-road.jpg', title: 'Hoàn Kiếm at 5:30', local: 'Join Mai’s crew for the lake loop, then their bún chả table.', level: 'R2–R4', km: 6, up: 3, hours: 2, max: 8, price: 18,
       slots: [['2027-01-05', '05:30', 8, 3], ['2027-01-07', '05:30', 8, 6], ['2027-01-12', '05:30', 8, 1]],
       prep: { pack: ['Running shoes', 'Light layer for 5 am', 'Water bottle', 'Change of shirt for breakfast'], train: 'Comfortable at 7 km in your pace group. No hills: it is the lake loop.', fuel: 'Water before you leave; bún chả with the crew after (you pay the stall).', travel: 'Meet at the Turtle Tower side of the lake. Grab or a 10-minute walk from the Old Quarter.' },
@@ -43,6 +39,10 @@ window.SEED = {
       slots: [['2027-01-16', '06:45', 6, 3], ['2027-02-13', '06:45', 6, 6]],
       prep: { pack: ['Trail shoes', 'A light layer: it is below freezing at 6:45 in winter', 'Water, 750 ml', 'Microspikes if it snowed (Jordan lends them)'], train: 'Two runs of an hour in the last month. Boulder sits at 1,650 m: everyone runs slower the first day, so the pace is set for that.', fuel: 'A small breakfast before. Coffee with the crew on Baseline after.', travel: 'Denver airport, then the AB bus to Boulder (1 hour). Meet at the Chautauqua trailhead; parking is free before 7.' },
       addons: [] },
+    { id: 'hagiang-pass', saves: 41, hostId: 'minh', sport: 'cycling', country: 'VN', city: 'Hà Giang', img: 'img/hagiang.jpg', title: 'Mã Pí Lèng at riding pace', local: 'The pass the local club climbs on Sunday mornings, café stop included.', level: 'C3', km: 24, up: 1442, hours: 7, max: 5, price: 65,
+      slots: [['2027-02-13', '06:00', 5, 1], ['2027-03-06', '06:00', 5, 4]],
+      prep: { pack: ['Helmet', 'Two bottles', 'Spare tube and levers', 'Lights', 'Windproof layer for the descent'], train: 'Three rides of 40 km with 1,000 m of climbing in the last month. 24 km with 1,400 m up: long and steady, not steep.', fuel: 'Eat every 45 minutes: rice cakes, bananas. Café stop at the top, lunch in Đồng Văn.', travel: 'Sleeper bus from Hà Nội to Hà Giang, then to Đồng Văn the day before. Your bike can ride under the bus.' },
+      addons: [{ id: 'bike', label: 'Road bike rental, fitted the night before', price: 18 }] },
     { id: 'oaxaca-sunday', saves: 38, hostId: 'lucia', sport: 'cycling', country: 'MX', city: 'Oaxaca', img: 'img/oaxaca.jpg', title: 'Oaxaca’s Sunday car-free ride', local: 'Ride the Vía Recreativa with Lucía’s friends, then tlayudas at their usual spot.', level: 'C1', km: 6.4, up: 35, hours: 3, max: 8, price: 20,
       slots: [['2027-01-17', '08:00', 8, 5], ['2027-01-24', '08:00', 8, 8]],
       prep: { pack: ['Helmet (or hire one from Lucía)', 'Water bottle', 'Sunscreen', 'Small cash for tlayudas'], train: 'None: it is flat and slow. Ride a bike for an hour before if you have not in a while.', fuel: 'Coffee and pan dulce before; tlayudas with the group after (you pay there).', travel: 'Start at the Llano park in the centre. Any taxi knows it.' },
@@ -53,7 +53,7 @@ window.SEED = {
     { id: 'cdmx-pickle', sport: 'pickleball', country: 'MX', city: 'Mexico City', img: 'img/paddles.jpg', need: 40, have: 27 },
     { id: 'dalat-trail', sport: 'running', country: 'VN', city: 'Đà Lạt', img: 'img/dalat.jpg', need: 30, have: 22 },
     { id: 'toluca', sport: 'hiking', country: 'MX', city: 'Nevado de Toluca', img: 'img/toluca.jpg', need: 30, have: 12 },
-    { id: 'austin-pickle', sport: 'pickleball', country: 'US', city: 'Austin', img: 'img/hero-pickle.jpg', need: 40, have: 31 },
+    { id: 'austin-pickle', sport: 'pickleball', country: 'US', city: 'Austin', img: 'img/court-austin.jpg', need: 40, have: 31 },
   ],
   users: [
     { id: 'emma', follows: ['mai', 'linh', 'sofia'], name: 'Emma Carter', email: 'emma@example.com', home: 'San Diego, US', photo: null, role: 'player', joined: '2026-12-02',
@@ -80,24 +80,24 @@ window.SEED = {
   // Two-way reviews of played sessions. A side shows once both sides are in, or 14 days after the date.
   // Player side: host stars, experience stars, tags, text, photo. Host side: level check, on time, play again, note.
   reviews: [
-    { id: 'rv1', side: 'player', exp: 'hanoi-dawn', date: '2026-11-12', user: 'linh', host: 'mai', hostStars: 5, expStars: 5, tags: ['As described', 'Pace fit my level', 'Felt part of the crew'], text: 'Mai’s crew ran with us like we were regulars. The bún chả after was the best meal of my trip.', photo: 'img/run-road.jpg', at: '2026-11-13' },
+    { id: 'rv1', side: 'player', exp: 'hanoi-dawn', date: '2026-11-12', user: 'linh', host: 'mai', hostStars: 5, expStars: 5, tags: ['As described', 'Pace fit my level', 'Felt part of the crew'], text: 'Mai’s crew ran with us like we were regulars. The bún chả after was the best meal of my trip.', at: '2026-11-13' },
     { id: 'rv2', side: 'host', exp: 'hanoi-dawn', date: '2026-11-12', user: 'linh', host: 'mai', level: 'R3 · 5K 23–28', onTime: true, again: true, note: 'Strong finish and great company at the bún chả table.', at: '2026-11-12' },
     { id: 'rv3', side: 'host', exp: 'hanoi-dawn', date: '2026-11-12', user: 'emma', host: 'mai', level: 'R3 · 5K 23–28', onTime: true, again: true, note: 'Held a steady R3 pace and waited for the group at every light. Welcome back any time.', at: '2026-11-12' },
-    { id: 'rv4', side: 'player', exp: 'sapa-ridge', date: '2026-11-21', name: 'Sophie', country: 'France', host: 'minh', hostStars: 5, expStars: 5, tags: ['As described', 'Felt part of the crew'], text: 'No tour groups for six hours. Minh knew every shortcut and every view.', photo: 'img/sapa.jpg', at: '2026-11-22' },
+    { id: 'rv4', side: 'player', exp: 'sapa-ridge', date: '2026-11-21', name: 'Sophie', country: 'France', host: 'minh', hostStars: 5, expStars: 5, tags: ['As described', 'Felt part of the crew'], text: 'No tour groups for six hours. Minh knew every shortcut and every view.', photo: 'img/gal-terraces.jpg', at: '2026-11-22' },
     { id: 'rv5', side: 'player', exp: 'sapa-ridge', date: '2026-10-30', name: 'Daniel', country: 'Canada', host: 'minh', hostStars: 5, expStars: 4, tags: ['Pace fit my level'], text: 'Steeper than H2 in the last hour, but Minh waited at every turn. Bring proper shoes.', at: '2026-10-31' },
-    { id: 'rv6', side: 'player', exp: 'oaxaca-sunday', date: '2026-11-29', name: 'Priya', country: 'UK', host: 'lucia', hostStars: 5, expStars: 5, tags: ['As described', 'Felt part of the crew'], text: 'Lucía’s friends adopted me for the day. Mezcal stop included, no pressure to drink.', photo: 'img/oaxaca.jpg', at: '2026-11-30' },
+    { id: 'rv6', side: 'player', exp: 'oaxaca-sunday', date: '2026-11-29', name: 'Priya', country: 'UK', host: 'lucia', hostStars: 5, expStars: 5, tags: ['As described', 'Felt part of the crew'], text: 'Lucía’s friends adopted me for the day. Mezcal stop included, no pressure to drink.', at: '2026-11-30' },
   ],
   // Photos a host adds after a session; players see them on their profile and on the experience.
   // Host posts: trail news, photos and short videos (videos are the clips above). Players see them on the host's page.
   posts: [
-    { id: 'p1', by: 'minh', at: '2026-12-14', exp: 'sapa-ridge', img: 'img/sapa.jpg', text: 'Walked the terrace path yesterday: the clay is dry, the rice is cut and the views go all the way to Fansipan. Good month to come.' },
-    { id: 'p2', by: 'minh', at: '2026-12-02', exp: 'hagiang-pass', img: 'img/hagiang.jpg', text: 'Mã Pí Lèng in the cold. Bring gloves for the descent, the climb keeps you warm.' },
+    { id: 'p1', by: 'minh', at: '2026-12-14', exp: 'sapa-ridge', img: 'img/post-sapa.jpg', text: 'Walked the terrace path yesterday: the clay is dry, the rice is cut and the views go all the way to Fansipan. Good month to come.' },
+    { id: 'p2', by: 'minh', at: '2026-12-02', exp: 'hagiang-pass', img: 'img/post-hagiang.jpg', text: 'Mã Pí Lèng in the cold. Bring gloves for the descent, the climb keeps you warm.' },
     { id: 'p3', by: 'mai', at: '2026-12-10', exp: 'hanoi-dawn', text: 'The lake loop is closed to traffic on weekend mornings until March. Saturday runs feel like a race course.' },
-    { id: 'p4', by: 'mai', at: '2026-11-28', exp: 'hanoi-dawn', img: 'img/run-road.jpg', text: 'Five nationalities, one pace. Thank you for this crew.' },
-    { id: 'p5', by: 'an', at: '2026-12-12', exp: 'thaodien-6am', img: 'img/paddles.jpg', text: 'New balls in the bag, and the 6 am court is ours through February.' },
-    { id: 'p6', by: 'lucia', at: '2026-12-09', exp: 'sierra-norte', img: 'img/sierranorte.jpg', text: 'Cloud forest season. The path from Cuajimoloyas to Latuvi is soft and quiet; we had it to ourselves.' },
-    { id: 'p7', by: 'diego', at: '2026-12-06', exp: 'barrancas', img: 'img/copper.jpg', text: 'Ran the rim at sunrise with the Urique club. The lower loop is open again after the rains.' },
-    { id: 'p8', by: 'jordan', at: '2026-12-15', exp: 'boulder-mesa', img: 'img/flatirons.jpg', text: 'First snow on the Flatirons. The Mesa Trail is runnable with spikes; I have six pairs to lend.' },
+    { id: 'p4', by: 'mai', at: '2026-11-28', exp: 'hanoi-dawn', img: 'img/post-hoankiem.jpg', text: 'Five nationalities, one pace. Thank you for this crew.' },
+    { id: 'p5', by: 'an', at: '2026-12-12', exp: 'thaodien-6am', img: 'img/post-pickle.jpg', text: 'New balls in the bag, and the 6 am court is ours through February.' },
+    { id: 'p6', by: 'lucia', at: '2026-12-09', exp: 'sierra-norte', img: 'img/post-cloudforest.jpg', text: 'Cloud forest season. The path from Cuajimoloyas to Latuvi is soft and quiet; we had it to ourselves.' },
+    { id: 'p7', by: 'diego', at: '2026-12-06', exp: 'barrancas', img: 'img/post-canyon.jpg', text: 'Ran the rim at sunrise with the Urique club. The lower loop is open again after the rains.' },
+    { id: 'p8', by: 'jordan', at: '2026-12-15', exp: 'boulder-mesa', img: 'img/post-snow.jpg', text: 'First snow on the Flatirons. The Mesa Trail is runnable with spikes; I have six pairs to lend.' },
   ],
   // Short clips on experience and host pages. Sample clips are photo sequences; an uploaded clip is real video.
   clips: [
@@ -124,10 +124,10 @@ window.SEED = {
     'running-MX': { '2027-01': 15, '2027-02': 19, '2027-03': 23, '2027-04': 12 }, 'cycling-MX': { '2027-01': 20, '2027-02': 26, '2027-03': 31, '2027-04': 17 },
   },
   photos: [
-    { exp: 'hanoi-dawn', date: '2026-11-12', src: 'img/run-road.jpg', by: 'mai' },
-    { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/hikers-peak.jpg', by: 'minh' },
-    { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/sapa.jpg', by: 'minh' },
-    { exp: 'oaxaca-sunday', date: '2026-11-29', src: 'img/oaxaca.jpg', by: 'lucia' },
+    { exp: 'hanoi-dawn', date: '2026-11-12', src: 'img/gal-cityrun.jpg', by: 'mai' },
+    { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/gal-village.jpg', by: 'minh' },
+    { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/gal-taxua.jpg', by: 'minh' },
+    { exp: 'oaxaca-sunday', date: '2026-11-29', src: 'img/gal-ride.jpg', by: 'lucia' },
   ],
   // What brings players back between trips: a host opens a date on their trip, a place they want gets closer.
   invites: [{ from: 'linh', to: 'emma', exp: 'oaxaca-sunday', slot: 0, at: '2026-12-16' }],
