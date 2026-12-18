@@ -1,7 +1,7 @@
 {
 // Playcay prototype: one page, hash routes, a browser-local "database" seeded from data.js.
 // shortcut: localStorage stands in for Supabase (docs/BACKEND.md); the real build swaps db.get/save for API calls.
-const KEY = 'playcay.v13'; // v10: real routes and distances; old demo data starts fresh
+const KEY = 'playcay.v14'; // v10: real routes and distances; old demo data starts fresh
 const S = window.SEED;
 const clone = o => JSON.parse(JSON.stringify(o));
 let db;
@@ -157,13 +157,13 @@ function home() {
   <section style="padding-top:0"><div class="wrap countries">
     <div class="country rv"><img src="img/sapa.jpg" alt="" loading="lazy"><span class="chip sun" style="justify-self:start;align-self:flex-start">Vietnam</span><h2>Terraces, passes and 5:30 lake loops.</h2><ul>${['Hà Nội', 'Sa Pa', 'Hà Giang', 'Ho Chi Minh City', 'Đà Lạt soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#explore" data-country="VN" style="align-self:flex-start">Vietnam hosts</a></div>
     <div class="country rv"><img src="img/sierranorte.jpg" alt="" loading="lazy"><span class="chip sun" style="align-self:flex-start">Mexico</span><h2>Canyon paths, village trails, Sunday rides.</h2><ul>${['Oaxaca', 'Sierra Norte', 'Barrancas del Cobre', 'Mexico City soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#explore" data-country="MX" style="align-self:flex-start">Mexico hosts</a></div>
-    <div class="country rv"><img src="img/hero-ride.jpg" alt="" loading="lazy"><span class="chip sun" style="align-self:flex-start">United States</span><h2>Players from home, hosts in their own towns.</h2><ul>${['Austin soon', 'Boulder soon', 'San Diego soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#unlock" style="align-self:flex-start">Open the first US cities</a></div>
+    <div class="country rv"><img src="img/flatirons.jpg" alt="" loading="lazy"><span class="chip sun" style="align-self:flex-start">United States</span><h2>Players from home, hosts in their own towns.</h2><ul>${['Boulder', 'Austin soon', 'San Diego soon'].map(c => `<li class="chip">${c}</li>`).join('')}</ul><a class="btn light sm" href="#explore" data-country="US" style="align-self:flex-start">US hosts</a></div>
   </div></section>
 
   <section class="night"><div class="wrap trust">
     <div class="rv"><h2 data-split>The badge means<br>we met them.</h2><p class="muted" style="margin:16px 0 26px">Anyone can apply to host. Only people who pass every check get the Playcay host badge.</p>
       <ul class="checks">${[['ID checked by our verification partner', 'We keep the result, never the document.'], ['Two references and a video call', 'Someone in their sport vouches for them.'], ['A trial session with our team', 'We play the route before you do.'], ['First aid for trails and roads', 'Required for hikes, runs and rides.'], ['A prep list from every host', 'What to bring, how to train and how to get there, before you go.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
-    <div class="badge-big rv" data-stamp><div class="host-line"><img class="face" src="img/p-lucia.jpg" alt="" style="width:64px;height:64px"><div><h3>Lucía</h3><span class="muted small">Sierra Norte, Oaxaca</span></div></div>${badge()}<p>29 sessions · 4.98 from players · Spanish, English, some Zapotec</p><a class="btn sm" href="#host-lucia">See Lucía’s profile</a></div>
+    <div class="badge-big rv" data-land><div class="host-line"><img class="face" src="img/p-lucia.jpg" alt="" style="width:64px;height:64px"><div><h3>Lucía</h3><span class="muted small">Sierra Norte, Oaxaca</span></div></div>${badge()}<p>29 sessions · 4.98 from players · Spanish, English, some Zapotec</p><a class="btn sm" href="#host-lucia">See Lucía’s profile</a></div>
   </div></section>
 
   <section><div class="wrap strava">
@@ -412,7 +412,7 @@ function join() {
   if (st === 1) body = `<h2>How do you play?</h2><p class="muted">Honest is best: hosts match the pace to the group.</p>
     <div class="levels">${draft.sports.map(k => `<div class="lvl"><div class="lvl-h"><img src="${SPORT[k].img}" alt=""><div><b>${SPORT[k].name}</b><span class="small muted">${SPORT[k].scaleNote}</span></div></div><div class="lvl-opts ${SPORT[k].scale.some(l => l.includes(' · ')) ? '' : 'short'}" role="group" aria-label="${SPORT[k].name} level">${SPORT[k].scale.map(l => { const [c, d] = l.split(' · '); return `<button type="button" data-lvl="${k}" data-v="${esc(l)}" aria-pressed="${draft.levels[k] === l}"><b>${esc(c)}</b>${d ? `<span>${esc(d)}</span>` : ''}</button>`; }).join('')}</div></div>`).join('')}</div>`;
   if (st === 2) body = `<h2>Where are you heading?</h2><p class="muted">We use this to tell you when a host opens on your dates.</p>
-    <div class="pick">${[['US', 'United States', 'img/hero-ride.jpg'], ['VN', 'Vietnam', 'img/hagiang.jpg'], ['MX', 'Mexico', 'img/oaxaca.jpg']].map(([k, l, im]) => `<button type="button" data-ctry="${k}" aria-pressed="${draft.countries.includes(k)}"><img src="${im}" alt="">${l}</button>`).join('')}</div>
+    <div class="pick">${[['US', 'United States', 'img/flatirons.jpg'], ['VN', 'Vietnam', 'img/hagiang.jpg'], ['MX', 'Mexico', 'img/oaxaca.jpg']].map(([k, l, im]) => `<button type="button" data-ctry="${k}" aria-pressed="${draft.countries.includes(k)}"><img src="${im}" alt="">${l}</button>`).join('')}</div>
     <div class="field"><label for="jm">When, roughly?</label><select id="jm"><option value="">Not sure yet</option>${['2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06'].map(m => `<option value="${m}" ${draft.month === m ? 'selected' : ''}>${new Date(m + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</option>`).join('')}</select></div>`;
   if (st === 3) { const id = stravaId(draft.strava); body = `<h2>Link your Strava</h2><p class="muted">Optional, and it helps hosts say yes faster.</p>
     <div class="field"><label for="js">Your Strava profile link</label><input id="js" inputmode="url" autocomplete="url" placeholder="strava.app.link/… or strava.com/athletes/…" value="${esc(draft.strava)}"><span class="hint">In the Strava app: You › Share profile › Copy link.</span>${draft.strava && !id ? '<span class="err">That doesn’t look like a Strava profile link.</span>' : ''}</div>
@@ -487,9 +487,11 @@ function meView() {
   const pct = Math.round(fields.filter(Boolean).length / fields.length * 100);
   const reqs = db.requests.filter(r => r.userId === u.id);
   const matches = db.experiences.filter(e => u.sports[e.sport] && u.trips.some(t => t.country === e.country));
-  const places = ['Hà Nội', 'Sa Pa', 'Hà Giang', 'Ho Chi Minh City', 'Oaxaca', 'Sierra Norte, Oaxaca', 'Barrancas del Cobre', 'Mexico City'];
+  // The passport has a page per country and a stamp per place a host plays: it grows when a host opens a new place.
+  const byC = Object.keys(FLAG).map(cc => [cc, [...new Map(db.experiences.filter(e => e.country === cc).map(e => [e.city, e])).values()]]).filter(([, l]) => l.length);
+  const places = byC.flatMap(([, l]) => l);
   const got = new Set((u.stamps || []).map(s => s[1]));
-  const countries = new Set((u.stamps || []).map(s => { const e = db.experiences.find(x => x.city === s[1]); return e ? e.country : places.indexOf(s[1]) > 3 ? 'MX' : 'VN'; }));
+  const countries = new Set((u.stamps || []).map(s => db.experiences.find(x => x.city === s[1])?.country).filter(Boolean));
   const goals = [['1', 'First session with a host', got.size >= 1], ['2', 'Play two sports', new Set((u.stamps || []).map(s => s[0])).size >= 2], ['VN', 'Stamps in two countries', countries.size >= 2], ['5', 'Five places in your passport', got.size >= 5]];
   return `<div class="page"><div class="wrap">
     ${db.session.fresh ? `<div class="done-card rv" style="margin-bottom:22px"><div class="pass-head"><h2 style="font-size:clamp(28px,3.4vw,40px)">You’re in, ${esc(u.name.split(' ')[0])}.</h2><img src="brand/playcay-mark-light.svg" alt="" style="width:56px"></div><p>${matches.length ? `${matches.length} hosts already match your sports and trip.` : 'No host matches yet. We email you the day one opens.'} Players who complete their profile get confirmed about twice as often.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sun sm" href="#explore">See your matches</a><button class="btn ghost sm" type="button" data-invite>Invite a teammate</button></div></div>` : ''}
@@ -503,9 +505,13 @@ function meView() {
     <div class="pp-sports">${Object.entries(u.sports).map(([k, l]) => `<div class="pp-sport rv"><img src="${SPORT[k].img}" alt="" loading="lazy"><div><span class="tiny">${SPORT[k].name}</span><b>${esc(l.split(' · ')[0])}</b><span class="small">${esc(l.split(' · ')[1] || SPORT[k].scaleNote)}</span><span class="lvl-tag ${u.checked?.[k] ? 'ok' : ''}">${u.checked?.[k] ? 'Checked by host' : 'Self-declared'}</span></div></div>`).join('')}</div>
     <div class="dash">
       <div style="display:grid;gap:22px;align-content:start">
-        <div class="panel dark"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Playcay passport</h3><span class="tiny" style="opacity:.7">${got.size} of ${places.length} places</span></div>
-          <div class="passport">${places.map(p => got.has(p) ? `<button class="stamp got" type="button" data-stamp="${esc(p)}">${esc(p)}</button>` : `<div class="stamp">${esc(p)}</div>`).join('')}</div>
-          <p class="tiny" style="opacity:.7;margin:12px 0 0">A host stamps it when you play. Tap a stamp to see that session.</p></div>
+        <div class="panel dark pass"><div class="pass-top"><h3>Playcay passport</h3><span class="tiny">${got.size} of ${places.length} places · ${countries.size} ${countries.size === 1 ? 'country' : 'countries'}</span></div>
+          ${byC.map(([cc, list]) => { const n = list.filter(e => got.has(e.city)).length, trip = u.trips.find(t => t.country === cc);
+            return `<div class="pass-c"><div class="pass-ch"><b>${FLAG[cc]}</b><span class="tiny">${n} of ${list.length}${trip ? ` · your trip${trip.month ? ' ' + new Date(trip.month + '-15').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : ''}` : ''}</span></div>
+              <div class="pass-row">${[...list].sort((a, b) => got.has(b.city) - got.has(a.city)).map(e => { const st = (u.stamps || []).find(s => s[1] === e.city);
+                return st ? `<button class="stamp got" type="button" data-stamp="${esc(e.city)}" aria-label="${esc(e.city)}, stamped. See that session"><span>${esc(e.city.split(',')[0])}</span><i>${SPORT[st[0]]?.name || ''}</i></button>`
+                  : `<a class="stamp-next" href="#exp-${e.id}"><span>${esc(e.city.split(',')[0])}</span><i>${SPORT[e.sport].name} with ${esc(host(e.hostId).name)}</i></a>`; }).join('')}</div></div>`; }).join('')}
+          <p class="tiny pass-foot">A host stamps your passport when you play. Tap an empty place to see who hosts there.</p></div>
         <div class="panel"><h3>Played with Playcay</h3>${historyList(u.history, 'Your first session shows here, with a line from your host. Hosts read this before they confirm you.', u.id)}</div>
         <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId); return `<div class="row"><a href="#exp-${e.id}" style="text-decoration:none"><b>${esc(e.title)}</b><br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${e.slots[r.slot][1]} · with ${esc(host(e.hostId).name)}</span></a>${r.status === 'confirmed' ? `<a class="btn sm sun" href="#trip-${r.id}">Get ready</a>` : `<span class="status ${{ requested: 'wait', declined: 'no', done: 'ok' }[r.status]}">${{ requested: 'Waiting for host', declined: 'Host suggests another date', done: 'Played · stamped' }[r.status]}</span>`}</div>`; }).join('')
           : `<p class="muted">Nothing booked yet. ${matches.length} experiences match you right now.</p><a class="btn sm" href="#explore" style="justify-self:start">Find a date</a>`}</div>

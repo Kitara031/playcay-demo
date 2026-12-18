@@ -77,7 +77,7 @@ window.Motion = (() => {
       gsap.to(o, { v: n, duration: 1.6, ease: 'power2.out', delay: dl(el), scrollTrigger: at(el, 'top 90%'), onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString(); } });
     });
     // The host badge lands like a passport stamp.
-    document.querySelectorAll('[data-stamp]').forEach(el => {
+    document.querySelectorAll('[data-land]').forEach(el => {
       el.classList.remove('rv');
       gsap.from(el, { scale: 1.5, rotation: -10, autoAlpha: 0, duration: .7, ease: 'back.out(2.2)', delay: dl(el), scrollTrigger: at(el, 'top 80%') });
     });

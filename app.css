@@ -879,3 +879,23 @@ h1.vname{gap:.14em}h1.vname .badge{align-self:flex-start;margin-top:.08em}h1.vna
 .hx .hq-meta dd span{font-size:14px}
 .jn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink);font:700 10px/1 var(--text);font-style:normal;color:var(--ink);margin-right:6px;vertical-align:1px}
 .countries .country h2{font-size:clamp(28px,2.6vw,40px)}
+
+/* Passport: a page per country, stamps that land (T039) */
+.pass{gap:4px}
+.pass-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.pass-top .tiny,.pass-ch .tiny,.pass-foot{opacity:.7}
+.pass-c{display:grid;gap:10px;padding:14px 0;border-top:1px solid rgba(247,245,240,.12)}
+.pass-ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pass-ch b{font:700 15px var(--text)}
+.pass-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:6px 4px;margin:-6px -4px}
+.pass-row::-webkit-scrollbar{display:none}
+.pass .stamp.got{flex:none;width:92px;height:92px;aspect-ratio:auto;padding:8px;border:2.5px solid var(--sun);display:grid;align-content:center;gap:3px;animation:stamp-in .5s cubic-bezier(.34,1.56,.64,1) both}
+.pass .stamp.got span{font:800 13px/1.05 var(--display);color:var(--sun)}
+.pass .stamp.got i{font:600 10px/1 var(--text);font-style:normal;color:var(--sun);opacity:.75;letter-spacing:.04em;text-transform:uppercase}
+.stamp-next{flex:none;display:grid;gap:3px;align-content:center;min-height:92px;padding:10px 14px;border-radius:16px;border:1px solid rgba(247,245,240,.16);color:rgba(247,245,240,.62);text-decoration:none;transition:border-color .25s,color .25s,transform .25s}
+.stamp-next span{font:700 14px/1.1 var(--text);color:rgba(247,245,240,.85)}
+.stamp-next i{font-style:normal;font-size:12px}
+.stamp-next:hover,.stamp-next:focus-visible{border-color:var(--sun);color:var(--paper);transform:translateY(-2px)}
+.pass-foot{margin:8px 0 0}
+@keyframes stamp-in{from{opacity:0;transform:scale(1.4) rotate(-20deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.pass .stamp.got{animation:none;transform:rotate(-8deg)}.stamp-next{transition:none}}
