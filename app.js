@@ -45,7 +45,7 @@ function setRole(as) {
   db.session = { as, me: as === 'minh' ? 'minh-user' : db.users.some(u => u.id === as) ? as : db.session.me && as === 'visitor' ? null : null };
   if (as === 'minh' && !db.users.find(u => u.id === 'minh-user')) db.users.push({ id: 'minh-user', name: 'Minh', email: 'minh@example.com', home: 'Sa Pa, VN', photo: 'img/p-minh.jpg', role: 'host', hostId: 'minh', joined: '2026-03-01', sports: { hiking: 'H3 · 18 km+, 1,200 m up', cycling: 'C3 · 100 km, 1,500 m up' }, strava: null, trips: [], stamps: [] });
   save();
-  location.hash = as === 'admin' ? 'admin' : as === 'minh' ? 'host-dash' : as === 'emma' ? 'me' : 'home';
+  location.hash = as === 'admin' ? 'admin' : as === 'minh' ? 'playpal-dash' : as === 'emma' ? 'me' : 'home';
   render();
 }
 function renderDemo() {
@@ -56,10 +56,10 @@ function renderBar(route) {
   const link = (h, l) => `<a href="#${h}" ${route === h ? 'aria-current="page"' : ''}>${l}</a>`;
   bar.innerHTML = `
     <a class="logo" href="#home" aria-label="Playcay home"><img src="brand/playcay-mark${bar.classList.contains('over') ? '-light' : ''}.svg" alt=""><img class="word" src="brand/playcay-wordmark${bar.classList.contains('over') ? '-light' : ''}.svg" alt="Playcay"></a>
-    <nav id="nav">${link('explore', 'Experiences')}${link('unlock', 'Coming next')}${link('become-host', 'Become a Playpal')}${link('brand', 'Brand')}</nav>
+    <nav id="nav">${link('explore', 'Experiences')}${link('unlock', 'Coming next')}${link('become-playpal', 'Become a Playpal')}${link('brand', 'Brand')}</nav>
     <div class="acts">
       ${u ? `<a class="inbox-btn" href="#inbox" aria-label="Inbox${unreadCount(u) ? ', ' + unreadCount(u) + ' new' : ''}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16v12H4z M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${unreadCount(u) ? `<i>${unreadCount(u)}</i>` : ''}</a>` : ''}
-      ${u ? `<a class="avatar" href="#${u.role === 'host' ? 'host-dash' : 'me'}" aria-label="Your profile">${u.photo ? `<img class="avatar" src="${u.photo}" alt="">` : esc(initials(u.name))}</a>`
+      ${u ? `<a class="avatar" href="#${u.role === 'host' ? 'playpal-dash' : 'me'}" aria-label="Your profile">${u.photo ? `<img class="avatar" src="${u.photo}" alt="">` : esc(initials(u.name))}</a>`
           : `<a class="btn sm sun hide-m" href="#join">Create your profile</a>`}
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="trail" aria-label="Open menu"><span></span><span></span></button>
     </div>`;
@@ -71,8 +71,8 @@ function renderTrail(route) {
     ['home', 'Start', 'Travel, play, belong', 'img/hero-hike.jpg'],
     ['explore', 'Experiences', `${open} dates open with local Playpals`, 'img/sapa.jpg'],
     ['unlock', 'Coming next', 'Places that open when enough of you want them', 'img/dalat.jpg'],
-    ['become-host', 'Become a Playpal', 'Your weekend route, someone’s best day', 'img/campfire.jpg'],
-    u ? [u.role === 'host' ? 'host-dash' : 'me', 'Your journey', 'Requests, stamps and your level', 'img/hero-run.jpg'] : ['join', 'Create your profile', 'Two minutes, four sports', 'img/hero-run.jpg'],
+    ['become-playpal', 'Become a Playpal', 'Your weekend route, someone’s best day', 'img/campfire.jpg'],
+    u ? [u.role === 'host' ? 'playpal-dash' : 'me', 'Your journey', 'Requests, stamps and your level', 'img/hero-run.jpg'] : ['join', 'Create your profile', 'Two minutes, four sports', 'img/hero-run.jpg'],
     ['brand', 'Brand', 'The doorway and the sole', 'img/oaxaca.jpg']];
   const here = Math.max(0, stops.findIndex(x => x[0] === route));
   $('#trail').innerHTML = `
@@ -115,7 +115,7 @@ function footer() {
   return `<footer><div class="wrap cols">
     <div><img src="brand/playcay-wordmark-light.svg" alt="Playcay" style="height:34px;margin-bottom:14px"><p>Travel · Play · Belong.<br>The US, Vietnam and Mexico first.</p><p class="tiny" style="margin-top:14px;opacity:.7">Prototype with example Playpals and data.</p></div>
     <div><h4>Play</h4><a href="#explore">Experiences</a><a href="#unlock">Coming next</a><a href="#join">Create your profile</a></div>
-    <div><h4>Playpal</h4><a href="#become-host">Become a Playpal</a><a href="#host-apply">Apply</a><a href="#host-dash">Playpal dashboard</a></div>
+    <div><h4>Playpal</h4><a href="#become-playpal">Become a Playpal</a><a href="#playpal-apply">Apply</a><a href="#playpal-dash">Playpal dashboard</a></div>
     <div><h4>Playcay</h4><a href="#brand">Brand guideline</a><a href="#admin">Team console</a></div>
   </div></footer>`;
 }
@@ -164,7 +164,7 @@ function home() {
   <section class="night"><div class="wrap trust">
     <div class="rv"><h2 data-split>The badge means<br>we met them.</h2><p class="muted" style="margin:16px 0 26px">Anyone can apply to be a Playpal. Only people who pass every check get the Playpal badge.</p>
       <ul class="checks">${[['ID checked by our verification partner', 'We keep the result, never the document.'], ['Two references and a video call', 'Someone in their sport vouches for them.'], ['A trial session with our team', 'We play the route before you do.'], ['First aid for trails and roads', 'Required for hikes, runs and rides.'], ['A prep list from every Playpal', 'What to bring, how to train and how to get there, before you go.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
-    <div class="trust-card rv" data-land>${hostCard(host('lucia'), { actions: `<a class="btn sm sun" href="#host-lucia">See Lucía’s profile</a>` })}</div>
+    <div class="trust-card rv" data-land>${hostCard(host('lucia'), { actions: `<a class="btn sm sun" href="#playpal-lucia">See Lucía’s profile</a>` })}</div>
   </div></section>
 
   <section><div class="wrap strava">
@@ -182,7 +182,7 @@ function home() {
     <img class="tile" src="brand/playcay-icon.svg" alt="" data-bounce>
     <h2 data-split>Your next trip has<br>a team waiting.</h2>
     <p style="max-width:32em">Make your profile now. We tell you the day a Playpal opens on your dates, and early players get first pick of seats.</p>
-    <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#join">Create your profile</a><a class="btn ghost" href="#become-host">Be a Playpal in your town</a></div>
+    <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#join">Create your profile</a><a class="btn ghost" href="#become-playpal">Be a Playpal in your town</a></div>
   </div></section>
   ${footer()}`;
 }
@@ -219,7 +219,7 @@ function exploreResults() {
   const q = filt.q.trim();
   const list = db.experiences.filter(e => { const h = host(e.hostId); return (filt.sport === 'all' || e.sport === filt.sport) && (filt.country === 'all' || e.country === filt.country) && (filt.month === 'all' || e.slots.some(s => s[0].startsWith(filt.month))) && hits(q, e.title, e.city, FLAG[e.country], SPORT[e.sport].name, h.name, h.langs, e.local); });
   const hosts = db.hosts.filter(h => (filt.sport === 'all' || h.sports.includes(filt.sport)) && (filt.country === 'all' || h.country === filt.country) && hits(q, h.name, h.city, FLAG[h.country], h.langs, h.sports.map(k => SPORT[k].name).join(' ')));
-  return `${hosts.length ? `<h2 class="sec-t">Playpals${q ? ` for “${esc(q)}”` : ''}</h2><div class="hrail">${hosts.map(h => `<a class="hcard hhead" href="#host-${h.id}">${hostHead(h, [`★ ${hostRating(h)}`, `${h.sessions} sessions`, esc(h.city), ...h.sports.map(k => SPORT[k].name + (h.levels?.[k] ? ' ' + esc(h.levels[k].split(' ·')[0]) : ''))])}</a>`).join('')}</div>` : ''}
+  return `${hosts.length ? `<h2 class="sec-t">Playpals${q ? ` for “${esc(q)}”` : ''}</h2><div class="hrail">${hosts.map(h => `<a class="hcard hhead" href="#playpal-${h.id}">${hostHead(h, [`★ ${hostRating(h)}`, `${h.sessions} sessions`, esc(h.city), ...h.sports.map(k => SPORT[k].name + (h.levels?.[k] ? ' ' + esc(h.levels[k].split(' ·')[0]) : ''))])}</a>`).join('')}</div>` : ''}
     <h2 class="sec-t">Routes${q ? ` for “${esc(q)}”` : ''}</h2>
     ${list.length ? `<div class="grid3">${list.map(expCard).join('')}</div>`
       : `<div class="empty"><h3>${q ? `Nothing for “${esc(q)}” yet.` : 'No Playpal for that mix yet.'}</h3><p class="muted">Register interest and we email you the day one opens. Most destinations open at 30 players.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn sm sun" href="#unlock">See what opens next</a><button class="btn sm ghost" type="button" data-clear>Clear search and filters</button></div></div>`}`;
@@ -265,7 +265,7 @@ function expView(id) {
       ${routeMap(e, e.id)}
       ${journeyHtml(e)}
       <h2 class="sec-t rv">Your Playpal</h2>
-      <div class="rv">${hostCard(h, { sport: e.sport, actions: `<a class="btn sm line" href="#host-${h.id}">See ${esc(h.name)}’s profile</a>${u?.hostId === h.id ? '' : `<button class="btn sm line" type="button" data-askhost="${h.id}">Message</button>`}` })}</div>
+      <div class="rv">${hostCard(h, { sport: e.sport, actions: `<a class="btn sm line" href="#playpal-${h.id}">See ${esc(h.name)}’s profile</a>${u?.hostId === h.id ? '' : `<button class="btn sm line" type="button" data-askhost="${h.id}">Message</button>`}` })}</div>
       ${clipsFor(c => c.exp === e.id).length || canClip(e) ? `<h2 class="sec-t rv">Clips from the day</h2>${clipRail(clipsFor(c => c.exp === e.id), e)}` : ''}
       ${(db.photos || []).some(x => x.exp === e.id) ? `<h2 class="sec-t rv">From the trail</h2><div class="shots">${db.photos.filter(x => x.exp === e.id).map(x => `<img src="${x.src}" alt="" loading="lazy">`).join('')}</div>` : ''}
       <h2 class="sec-t rv">What players say</h2>${playerReviews(r => r.exp === e.id).length ? `<div class="rvws">${reviewCards(playerReviews(r => r.exp === e.id))}</div>` : `<p class="muted small">No reviews yet. Every player who plays this route is asked, and both sides show at once.</p>`}
@@ -317,14 +317,14 @@ const langChips = h => h.langs.split(',').map(l => `<span class="hq-chip">${esc(
 // The host's head: face, name with the badge at its corner, then facts.
 const hostHead = (h, list = [`★ ${hostRating(h)}`, `${h.sessions} sessions`, `${esc(h.city)}, ${FLAG[h.country]}`]) =>
   `<img class="face" src="${h.photo}" alt=""><span class="hh-t"><b class="vname">${esc(h.name)}${badge()}</b>${facts(list)}</span>`;
-const recLine = (h, to = `#host-${h.id}`) => (q => `<a class="hq-rec" href="${to}">${recFaces(h)}<span><b>${plural(recCount(h), 'player')} recommend</b>${q ? `<span class="small">“${esc(q.text)}”</span>` : ''}</span></a>`)(recQuotes(h)[0]);
+const recLine = (h, to = `#playpal-${h.id}`) => (q => `<a class="hq-rec" href="${to}">${recFaces(h)}<span><b>${plural(recCount(h), 'player')} recommend</b>${q ? `<span class="small">“${esc(q.text)}”</span>` : ''}</span></a>`)(recQuotes(h)[0]);
 // The card used wherever a host is introduced: home, the experience page.
 function hostCard(h, { sport, actions } = {}) {
   return `<div class="panel hx">
-    <a class="hhead" href="#host-${h.id}">${hostHead(h)}</a>
+    <a class="hhead" href="#playpal-${h.id}">${hostHead(h)}</a>
     ${sport ? `<dl class="hq-meta"><div><dt>${SPORT[sport].name}</dt><dd><span>${esc(h.levels?.[sport] || 'Checked on the trial session')}</span></dd></div><div><dt>Speaks</dt><dd>${langChips(h)}</dd></div></dl>` : ''}
     ${recLine(h)}
-    <div class="acts-row">${actions ?? `<a class="btn sm line" href="#host-${h.id}">See ${esc(h.name)}’s profile</a>`}</div>
+    <div class="acts-row">${actions ?? `<a class="btn sm line" href="#playpal-${h.id}">See ${esc(h.name)}’s profile</a>`}</div>
   </div>`;
 }
 function hostQuick(h) {
@@ -370,7 +370,7 @@ function hostView(id) {
       <img class="hp-face" src="${h.photo}" alt="${esc(h.name)}">
       <div><p class="hp-where">${esc(h.city)} · ${FLAG[h.country]}</p><h1 class="vname">${esc(h.name)}${badge(true)}</h1>
         <p class="hp-line">★ ${hostRating(h)} · ${h.sessions} sessions · Playpal since ${esc(h.since)}</p>
-        <div class="hp-follow">${mine ? `<button class="btn sm sun" type="button" data-newpost>New post</button><a class="btn sm line" href="#host-dash">Your dashboard</a>` : `${followBtn(h.id)}<button class="btn sm line" type="button" data-askhost="${h.id}">Message</button>`}<span class="small">${(n => `${n} ${n === 1 ? 'follower' : 'followers'}`)((h.followers || 0) + followers(h.id))}</span></div></div></div></header>
+        <div class="hp-follow">${mine ? `<button class="btn sm sun" type="button" data-newpost>New post</button><a class="btn sm line" href="#playpal-dash">Your dashboard</a>` : `${followBtn(h.id)}<button class="btn sm line" type="button" data-askhost="${h.id}">Message</button>`}<span class="small">${(n => `${n} ${n === 1 ? 'follower' : 'followers'}`)((h.followers || 0) + followers(h.id))}</span></div></div></div></header>
     <div class="wrap hp-grid">
       <div class="hp-main">
         ${hostQuick(h)}
@@ -549,7 +549,7 @@ function meView() {
 
 /* ---------- Become a host + application ---------- */
 function becomeHost() {
-  return `<section class="hero" style="height:86svh"><div class="slides"><img class="on" src="img/campfire.jpg" alt=""></div><div class="wrap in"><p class="tagline">BE A PLAYPAL</p><h1 style="max-width:13ch">Your weekend route is someone’s best day abroad.</h1><p class="lead">Set your dates, your group size and your route. Keep doing what you already do, with players who came a long way to join you.</p><div class="cta"><a class="btn sun" href="#host-apply">Apply to be a Playpal</a><a class="btn ghost" href="#host-lucia">Meet a Playpal</a></div></div></section>
+  return `<section class="hero" style="height:86svh"><div class="slides"><img class="on" src="img/campfire.jpg" alt=""></div><div class="wrap in"><p class="tagline">BE A PLAYPAL</p><h1 style="max-width:13ch">Your weekend route is someone’s best day abroad.</h1><p class="lead">Set your dates, your group size and your route. Keep doing what you already do, with players who came a long way to join you.</p><div class="cta"><a class="btn sun" href="#playpal-apply">Apply to be a Playpal</a><a class="btn ghost" href="#playpal-lucia">Meet a Playpal</a></div></div></section>
   <section><div class="wrap">
     <div class="sec-head rv"><h2>How you become a Playpal</h2><p class="muted">About ten days from application to badge. We do the checks with you, not to you.</p></div>
     <div class="steps" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['Apply', '15 minutes: you, your sport, the route you’d share.'], ['Video call', '20 minutes with Playcay. References in your sport.'], ['Trial session', 'We join your route once, like a real player.'], ['Badge', 'You publish dates. Players request, you confirm.']].map(([a, b], i) => `<div class="step rv"><b>${i + 1}</b><h3>${a}</h3><p class="muted">${b}</p></div>`).join('')}</div>
@@ -558,7 +558,7 @@ function becomeHost() {
     <div class="rv"><h2>You set the price. We show it as yours.</h2><p class="muted" style="margin:16px 0">Players see your price, and our service fee on its own line. Playcay takes 20% as a New Playpal and 16% at Top, and pays the tax on your share for you. Paid 3 days after each session, the next morning once you’re Trusted.</p><ul class="checks">${[['Just the sport', 'Your session, and your gear for hire if you like. Players find their own food and bed; you tell them where.'], ['Your ID is checked by a partner', 'We keep the pass/fail result, never the document.'], ['Players are matched to your level', 'You see their sports, levels and Strava link before you confirm.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
     <img class="rv" src="img/food-mx.jpg" alt="" style="border-radius:var(--r-l);aspect-ratio:4/5;object-fit:cover">
   </div></section>
-  <section class="sunband"><div class="wrap closing"><h2>Ready to take players along?</h2><a class="btn" href="#host-apply">Start your application</a></div></section>${footer()}`;
+  <section class="sunband"><div class="wrap closing"><h2>Ready to take players along?</h2><a class="btn" href="#playpal-apply">Start your application</a></div></section>${footer()}`;
 }
 const APP_ART = ['img/hammock.jpg', 'img/mtb.jpg', 'img/hagiang.jpg', 'img/hero-hike.jpg', 'img/hikers-peak.jpg'];
 // Most sessions start early, before the heat; anything else goes in Other.
@@ -587,7 +587,7 @@ function apply() {
   const ok = [app.name.trim() && app.city.trim(), app.sport && app.story.trim(), app.title.trim() && +app.price >= MIN_PRICE, true, app.agree][st];
   return `<div class="wiz"><div class="art"><img src="${APP_ART[st]}" alt=""><blockquote>${APP_Q[st]}</blockquote></div>
     <form class="form" id="appForm" novalidate><div class="prog">${Array.from({ length: N }, (_, i) => `<i class="${i < st ? 'done' : i === st ? 'now' : ''}"></i>`).join('')}</div>${body}
-      <div class="wiz-nav">${st ? '<button class="link" type="button" data-back>Back</button>' : '<a class="link" href="#become-host">Cancel</a>'}<button class="btn ${st === 4 ? 'sun' : ''}" type="submit" ${ok ? '' : 'disabled'}>${st === 4 ? 'Submit application' : 'Continue'}</button></div></form></div>`;
+      <div class="wiz-nav">${st ? '<button class="link" type="button" data-back>Back</button>' : '<a class="link" href="#become-playpal">Cancel</a>'}<button class="btn ${st === 4 ? 'sun' : ''}" type="submit" ${ok ? '' : 'disabled'}>${st === 4 ? 'Submit application' : 'Continue'}</button></div></form></div>`;
 }
 function appStatus() {
   const a = db.hostApps.find(x => x.id === app.sent) || { status: 'submitted' };
@@ -597,14 +597,14 @@ function appStatus() {
     <p class="muted" style="margin:14px 0 28px">${a.status === 'approved' ? 'Your badge is live. Add your first dates.' : a.status === 'needs_info' ? 'We need one more thing from you: ' + esc(a.note || '') : 'We reply within 3 working days. Watch for the ID-check link in your messages.'}</p>
     <div class="panel">${['Submitted', 'ID check and video call', 'Trial session', 'Badge and first dates'].map((s, i) => `<div class="row"><span><b>${s}</b></span><span class="status ${i < stage ? 'ok' : i === stage ? 'wait' : ''}">${i < stage ? 'Done' : i === stage ? (a.status === 'needs_info' ? 'Needs info' : 'Now') : 'Next'}</span></div>`).join('')}</div>
     <p class="small muted" style="margin-top:18px">Prototype: switch to “Playcay team” below to review this application.</p>
-    ${a.status === 'approved' ? '<a class="btn sun" href="#host-dash">Open Playpal dashboard</a>' : '<button class="link" type="button" data-newapp>Start another application</button>'}
+    ${a.status === 'approved' ? '<a class="btn sun" href="#playpal-dash">Open Playpal dashboard</a>' : '<button class="link" type="button" data-newapp>Start another application</button>'}
   </div></div>`;
 }
 
 /* ---------- Host dashboard ---------- */
 function hostDash() {
   const u = me(); const h = u?.hostId && host(u.hostId);
-  if (!h) return gate('This page is for Playpals.', 'become-host', 'Become a Playpal');
+  if (!h) return gate('This page is for Playpals.', 'become-playpal', 'Become a Playpal');
   const mine = db.experiences.filter(e => e.hostId === h.id);
   const reqs = db.requests.filter(r => mine.some(e => e.id === r.expId));
   const paid = reqs.filter(r => ['confirmed', 'done'].includes(r.status)).map(r => payout(h, r));
@@ -705,21 +705,24 @@ function closeDrawer() { $('#drawer').classList.remove('on'); $('#scrim').classL
 /* ---------- Router ---------- */
 function render() {
   const r = (location.hash || '#home').slice(1);
-  const overHero = r === 'home' || r === 'become-host' || r.startsWith('exp-') || (r.startsWith('host-') && !['host-apply', 'host-dash'].includes(r));
+  // Links shared before 2026-12-18 used host routes (D033): send them to the Playpal page.
+  const moved = r === 'become-host' ? 'become-playpal' : r.startsWith('host-') ? 'playpal-' + r.slice(5) : null;
+  if (moved) return location.replace('#' + moved);
+  const overHero = r === 'home' || r === 'become-playpal' || r.startsWith('exp-') || (r.startsWith('playpal-') && !['playpal-apply', 'playpal-dash'].includes(r));
   window.Motion?.unmount();
   bar.style.display = r === 'admin' ? 'none' : '';
   if (bar.classList.contains('open')) setMenu(false);
   renderBar(r); renderTrail(r); setOver(overHero && scrollY < 40);
   if (!r.startsWith('exp-')) pick = { slot: null, addons: [] };
   if (r !== 'me' && db.session.fresh) { delete db.session.fresh; save(); }
-  view.innerHTML = r === 'home' ? home() : r === 'explore' ? explore() : r === 'unlock' ? unlock() : r.startsWith('exp-') ? expView(r.slice(4)) : r.startsWith('host-') && !['host-apply', 'host-dash'].includes(r) ? hostView(r.slice(5)) : r.startsWith('player-') ? playerView(r.slice(7)) : r === 'inbox' ? inboxView() : r.startsWith('trip-') ? tripView(r.slice(5)) : r.startsWith('chat-') ? chatView(r.slice(5)) : r === 'join' ? join() : r === 'me' ? meView() : r === 'become-host' ? becomeHost() : r === 'host-apply' ? apply() : r === 'host-dash' ? hostDash() : r === 'admin' ? admin() : r === 'brand' ? brand() : notFound();
+  view.innerHTML = r === 'home' ? home() : r === 'explore' ? explore() : r === 'unlock' ? unlock() : r.startsWith('exp-') ? expView(r.slice(4)) : r.startsWith('playpal-') && !['playpal-apply', 'playpal-dash'].includes(r) ? hostView(r.slice(8)) : r.startsWith('player-') ? playerView(r.slice(7)) : r === 'inbox' ? inboxView() : r.startsWith('trip-') ? tripView(r.slice(5)) : r.startsWith('chat-') ? chatView(r.slice(5)) : r === 'join' ? join() : r === 'me' ? meView() : r === 'become-playpal' ? becomeHost() : r === 'playpal-apply' ? apply() : r === 'playpal-dash' ? hostDash() : r === 'admin' ? admin() : r === 'brand' ? brand() : notFound();
   if (r === 'inbox' || r.startsWith('chat-')) renderBar(r); // reading marks things seen, so the count updates after the page
   if (r.startsWith('exp-')) { const s = $('#sum'); if (s) s.innerHTML = sumHtml(exp(r.slice(4))); }
   document.body.classList.toggle('has-sticky', r.startsWith('exp-'));
   watchClips(); mountMaps(); mountBuilder();
   // instant: html has smooth scrolling, and a smooth jump to the top got cut short by the new page's scroll triggers
   if (render.last !== r) { scrollTo({ top: 0, behavior: 'instant' }); render.last = r; }
-  const key = r === 'join' ? 'join' + draft.step : r === 'host-apply' ? 'app' + app.step + (app.sent || '') : r;
+  const key = r === 'join' ? 'join' + draft.step : r === 'playpal-apply' ? 'app' + app.step + (app.sent || '') : r;
   // A re-render of the same page (filter, picked date) shows its content at once instead of fading it in again.
   if (key === render.key) $$('.rv').forEach(el => el.classList.add('in'));
   render.key = key;
@@ -742,7 +745,7 @@ function walk() {
 // The bar stays clear over a photo only while nothing readable sits under it: it fills in as the host's face or the
 // experience chips reach it, so text never runs under the logo.
 const overStill = () => { const el = $('.hp-face, .exp-hero .chip'); return el ? el.getBoundingClientRect().top > bar.offsetHeight + 12 : scrollY < Math.min(innerHeight * .7, 500); };
-addEventListener('scroll', () => { const r = (location.hash || '#home').slice(1); if (r === 'home' || r === 'become-host' || r.startsWith('exp-') || (r.startsWith('host-') && !['host-apply', 'host-dash'].includes(r))) setOver(overStill()); }, { passive: true });
+addEventListener('scroll', () => { const r = (location.hash || '#home').slice(1); if (r === 'home' || r === 'become-playpal' || r.startsWith('exp-') || (r.startsWith('playpal-') && !['playpal-apply', 'playpal-dash'].includes(r))) setOver(overStill()); }, { passive: true });
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); if (bar.classList.contains('open')) $('.menu-btn', bar)?.click(); } });
 
 // The host badge opens in place, even inside a link card, so capture it before the link does.
@@ -1234,7 +1237,7 @@ function followingPanel(u) {
   const today = new Date().toISOString().slice(0, 10);
   return `<div class="panel"><h3>Following</h3>${list.map(({ h, p }) => {
     if (h) { const nx = db.experiences.filter(e => e.hostId === h.id).flatMap(e => e.slots.filter(x => x[0] >= today && x[3] < x[2]).map(x => [x[0], e])).sort((a, b) => a[0].localeCompare(b[0]))[0];
-      return `<div class="pw">${face(h)}<div><a href="#host-${h.id}"><b>${esc(h.name)}</b></a><span class="tiny muted">${nx ? `Next: <a href="#exp-${nx[1].id}">${fmtDate(nx[0])}, ${esc(nx[1].title)}</a>` : 'No open dates. We tell you when one opens.'}</span></div></div>`; }
+      return `<div class="pw">${face(h)}<div><a href="#playpal-${h.id}"><b>${esc(h.name)}</b></a><span class="tiny muted">${nx ? `Next: <a href="#exp-${nx[1].id}">${fmtDate(nx[0])}, ${esc(nx[1].title)}</a>` : 'No open dates. We tell you when one opens.'}</span></div></div>`; }
     const go = db.requests.filter(r => r.userId === p.id && r.status === 'confirmed').map(r => [exp(r.expId), exp(r.expId).slots[r.slot][0]]).filter(([, d]) => d >= today).sort((a, b) => a[1].localeCompare(b[1]))[0];
     return `<div class="pw">${face(p)}<div><a href="#player-${p.id}"><b>${esc(p.name.split(' ')[0])}</b></a><span class="tiny muted">${go ? `Going: <a href="#exp-${go[0].id}">${esc(go[0].title)}, ${fmtDate(go[1])}</a>` : 'No trip booked yet'}</span></div></div>`; }).join('')}</div>`;
 }
