@@ -25,7 +25,7 @@ p{margin:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;transition:background .2s}
 .btn:hover{transform:translateY(-2px)} .btn:active{transform:none}
 .btn.sun{background:var(--sun);color:var(--ink)} .btn.sun:hover{background:var(--sun-2)}
-.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 .btn.light{background:var(--paper);color:var(--ink)}
 .btn.sm{min-height:42px;padding:0 18px;font-size:15px}
 .btn[disabled]{opacity:.4;pointer-events:none}
@@ -149,7 +149,6 @@ section{padding:clamp(72px,10vw,128px) 0}
 .checks{list-style:none;padding:0;margin:0;display:grid;gap:14px}
 .checks li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
 .checks li i{width:34px;height:34px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--ink)}
-.badge-big{border-radius:28px;background:var(--paper);color:var(--ink);padding:30px;display:grid;gap:18px;justify-items:start}
 @media (max-width:860px){.trust{grid-template-columns:1fr}}
 
 /* Strava strip */
@@ -367,11 +366,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fbf3e8}
 .hsports .panel-s h3{font-size:clamp(56px,9vw,150px);text-transform:uppercase;font-stretch:125%;line-height:.85}
 .hsports .panel-s .n{font:800 18px var(--display);color:var(--sun)}
 @media (max-width:900px){.hsports .track{flex-direction:column;width:auto}.hsports .panel-s{width:100%;height:70vh}}
-.wipe{position:fixed;inset:0;z-index:95;background:var(--ink);display:grid;place-items:center;visibility:hidden;pointer-events:none}
-.wipe .lockup{display:flex;align-items:center;gap:clamp(12px,1.6vw,22px)}.wipe .wm{height:clamp(92px,9vw,130px);width:auto}.wipe .ww{height:clamp(46px,4.6vw,68px);width:auto}
 .split-line{overflow:hidden;display:block}
 .night{background:var(--ink)}
-@media (prefers-reduced-motion:reduce){.intro,.wipe{display:none}}
+@media (prefers-reduced-motion:reduce){.intro{display:none}}
 /* Phones: a wide word must never widen the layout viewport (it pushed the menu button off-screen). */
 html,body{overflow-x:clip}
 .hsports .panel-s h3{overflow-wrap:anywhere}
@@ -451,7 +448,7 @@ body.menu-open .walk{opacity:0}
 ul.soles{list-style:none;padding:0;display:grid;gap:12px}
 ul.soles li{position:relative;padding-left:34px}
 ul.soles li::before{content:"";position:absolute;left:0;top:2px;width:22px;height:18px;background:url(brand/playcay-sole.svg) center/contain no-repeat;transform:rotate(-20deg)}
-.ph.arch{border-radius:999px 999px var(--r) var(--r);overflow:hidden}
+.ph.arch{border-radius:var(--r);overflow:hidden}
 .host-top > img{border-radius:999px 999px 18px 18px !important;height:auto !important;aspect-ratio:4/5}
 .wiz .art{border-radius:0}
 @media (min-width:901px){.wiz .art{margin:96px 0 24px 24px;height:calc(100svh - 120px);top:96px;border-radius:999px 999px 28px 28px}}
@@ -845,7 +842,7 @@ h1.vname{gap:.14em}h1.vname .badge{align-self:flex-start;margin-top:.08em}h1.vna
 .hp-dates{list-style:none;margin:4px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.15);display:grid;gap:8px}
 .hp-dates a{color:inherit;font-size:13px;opacity:.85;text-decoration:none}.hp-dates a:hover{opacity:1;text-decoration:underline}
 /* Journey: the day as a timeline */
-.jr h3{margin:0 0 16px}
+.jr .sec-t{margin:0 0 16px}
 .jr ol{list-style:none;margin:0;padding:0;display:grid}
 .jr li{display:grid;grid-template-columns:58px 1fr;gap:16px;position:relative;padding:0 0 18px;border-radius:14px;transition:background .25s}
 .jr li::before{content:"";position:absolute;left:66px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2.5px var(--ink)}
@@ -873,9 +870,6 @@ h1.vname{gap:.14em}h1.vname .badge{align-self:flex-start;margin-top:.08em}h1.vna
 .hp-main>section{padding:0}
 .ask-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.ask-chips .chip{cursor:pointer;font-size:14px}
 .hx{gap:16px}
-.hx-top{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}
-.hx-top>img{width:60px;height:60px;border-radius:50%;object-fit:cover}
-.hx-top>div{display:grid;gap:2px}
 .hx .hq-meta dd span{font-size:14px}
 .jn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink);font:700 10px/1 var(--text);font-style:normal;color:var(--ink);margin-right:6px;vertical-align:1px}
 .countries .country h2{font-size:clamp(28px,2.6vw,40px)}
@@ -899,3 +893,64 @@ h1.vname{gap:.14em}h1.vname .badge{align-self:flex-start;margin-top:.08em}h1.vna
 .pass-foot{margin:8px 0 0}
 @keyframes stamp-in{from{opacity:0;transform:scale(1.4) rotate(-20deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){.pass .stamp.got{animation:none;transform:rotate(-8deg)}.stamp-next{transition:none}}
+/* Sport names stay on one line: the size follows the card's width, never breaks a word (T040) */
+.hsports .panel-s{container-type:inline-size}
+.hsports .panel-s h3{white-space:nowrap;overflow-wrap:normal;font-size:min(clamp(56px,9vw,150px),11cqi)}
+@media (max-width:900px){.hsports .panel-s h3{font-size:min(clamp(40px,12.5vw,64px),13cqi)}}
+
+.trust h2{font-size:clamp(36px,4.6vw,68px)}
+
+/* Quiet marks (review 2026-12-17 #8, #2): the ring pulses only on a page's main badge; on touch the badge is a 44 px target */
+.badge::before{animation:none}
+h1 .badge::before{animation:badge-ring 2.6s ease-out 1.2s 1}
+@media (pointer:coarse){.badge::after{content:"";position:absolute;inset:-11px}}
+
+/* One host card (review 2026-12-17 #2): one head, one facts line, Inter names everywhere */
+.hhead{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;min-width:0}
+.hhead>.face{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
+.hhead.sm{gap:10px}.hhead.sm>.face{width:40px;height:40px}
+.hh-t{display:block;min-width:0;flex:1}.hh-t>.vname{display:flex;width:max-content;max-width:100%;margin-bottom:2px}
+.hh-t .vname{font:700 17px/1.2 Inter,system-ui,sans-serif;letter-spacing:0}
+.hhead.sm .vname{font-size:15px}
+.hfacts{display:block;overflow:hidden;color:var(--ink-2);font-size:13px;line-height:1.45}
+.hfacts>span{display:flex;flex-wrap:wrap;margin-left:-14px}
+.hfacts>span>span{white-space:nowrap}
+.hfacts>span>span::before{content:"·";display:inline-block;width:14px;text-align:center}
+.hx{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+.hx>.acts-row{align-self:flex-start}
+.hx .acts-row{margin:0}
+.hcard.hhead{display:flex}
+.night .panel{color:var(--ink)}
+
+/* One type scale (review 2026-12-17 #5): page title, cover title, section title, panel title */
+.t-page,.page h1.t-page{font-size:clamp(40px,5vw,64px);line-height:.98}
+.hp-cover h1,.pp-who h1,.exp-hero h1{font-size:clamp(40px,6vw,80px)}
+@media (max-width:700px){.hp-cover h1,.pp-who h1,.exp-hero h1{font-size:clamp(36px,11vw,48px)}}
+.page h2,.sec-t,.sec-h h2{font-size:clamp(24px,2.4vw,30px)}
+.sec-t{margin:34px 0 12px}
+.page .panel>h2:first-child,.page .panel>h3:first-child{font-size:22px;margin-bottom:10px}
+/* Labels never wrap (review #3, #4): the button keeps its line, the row around it gives way */
+.btn{white-space:nowrap;flex:none}
+.pick button{white-space:nowrap}
+.pick button img{flex:none}
+.pick button[aria-pressed=true]::after{right:auto;left:46px;top:4px;width:22px;height:22px;box-shadow:0 0 0 2px var(--paper)}
+.t-panel,.page .pass-top h3{font-size:22px}
+.pp-meter{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+/* People's names read as names, not raw browser links (review #14) */
+a[href^="#player-"]:not(.btn){text-decoration:none;color:inherit;font-weight:700}
+a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
+/* Columns end where their content ends: no stretched blank panels (review #12) */
+.dash{align-items:start}
+
+/* Host page (review #11): the next date sits right under the quick look on phones; routes two up on wide screens */
+.hp-side-m{display:none}
+@media (max-width:900px){.hp-side-m{display:grid;gap:16px}.hp-side{display:none}}
+@media (min-width:561px){.hp-routes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Page-level empty and gate cards keep the page margin on phones like every other panel (review #10) */
+@media (max-width:600px){.wrap.empty{width:auto;margin-left:18px;margin-right:18px;padding:32px 22px}}
+/* Explore filters on phones (review #15): plain chips that scroll, with a soft fade at the edge instead of a cut pill */
+@media (max-width:760px){
+  .filters .seg{background:none;box-shadow:none;padding:0 24px 0 0;gap:6px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .filters .seg button{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .filters .seg button[aria-pressed=true]{background:var(--ink);box-shadow:none}
+}

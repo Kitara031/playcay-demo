@@ -57,14 +57,16 @@ window.Motion = (() => {
       track.querySelectorAll('.panel-s img').forEach(img => gsap.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: 'none', scrollTrigger: { trigger: img.parentNode, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } }));
       track.querySelectorAll('.panel-s h3').forEach(t => gsap.from(t, { yPercent: 60, autoAlpha: 0, ease: 'power3.out', scrollTrigger: { trigger: t.parentNode, containerAnimation: tween, start: 'left 75%', toggleActions: 'play none none reverse' } }));
     } else if (track) {
-      track.querySelectorAll('.panel-s').forEach(p => gsap.from(p, { y: 60, autoAlpha: 0, duration: .9, ease: 'power3.out', delay: dl(p), scrollTrigger: at(p, 'top 90%') }));
+      track.querySelectorAll('.panel-s').forEach(p => gsap.from(p, { y: 16, autoAlpha: 0, duration: .5, ease: 'power3.out', delay: dl(p), scrollTrigger: at(p, 'top 90%') }));
     }
     // Place names run on a loop; scrolling up reverses them.
     const mq = document.querySelector('.marquee .track');
     if (mq) {
       mq.innerHTML += mq.innerHTML;
-      const loop = gsap.to(mq, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 });
-      ScrollTrigger.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top', onUpdate: s => gsap.to(loop, { timeScale: s.direction * Math.min(4, 1 + Math.abs(s.getVelocity()) / 600), duration: .4, overwrite: true }) });
+      // Slow and calm (founder 2026-12-17: too fast, dizzying): a scroll nudges it a little, then it settles back.
+      const loop = gsap.to(mq, { xPercent: -50, duration: 110, ease: 'none', repeat: -1 });
+      ScrollTrigger.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top', onUpdate: s => gsap.to(loop, { timeScale: s.direction * Math.min(1.6, 1 + Math.abs(s.getVelocity()) / 3000), duration: .6, overwrite: true,
+        onComplete: () => gsap.to(loop, { timeScale: s.direction, duration: 1.2 }) }) });
     }
     if (!entrance) return;
     // Headlines rise line by line.
@@ -79,16 +81,16 @@ window.Motion = (() => {
     // The host badge lands like a passport stamp.
     document.querySelectorAll('[data-land]').forEach(el => {
       el.classList.remove('rv');
-      gsap.from(el, { scale: 1.5, rotation: -10, autoAlpha: 0, duration: .7, ease: 'back.out(2.2)', delay: dl(el), scrollTrigger: at(el, 'top 80%') });
+      gsap.from(el, { y: 12, autoAlpha: 0, duration: .5, ease: 'power2.out', delay: dl(el), scrollTrigger: at(el, 'top 85%') });
     });
     // Footprints appear one step at a time, like someone just walked past.
     document.querySelectorAll('.prints').forEach(p => gsap.from(p.children, { autoAlpha: 0, scale: .4, y: 12, duration: .35, stagger: .14, ease: 'back.out(2.4)', delay: dl(p), scrollTrigger: at(p, 'top 90%') }));
-    document.querySelectorAll('[data-bounce]').forEach(el => gsap.from(el, { yPercent: -80, rotation: -25, autoAlpha: 0, duration: 1, ease: 'bounce.out', delay: dl(el), scrollTrigger: at(el, 'top 85%') }));
+    document.querySelectorAll('[data-bounce]').forEach(el => gsap.from(el, { y: -12, autoAlpha: 0, duration: .5, ease: 'power2.out', delay: dl(el), scrollTrigger: at(el, 'top 85%') }));
     // Cards come up in small waves instead of all at once.
     document.querySelectorAll('.rail, .grid3, .steps, .countries').forEach(g => {
       const items = [...g.children].filter(c => c.classList.contains('rv'));
       items.forEach(c => c.classList.remove('rv'));
-      if (items.length) gsap.from(items, { y: 70, autoAlpha: 0, rotation: 1.5, duration: .9, stagger: .08, ease: 'power3.out', delay: dl(g), scrollTrigger: at(g, 'top 85%') });
+      if (items.length) gsap.from(items, { y: 16, autoAlpha: 0, duration: .5, stagger: .05, ease: 'power3.out', delay: dl(g), scrollTrigger: at(g, 'top 85%') });
     });
     // Page-level entrances for non-home views.
     const eh = document.querySelector('.exp-hero');
@@ -98,28 +100,17 @@ window.Motion = (() => {
       gsap.from(s.lines, { yPercent: 110, duration: 1, stagger: .08, ease: 'expo.out', delay: D + .15 });
       gsap.to(eh.querySelector('img'), { yPercent: 15, ease: 'none', scrollTrigger: { trigger: eh, start: 'top top', end: 'bottom top', scrub: true } });
     }
-    const ph = document.querySelector('.page h1');
+    const ph = document.querySelector('.page h1:not(.vname)');
     if (ph && !eh) { const s = SplitText.create(ph, { type: 'lines', mask: 'lines' }); gsap.from(s.lines, { yPercent: 110, duration: .9, stagger: .08, ease: 'expo.out', delay: D }); }
     const form = document.querySelector('.wiz .form');
     if (form) {
-      gsap.from(form.children, { x: 40, autoAlpha: 0, duration: .6, stagger: .05, ease: 'power3.out', delay: D });
+      gsap.from(form.children, { x: 12, autoAlpha: 0, duration: .4, stagger: .03, ease: 'power3.out', delay: D });
       gsap.from('.wiz .art img', { scale: 1.15, duration: 1.4, ease: 'expo.out' });
       gsap.from('.wiz .art blockquote', { y: 30, autoAlpha: 0, duration: .8, delay: .2, ease: 'power3.out' });
     }
-    document.querySelectorAll('.page .panel, .page .kpi').forEach((p, i) => gsap.from(p, { y: 30, autoAlpha: 0, duration: .7, delay: D + .05 * Math.min(i, 8), ease: 'power3.out' }));
   }
 
   let rt = 0; const refreshSoon = () => { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 150); };
-  // Buttons lean towards the pointer a little.
-  function magnets() {
-    if (!matchMedia('(hover: hover)').matches) return;
-    document.querySelectorAll('.btn').forEach(b => {
-      const xTo = gsap.quickTo(b, 'x', { duration: .4, ease: 'power3' }), yTo = gsap.quickTo(b, 'y', { duration: .4, ease: 'power3' });
-      b.addEventListener('mousemove', e => { const r = b.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * .25); yTo((e.clientY - r.top - r.height / 2) * .35); });
-      b.addEventListener('mouseleave', () => { xTo(0); yTo(0); });
-    });
-  }
-
   function mount(route, key) {
     const entrance = key !== lastKey; lastKey = key; lastRoute = route;
     if (reduce) return;
@@ -129,7 +120,6 @@ window.Motion = (() => {
         if (!booted) { booted = true; intro(played => openDoor(!played)); } else openDoor(true);
       }
       scrollPieces(entrance);
-      magnets();
     });
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
     document.querySelectorAll('#view img').forEach(im => im.complete || im.addEventListener('load', refreshSoon, { once: true }));
@@ -140,18 +130,16 @@ window.Motion = (() => {
   // Leaving home mid-intro must not leave the curtain up: revert would rewind it to fully visible.
   function unmount() { ctx?.revert(); ctx = null; if (booted) document.getElementById('intro')?.remove(); }
 
-  // A sun-yellow panel with the arch sweeps over the page between routes.
+  // Between pages the view only cross-fades, so each flow hands off without a jump (review 2026-12-17 #1).
   function wipe(render) {
-    const w = document.getElementById('wipe');
-    if (reduce || !w || busy || !booted) { booted = true; document.getElementById('intro')?.remove(); return render(); }
+    if (!booted) { booted = true; document.getElementById('intro')?.remove(); }
+    if (reduce || busy) return render();
+    const v = document.getElementById('view');
     busy = true;
-    gsap.timeline({ onComplete: () => { busy = false; } })
-      .fromTo(w, { yPercent: 100, y: 0, autoAlpha: 1 }, { yPercent: 0, duration: .32, ease: 'power3.in' })
-      .fromTo(w.querySelector('.wm'), { scale: .6, rotation: -20 }, { scale: 1, rotation: 0, duration: .4, ease: 'back.out(2)' }, '<0.15')
-      .fromTo(w.querySelector('.ww'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .35, ease: 'power2.out' }, '<0.1')
-      .add(() => { D = .3; render(); D = 0; })
-      .to(w, { yPercent: -100, duration: .45, ease: 'power3.inOut' })
-      .set(w, { autoAlpha: 0 });
+    gsap.to(v, { autoAlpha: 0, duration: .12, ease: 'power1.in', onComplete: () => {
+      render();
+      gsap.fromTo(v, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .2, ease: 'power2.out', clearProps: 'transform,opacity,visibility', onComplete: () => { busy = false; } });
+    } });
   }
   // Trail menu: a doorway rises from the ground, the route draws, the sole walks to the stop you point at.
   let menuTl = null;

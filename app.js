@@ -56,7 +56,7 @@ function renderBar(route) {
   const link = (h, l) => `<a href="#${h}" ${route === h ? 'aria-current="page"' : ''}>${l}</a>`;
   bar.innerHTML = `
     <a class="logo" href="#home" aria-label="Playcay home"><img src="brand/playcay-mark${bar.classList.contains('over') ? '-light' : ''}.svg" alt=""><img class="word" src="brand/playcay-wordmark${bar.classList.contains('over') ? '-light' : ''}.svg" alt="Playcay"></a>
-    <nav id="nav">${link('explore', 'Experiences')}${link('unlock', 'Coming next')}${link('become-host', 'Become a host')}${link('brand', 'Brand')}${u ? '' : link('join', 'Join')}</nav>
+    <nav id="nav">${link('explore', 'Experiences')}${link('unlock', 'Coming next')}${link('become-host', 'Become a host')}${link('brand', 'Brand')}</nav>
     <div class="acts">
       ${u ? `<a class="inbox-btn" href="#inbox" aria-label="Inbox${unreadCount(u) ? ', ' + unreadCount(u) + ' new' : ''}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16v12H4z M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${unreadCount(u) ? `<i>${unreadCount(u)}</i>` : ''}</a>` : ''}
       ${u ? `<a class="avatar" href="#${u.role === 'host' ? 'host-dash' : 'me'}" aria-label="Your profile">${u.photo ? `<img class="avatar" src="${u.photo}" alt="">` : esc(initials(u.name))}</a>`
@@ -98,16 +98,17 @@ function setOver(on) {
 
 /* ---------- Shared pieces ---------- */
 // The mark alone; a tap or hover opens it to say what it means.
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const badge = (light) => `<span class="badge${light ? ' light' : ''}" role="button" tabindex="0" aria-expanded="false" aria-label="Playcay host: ID, references and a trial session checked" data-badge><img src="brand/playcay-mark${light ? '-light' : ''}.svg" alt=""><span class="bl">Playcay host</span></span>`;
 function expCard(e) {
   const h = host(e.hostId), left = e.slots.reduce((n, s) => n + (s[2] - s[3] > 0 ? 1 : 0), 0);
   return `<a class="card rv" href="#exp-${e.id}">
     <div class="ph"><img src="${e.img}" alt="${esc(e.title)}" loading="lazy">${heart(e)}<div class="chips"><span class="chip">${SPORT[e.sport].name}</span><span class="chip sun">${esc(e.level)}</span></div></div>
-    <div class="host-line"><img class="face" src="${h.photo}" alt=""><div><b class="vname">${esc(h.name)}${badge()}</b> <span class="muted small">· ${esc(e.city)}, ${FLAG[e.country]}</span></div></div>
+    <div class="hhead sm">${hostHead(h, [esc(e.city), FLAG[e.country]])}</div>
     <h3>${esc(e.title)}</h3>
     <p class="local-tag">${esc(e.local)}</p>
     <div class="meta"><span>${e.km ? `${e.km} km · ${e.up.toLocaleString()} m up` : `${e.hours} h on court`}</span><b>${money(e.price)} <span class="muted small">/ person</span></b></div>
-    <span class="tiny muted">${left ? `${left} dates open` : 'Full: join the waitlist'}${e.saves ? ` · ${e.saves + (saved(me()).includes(e.id) ? 1 : 0)} want to go` : ''}${playerReviews(r => r.exp === e.id).length ? ` · ★ ${(playerReviews(r => r.exp === e.id).reduce((n, r) => n + r.expStars, 0) / playerReviews(r => r.exp === e.id).length).toFixed(1)}` : ''}</span>
+    <span class="tiny muted">${left ? `${plural(left, 'date')} open` : 'Full: join the waitlist'}${e.saves ? ` · ${e.saves + (saved(me()).includes(e.id) ? 1 : 0)} want to go` : ''}${playerReviews(r => r.exp === e.id).length ? ` · ★ ${(playerReviews(r => r.exp === e.id).reduce((n, r) => n + r.expStars, 0) / playerReviews(r => r.exp === e.id).length).toFixed(1)}` : ''}</span>
   </a>`;
 }
 function footer() {
@@ -132,7 +133,7 @@ function home() {
     <div class="wrap in">
       <h1 class="sl"><span class="sr">Hiking, running, cycling and pickleball with locals.</span>${HERO.map((h, i) => `<button type="button" class="sl-s" data-slide="${i}" aria-pressed="${!i}" aria-hidden="true" tabindex="-1">${h[1]}</button>`).join('')}<span class="sl-w" aria-hidden="true">with locals.</span></h1>
       <p class="lead">A verified local takes you along on the trail, road or court they’d be on anyway. The US, Vietnam and Mexico first.</p>
-      <div class="cta"><a class="btn sun" href="#join">Create your player profile</a><button class="link light" type="button" data-quiz>Find your trip in 3 taps →</button></div>
+      <div class="cta"><a class="btn sun" href="#join">Create your profile</a><button class="link light" type="button" data-quiz>Find your trip in 3 taps →</button></div>
     </div>
     <p class="door-cap" id="doorCap">${HERO[0][2]}</p>
   </section>
@@ -145,7 +146,7 @@ function home() {
   </div></section>
 
   <section class="hsports" style="padding:0"><div class="head"><h2 data-split>Four sports.<br>One profile.</h2><p style="max-width:30em;color:#bdb9b0"><b class="count-up" data-n="${total}" style="color:#f7f5f0">${total.toLocaleString()}</b> players have registered interest. Pick yours and we tell you the day a host opens near your trip.</p></div>
-    <div class="track">${Object.entries(SPORT).map(([k, s], i) => `<a class="panel-s" href="#join" data-sport="${k}"><img src="${s.img}" alt="" loading="lazy"><span class="n">0${i + 1} / 04</span><h3>${s.name}</h3><span>${(db.interests[k].VN + db.interests[k].MX).toLocaleString()} interested · Vietnam ${db.interests[k].VN} · Mexico ${db.interests[k].MX}</span></a>`).join('')}</div>
+    <div class="track">${Object.entries(SPORT).map(([k, s], i) => `<a class="panel-s" href="#join" data-sport="${k}"><img src="${s.img}" alt="" loading="lazy"><span class="n">0${i + 1} / 04</span><h3>${s.name}</h3><span>${Object.values(db.interests[k]).reduce((a, b) => a + b, 0).toLocaleString()} want to play · ${Object.keys(FLAG).filter(c => db.interests[k][c]).map(c => `${c} ${db.interests[k][c]}`).join(' · ')}</span></a>`).join('')}</div>
   </section>
   <div class="marquee" aria-hidden="true"><div class="track">${['Hà Giang', 'Oaxaca', 'Sa Pa', 'Barrancas del Cobre', 'Hà Nội', 'Sierra Norte', 'Thảo Điền'].map(p => `<span>${p}</span><b>✦</b>`).join('')}</div></div>
 
@@ -163,7 +164,7 @@ function home() {
   <section class="night"><div class="wrap trust">
     <div class="rv"><h2 data-split>The badge means<br>we met them.</h2><p class="muted" style="margin:16px 0 26px">Anyone can apply to host. Only people who pass every check get the Playcay host badge.</p>
       <ul class="checks">${[['ID checked by our verification partner', 'We keep the result, never the document.'], ['Two references and a video call', 'Someone in their sport vouches for them.'], ['A trial session with our team', 'We play the route before you do.'], ['First aid for trails and roads', 'Required for hikes, runs and rides.'], ['A prep list from every host', 'What to bring, how to train and how to get there, before you go.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
-    <div class="badge-big rv" data-land><div class="host-line"><img class="face" src="img/p-lucia.jpg" alt="" style="width:64px;height:64px"><div><h3>Lucía</h3><span class="muted small">Sierra Norte, Oaxaca</span></div></div>${badge()}<p>29 sessions · 4.98 from players · Spanish, English, some Zapotec</p><a class="btn sm" href="#host-lucia">See Lucía’s profile</a></div>
+    <div class="trust-card rv" data-land>${hostCard(host('lucia'), { actions: `<a class="btn sm sun" href="#host-lucia">See Lucía’s profile</a>` })}</div>
   </div></section>
 
   <section><div class="wrap strava">
@@ -181,7 +182,7 @@ function home() {
     <img class="tile" src="brand/playcay-icon.svg" alt="" data-bounce>
     <h2 data-split>Your next trip has<br>a team waiting.</h2>
     <p style="max-width:32em">Make your profile now. We tell you the day a host opens on your dates, and early players get first pick of seats.</p>
-    <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#join">Create your player profile</a><a class="btn ghost" href="#become-host">Host in your town</a></div>
+    <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#join">Create your profile</a><a class="btn ghost" href="#become-host">Host in your town</a></div>
   </div></section>
   ${footer()}`;
 }
@@ -218,15 +219,15 @@ function exploreResults() {
   const q = filt.q.trim();
   const list = db.experiences.filter(e => { const h = host(e.hostId); return (filt.sport === 'all' || e.sport === filt.sport) && (filt.country === 'all' || e.country === filt.country) && (filt.month === 'all' || e.slots.some(s => s[0].startsWith(filt.month))) && hits(q, e.title, e.city, FLAG[e.country], SPORT[e.sport].name, h.name, h.langs, e.local); });
   const hosts = db.hosts.filter(h => (filt.sport === 'all' || h.sports.includes(filt.sport)) && (filt.country === 'all' || h.country === filt.country) && hits(q, h.name, h.city, FLAG[h.country], h.langs, h.sports.map(k => SPORT[k].name).join(' ')));
-  return `${hosts.length ? `<h2 class="sec-s">Hosts${q ? ` for “${esc(q)}”` : ''}</h2><div class="hrail">${hosts.map(h => `<a class="hcard" href="#host-${h.id}"><img class="face" src="${h.photo}" alt=""><div><b class="vname">${esc(h.name)}${badge()}</b><span class="small muted">${esc(h.city)} · ${h.sports.map(k => SPORT[k].name + (h.levels?.[k] ? ' ' + esc(h.levels[k].split(' ·')[0]) : '')).join(' · ')}</span><span class="tiny muted">★ ${hostRating(h)} · ${h.sessions} sessions · ${esc(h.langs)}</span></div></a>`).join('')}</div>` : ''}
-    <h2 class="sec-s">Experiences${q ? ` for “${esc(q)}”` : ''}</h2>
+  return `${hosts.length ? `<h2 class="sec-t">Hosts${q ? ` for “${esc(q)}”` : ''}</h2><div class="hrail">${hosts.map(h => `<a class="hcard hhead" href="#host-${h.id}">${hostHead(h, [`★ ${hostRating(h)}`, `${h.sessions} sessions`, esc(h.city), ...h.sports.map(k => SPORT[k].name + (h.levels?.[k] ? ' ' + esc(h.levels[k].split(' ·')[0]) : ''))])}</a>`).join('')}</div>` : ''}
+    <h2 class="sec-t">Routes${q ? ` for “${esc(q)}”` : ''}</h2>
     ${list.length ? `<div class="grid3">${list.map(expCard).join('')}</div>`
       : `<div class="empty"><h3>${q ? `Nothing for “${esc(q)}” yet.` : 'No host for that mix yet.'}</h3><p class="muted">Register interest and we email you the day one opens. Most destinations open at 30 players.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn sm sun" href="#unlock">See what opens next</a><button class="btn sm ghost" type="button" data-clear>Clear search and filters</button></div></div>`}`;
 }
 function explore() {
   const seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button type="button" data-f="${k}" data-v="${v}" aria-pressed="${filt[k] === v}">${l}</button>`).join('')}</div>`;
   return `<div class="page"><div class="wrap">
-    <div class="page-head"><div><h1 style="font-size:clamp(40px,5vw,64px)">Experiences</h1><p class="muted">Hosted by verified locals. Prices are the host’s, per person.</p></div><button class="btn sm sun" type="button" data-quiz>Find your trip in 3 taps</button></div>
+    <div class="page-head"><div><h1 class="t-page">Experiences</h1><p class="muted">Hosted by verified locals. Prices are the host’s, per person.</p></div><button class="btn sm sun" type="button" data-quiz>Find your trip in 3 taps</button></div>
     <div class="search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" value="${esc(filt.q)}" placeholder="Places, sports, hosts, languages" aria-label="Search experiences and hosts" autocomplete="off" enterkeyhint="search"></div>
     <div class="filters">${seg('sport', [['all', 'All sports'], ...Object.entries(SPORT).map(([k, s]) => [k, s.name])])}${seg('country', [['all', 'All countries'], ['US', 'United States'], ['VN', 'Vietnam'], ['MX', 'Mexico']])}
       <label class="sr" for="fm">Month</label><select class="pill" id="fm"><option value="all">Any month</option>${['2027-01', '2027-02', '2027-03'].map(m => `<option value="${m}" ${filt.month === m ? 'selected' : ''}>${new Date(m + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</option>`).join('')}</select></div>
@@ -238,7 +239,7 @@ function explore() {
 function unlock() {
   const u = me(), mine = u?.unlocks || [];
   return `<div class="page"><div class="wrap">
-    <div class="page-head"><div><h1 style="font-size:clamp(40px,5vw,64px)">Coming next</h1><p class="muted" style="max-width:36em">A destination opens when enough players want it. Add your name, bring a friend, and the first players in get first pick of the host’s dates.</p></div></div>
+    <div class="page-head"><div><h1 class="t-page">Coming next</h1><p class="muted" style="max-width:36em">A destination opens when enough players want it. Add your name, bring a friend, and the first players in get first pick of the host’s dates.</p></div></div>
     <div class="grid3">${db.unlocks.map(x => { const has = x.have + (mine.includes(x.id) ? 1 : 0); return `<div class="card rv">
       <div class="ph arch"><img src="${x.img}" alt="" loading="lazy"><div class="chips"><span class="chip">${SPORT[x.sport].name}</span><span class="chip ink">${FLAG[x.country]}</span></div></div>
       <h3>${esc(x.city)}</h3>
@@ -256,23 +257,20 @@ function expView(id) {
   const h = host(e.hostId), u = me();
   const mine = u && db.requests.find(r => r.expId === e.id && r.userId === u.id && r.status !== 'declined');
   return `
-  <div class="exp-hero"><img src="${e.img}" alt=""><div class="wrap"><div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><span class="chip">${SPORT[e.sport].name}</span><span class="chip sun">Level ${esc(e.level)}</span><span class="chip ink">${esc(e.city)}, ${FLAG[e.country]}</span></div><h1 style="font-size:clamp(38px,6vw,76px);max-width:14ch">${esc(e.title)}</h1></div></div>
+  <div class="exp-hero"><img src="${e.img}" alt=""><div class="wrap"><div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><span class="chip">${SPORT[e.sport].name}</span><span class="chip sun">Level ${esc(e.level)}</span><span class="chip ink">${esc(e.city)}, ${FLAG[e.country]}</span></div><h1 style="max-width:14ch">${esc(e.title)}</h1></div></div>
   <div class="wrap exp-body">
     <div>
       <p style="font-size:21px;max-width:34em" class="rv">${esc(e.local)}</p>
       <div class="facts rv">${[e.km ? [e.km + ' km', 'Distance'] : [e.hours + ' h', 'On court'], e.up != null ? [e.up.toLocaleString() + ' m', 'Climb'] : [esc(e.level), 'DUPR range'], [e.hours + ' h', 'With the host'], [e.max, 'Players max']].map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
       ${routeMap(e, e.id)}
       ${journeyHtml(e)}
-      <h3 class="rv" style="margin-bottom:14px">Your host</h3>
-      <div class="panel rv hx"><a class="hx-top" href="#host-${h.id}"><img src="${h.photo}" alt=""><div><b class="vname">${esc(h.name)}${badge()}</b><span class="small muted">★ ${hostRating(h)} · ${h.sessions} sessions · ${esc(h.city)}</span></div></a>
-        <dl class="hq-meta"><div><dt>${SPORT[e.sport].name}</dt><dd><span>${esc(h.levels?.[e.sport] || 'Checked on the trial session')}</span></dd></div><div><dt>Speaks</dt><dd><span>${esc(h.langs)}</span></dd></div></dl>
-        ${(q => `<a class="hq-rec" href="#host-${h.id}">${recFaces(h)}<span><b>Recommended by ${recCount(h)} players</b>${q ? `<span class="small">“${esc(q.text)}”</span>` : ''}</span></a>`)(recQuotes(h)[0])}
-        <div class="acts-row"><a class="btn sm line" href="#host-${h.id}">See ${esc(h.name)}’s profile</a>${u?.hostId === h.id ? '' : `<button class="btn sm line" type="button" data-askhost="${h.id}">Message</button>`}</div></div>
-      ${clipsFor(c => c.exp === e.id).length || canClip(e) ? `<h3 class="rv" style="margin:34px 0 12px">Clips from the day</h3>${clipRail(clipsFor(c => c.exp === e.id), e)}` : ''}
-      ${(db.photos || []).some(x => x.exp === e.id) ? `<h3 class="rv" style="margin:34px 0 12px">From the trail</h3><div class="shots">${db.photos.filter(x => x.exp === e.id).map(x => `<img src="${x.src}" alt="" loading="lazy">`).join('')}</div>` : ''}
-      <h3 class="rv" style="margin:34px 0 12px">What players say</h3>${playerReviews(r => r.exp === e.id).length ? `<div class="rvws">${reviewCards(playerReviews(r => r.exp === e.id))}</div>` : `<p class="muted small">No reviews yet. Every player who plays this route is asked, and both sides show at once.</p>`}
+      <h2 class="sec-t rv">Your host</h2>
+      <div class="rv">${hostCard(h, { sport: e.sport, actions: `<a class="btn sm line" href="#host-${h.id}">See ${esc(h.name)}’s profile</a>${u?.hostId === h.id ? '' : `<button class="btn sm line" type="button" data-askhost="${h.id}">Message</button>`}` })}</div>
+      ${clipsFor(c => c.exp === e.id).length || canClip(e) ? `<h2 class="sec-t rv">Clips from the day</h2>${clipRail(clipsFor(c => c.exp === e.id), e)}` : ''}
+      ${(db.photos || []).some(x => x.exp === e.id) ? `<h2 class="sec-t rv">From the trail</h2><div class="shots">${db.photos.filter(x => x.exp === e.id).map(x => `<img src="${x.src}" alt="" loading="lazy">`).join('')}</div>` : ''}
+      <h2 class="sec-t rv">What players say</h2>${playerReviews(r => r.exp === e.id).length ? `<div class="rvws">${reviewCards(playerReviews(r => r.exp === e.id))}</div>` : `<p class="muted small">No reviews yet. Every player who plays this route is asked, and both sides show at once.</p>`}
       ${prepBlock(e, h)}
-      <h3 class="rv" style="margin:34px 0 12px">Good to know</h3>
+      <h2 class="sec-t rv">Good to know</h2>
       <ul class="rv soles"><li>Your level is checked against the host’s range before they confirm. If it is a stretch, they suggest a better date.</li><li>Weather call by the host the evening before. Moved for free, or refunded in full.</li></ul>
     </div>
     <aside class="side" id="book">
@@ -313,13 +311,29 @@ function recQuotes(h) {
 const recFaces = h => { const q = recQuotes(h).slice(0, 4); return `<span class="rec-faces" aria-hidden="true">${q.map(x => x.photo ? `<img src="${x.photo}" alt="">` : `<i>${esc(x.name[0])}</i>`).join('')}</span>`; };
 const nextSlot = h => db.experiences.filter(e => e.hostId === h.id).flatMap(e => e.slots.map((x, i) => [x, e, i]).filter(([x]) => x[3] < x[2])).sort((a, b) => a[0][0] < b[0][0] ? -1 : 1);
 
+// Facts sit on one line and wrap between facts, never inside one, with no dangling "·".
+const facts = list => `<span class="hfacts"><span>${list.filter(Boolean).map(f => `<span>${f}</span>`).join('')}</span></span>`;
+const langChips = h => h.langs.split(',').map(l => `<span class="hq-chip">${esc(l.trim())}</span>`).join('');
+// The host's head: face, name with the badge at its corner, then facts.
+const hostHead = (h, list = [`★ ${hostRating(h)}`, `${h.sessions} sessions`, `${esc(h.city)}, ${FLAG[h.country]}`]) =>
+  `<img class="face" src="${h.photo}" alt=""><span class="hh-t"><b class="vname">${esc(h.name)}${badge()}</b>${facts(list)}</span>`;
+const recLine = (h, to = `#host-${h.id}`) => (q => `<a class="hq-rec" href="${to}">${recFaces(h)}<span><b>${plural(recCount(h), 'player')} recommend</b>${q ? `<span class="small">“${esc(q.text)}”</span>` : ''}</span></a>`)(recQuotes(h)[0]);
+// The card used wherever a host is introduced: home, the experience page.
+function hostCard(h, { sport, actions } = {}) {
+  return `<div class="panel hx">
+    <a class="hhead" href="#host-${h.id}">${hostHead(h)}</a>
+    ${sport ? `<dl class="hq-meta"><div><dt>${SPORT[sport].name}</dt><dd><span>${esc(h.levels?.[sport] || 'Checked on the trial session')}</span></dd></div><div><dt>Speaks</dt><dd>${langChips(h)}</dd></div></dl>` : ''}
+    ${recLine(h)}
+    <div class="acts-row">${actions ?? `<a class="btn sm line" href="#host-${h.id}">See ${esc(h.name)}’s profile</a>`}</div>
+  </div>`;
+}
 function hostQuick(h) {
   const q = recQuotes(h)[0], n = recCount(h);
   return `<section class="hq panel" aria-label="${esc(h.name)} at a glance">
     <div class="hq-sports">${h.sports.map(k => `<div class="hq-sport"><img src="${SPORT[k].img}" alt=""><div><b>${SPORT[k].name}</b><span>${esc(h.levels?.[k] || 'Level checked on the trial session')}</span></div></div>`).join('')}</div>
-    <a class="hq-rec" href="#recs" data-scroll>${recFaces(h)}<span><b>Recommended by ${n} players</b>${q ? `<span class="small">“${esc(q.text)}” · ${esc(q.name)}, ${esc(q.from)}</span>` : ''}</span></a>
+    <a class="hq-rec" href="#recs" data-scroll>${recFaces(h)}<span><b>${plural(n, 'player')} recommend</b>${q ? `<span class="small">“${esc(q.text)}” · ${esc(q.name)}, ${esc(q.from)}</span>` : ''}</span></a>
     <dl class="hq-meta">
-      <div><dt>Speaks</dt><dd>${h.langs.split(',').map(l => `<span class="hq-chip">${esc(l.trim())}</span>`).join('')}</dd></div>
+      <div><dt>Speaks</dt><dd>${langChips(h)}</dd></div>
       <div><dt>Record</dt><dd><span><b>${h.track?.repeat ?? 0}%</b> come back</span><span><b>${esc(h.track?.reply || '—')}</b> reply</span><span><b>${h.track?.cancels ?? 0}</b> cancelled</span></dd></div>
       <div><dt>Proof</dt><dd>${h.strava ? `${sBadge(h.strava)}<button class="link small" type="button" data-hstrava="${h.id}">Activities</button>` : '<span class="small muted">No Strava: level checked on the trial session.</span>'}</dd></div>
       <div><dt>Checked</dt><dd class="hq-checks">${CHECKS.map(c => `<span>${c}</span>`).join('')}</dd></div>
@@ -329,7 +343,7 @@ function hostQuick(h) {
 // The day, step by step. Steps with a distance light up their spot on the route map.
 function journeyHtml(e, title = 'How the day goes') {
   const j = (window.JOURNEY || {})[e.id]; if (!j) return ''; let n = 0;
-  return `<section class="jr rv" aria-label="${esc(title)}"><h3>${esc(title)}</h3><ol>${j.map(([t, km, what, why]) => `<li ${km != null ? `data-jkm="${km}" data-jexp="${e.id}" tabindex="0"` : ''}><time>${t}</time><div><b>${esc(what)}</b>${km != null ? `<span class="tiny muted">${km > 0 && km < e.km ? `<i class="jn">${++n}</i>` : ''}km ${km}</span>` : ''}<p class="small">${esc(why)}</p></div></li>`).join('')}</ol></section>`;
+  return `<section class="jr rv" aria-label="${esc(title)}"><h2 class="sec-t">${esc(title)}</h2><ol>${j.map(([t, km, what, why]) => `<li ${km != null ? `data-jkm="${km}" data-jexp="${e.id}" tabindex="0"` : ''}><time>${t}</time><div><b>${esc(what)}</b>${km != null ? `<span class="tiny muted">${km > 0 && km < e.km ? `<i class="jn">${++n}</i>` : ''}km ${km}</span>` : ''}<p class="small">${esc(why)}</p></div></li>`).join('')}</ol></section>`;
 }
 function postCard(p) {
   const h = host(p.by), e = exp(p.exp), clip = p.clip ? db.clips.find(c => c.id === p.clip) : null;
@@ -346,38 +360,39 @@ function hostView(id) {
   const u = me(), mine = u?.hostId === h.id, list = db.experiences.filter(e => e.hostId === id), slots = nextSlot(h), next = slots[0];
   const feed = feedOf(h), recd = u && recBy(h.id).some(r => r.by === u.id);
   const players = playerReviews(r => r.host === h.id && r.user);
+  const sideHtml = `
+        ${next ? `<div class="panel dark"><span class="tiny" style="opacity:.7">Next open date</span><b class="hp-next">${fmtDate(next[0][0])} · ${next[0][1]}</b><span class="small" style="opacity:.8">${esc(next[1].title)} · ${next[0][2] - next[0][3]} seats left</span><a class="btn sun" href="#exp-${next[1].id}">Request a seat</a>
+          ${slots.length > 1 ? `<ul class="hp-dates">${slots.slice(1, 4).map(([x, e]) => `<li><a href="#exp-${e.id}">${fmtDate(x[0])} · ${esc(e.title)}</a></li>`).join('')}</ul>` : ''}</div>`
+          : `<div class="panel"><b>No open dates</b><p class="small muted">Follow ${esc(h.name)} and we tell you the day a date opens.</p>${mine ? '' : followBtn(h.id)}</div>`}
+`;
   return `<div class="hp">
     <header class="hp-cover"><img src="${list[0]?.img || h.photo}" alt="" fetchpriority="high"><div class="wrap hp-id">
       <img class="hp-face" src="${h.photo}" alt="${esc(h.name)}">
       <div><p class="hp-where">${esc(h.city)} · ${FLAG[h.country]}</p><h1 class="vname">${esc(h.name)}${badge(true)}</h1>
         <p class="hp-line">★ ${hostRating(h)} · ${h.sessions} sessions · host since ${esc(h.since)}</p>
-        <div class="hp-follow">${mine ? `<button class="btn sm sun" type="button" data-newpost>New post</button><a class="btn sm line" href="#host">Your dashboard</a>` : `${followBtn(h.id)}<button class="btn sm line" type="button" data-askhost="${h.id}">Message</button>`}<span class="small">${(n => `${n} ${n === 1 ? 'follower' : 'followers'}`)((h.followers || 0) + followers(h.id))}</span></div></div></div></header>
+        <div class="hp-follow">${mine ? `<button class="btn sm sun" type="button" data-newpost>New post</button><a class="btn sm line" href="#host-dash">Your dashboard</a>` : `${followBtn(h.id)}<button class="btn sm line" type="button" data-askhost="${h.id}">Message</button>`}<span class="small">${(n => `${n} ${n === 1 ? 'follower' : 'followers'}`)((h.followers || 0) + followers(h.id))}</span></div></div></div></header>
     <div class="wrap hp-grid">
       <div class="hp-main">
         ${hostQuick(h)}
+        <div class="hp-side-m">${sideHtml}</div>
         <section><h2>About ${esc(h.name)}</h2><p class="hp-story">${esc(h.bio)}</p></section>
         <section><h2>Routes</h2><div class="grid3 hp-routes">${list.map(expCard).join('')}</div></section>
         ${next ? journeyHtml(next[1], `A day with ${h.name}: ${next[1].title}`) : ''}
         <section id="posts"><div class="sec-h"><h2>Posts</h2>${mine ? '<button class="btn sm line" type="button" data-newpost>New post</button>' : ''}</div>
           ${feed.length ? `<div class="feed">${feed.map(postCard).join('')}</div>` : `<p class="muted small">${mine ? 'Post trail news, a photo or a short video from your last session. Followers see it first.' : `${esc(h.name)} hasn’t posted yet. Follow to see the first one.`}</p>`}</section>
-        <section id="recs"><div class="sec-h"><h2>Recommended by ${recCount(h)} players</h2>${!mine && playedHost(u, h.id) ? `<button class="btn sm ${recd ? 'line' : 'sun'}" type="button" data-rec="${h.id}" aria-pressed="${!!recd}">${recd ? 'You recommend ' + esc(h.name) : 'Recommend ' + esc(h.name)}</button>` : ''}</div>
+        <section id="recs"><div class="sec-h"><h2>Recommendations</h2>${!mine && playedHost(u, h.id) ? `<button class="btn sm ${recd ? 'line' : 'sun'}" type="button" data-rec="${h.id}" aria-pressed="${!!recd}">${recd ? 'You recommend ' + esc(h.name) : 'Recommend ' + esc(h.name)}</button>` : ''}</div>
           <p class="small muted">${playedHost(u, h.id) || mine ? 'Only players who played a session with the host can recommend them.' : `Only players who played with ${esc(h.name)} can recommend. Ratings come from both sides after each session.`}</p>
           ${players.length ? `<div class="rvws">${reviewCards(players)}</div>` : ''}
           <div class="hp-reviews">${recQuotes(h).map(r => `<figure class="panel rv"><blockquote>“${esc(r.text)}”</blockquote><figcaption>${r.href ? `<a href="${r.href}"><b>${esc(r.name)}</b></a>` : `<b>${esc(r.name)}</b>`} · ${esc(r.from)}</figcaption></figure>`).join('')}</div></section>
       </div>
-      <aside class="hp-side">
-        ${next ? `<div class="panel dark"><span class="tiny" style="opacity:.7">Next open date</span><b class="hp-next">${fmtDate(next[0][0])} · ${next[0][1]}</b><span class="small" style="opacity:.8">${esc(next[1].title)} · ${next[0][2] - next[0][3]} seats left</span><a class="btn sun" href="#exp-${next[1].id}">Request a seat</a>
-          ${slots.length > 1 ? `<ul class="hp-dates">${slots.slice(1, 4).map(([x, e]) => `<li><a href="#exp-${e.id}">${fmtDate(x[0])} · ${esc(e.title)}</a></li>`).join('')}</ul>` : ''}</div>`
-          : `<div class="panel"><b>No open dates</b><p class="small muted">Follow ${esc(h.name)} and we tell you the day a date opens.</p>${mine ? '' : followBtn(h.id)}</div>`}
-        ${mine ? '' : `<div class="panel"><b>Questions first?</b><p class="small muted">${esc(h.name)} usually replies in ${esc(h.track?.reply || 'a day')}. Plans and payment stay on Playcay.</p><button class="btn sm line" type="button" data-askhost="${h.id}">Message ${esc(h.name)}</button></div>`}
-      </aside>
+      <aside class="hp-side">${sideHtml}</aside>
     </div>
     ${next && !mine ? `<div class="sticky-cta"><div><b>${fmtDate(next[0][0])}</b> <span class="muted small">${next[0][2] - next[0][3]} seats</span></div><a class="btn sun sm" href="#exp-${next[1].id}">Request a seat</a></div>` : ''}
   </div>${footer()}`;
 }
 function postDrawer() {
   const h = host(me().hostId), list = db.experiences.filter(e => e.hostId === h.id);
-  openDrawer(`<p class="hp-where">${esc(h.name)} · posts</p><h2 style="font-size:32px">New post</h2>
+  openDrawer(`<p class="hp-where">${esc(h.name)} · posts</p><h2>New post</h2>
     <form id="postForm" style="display:grid;gap:18px">
       <div class="field"><label for="po-t">What’s new on your routes</label><textarea id="po-t" rows="4" maxlength="500" required placeholder="Trail news, the weather this week, a moment from the last session"></textarea><span class="hint">Phone numbers, emails and links are hidden, like in chats.</span></div>
       <div class="field"><label for="po-m">Photo or video (optional)</label><input id="po-m" type="file" accept="image/*,video/*"><span class="hint">Videos up to ${CLIP_MAX_S} seconds. Faces of players only with their OK.</span></div>
@@ -412,7 +427,7 @@ function join() {
   if (st === 1) body = `<h2>How do you play?</h2><p class="muted">Honest is best: hosts match the pace to the group.</p>
     <div class="levels">${draft.sports.map(k => `<div class="lvl"><div class="lvl-h"><img src="${SPORT[k].img}" alt=""><div><b>${SPORT[k].name}</b><span class="small muted">${SPORT[k].scaleNote}</span></div></div><div class="lvl-opts ${SPORT[k].scale.some(l => l.includes(' · ')) ? '' : 'short'}" role="group" aria-label="${SPORT[k].name} level">${SPORT[k].scale.map(l => { const [c, d] = l.split(' · '); return `<button type="button" data-lvl="${k}" data-v="${esc(l)}" aria-pressed="${draft.levels[k] === l}"><b>${esc(c)}</b>${d ? `<span>${esc(d)}</span>` : ''}</button>`; }).join('')}</div></div>`).join('')}</div>`;
   if (st === 2) body = `<h2>Where are you heading?</h2><p class="muted">We use this to tell you when a host opens on your dates.</p>
-    <div class="pick">${[['US', 'United States', 'img/flatirons.jpg'], ['VN', 'Vietnam', 'img/hagiang.jpg'], ['MX', 'Mexico', 'img/oaxaca.jpg']].map(([k, l, im]) => `<button type="button" data-ctry="${k}" aria-pressed="${draft.countries.includes(k)}"><img src="${im}" alt="">${l}</button>`).join('')}</div>
+    <div class="pick">${[['US', 'USA', 'img/flatirons.jpg'], ['VN', 'Vietnam', 'img/hagiang.jpg'], ['MX', 'Mexico', 'img/oaxaca.jpg']].map(([k, l, im]) => `<button type="button" data-ctry="${k}" aria-pressed="${draft.countries.includes(k)}"><img src="${im}" alt="">${l}</button>`).join('')}</div>
     <div class="field"><label for="jm">When, roughly?</label><select id="jm"><option value="">Not sure yet</option>${['2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06'].map(m => `<option value="${m}" ${draft.month === m ? 'selected' : ''}>${new Date(m + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</option>`).join('')}</select></div>`;
   if (st === 3) { const id = stravaId(draft.strava); body = `<h2>Link your Strava</h2><p class="muted">Optional, and it helps hosts say yes faster.</p>
     <div class="field"><label for="js">Your Strava profile link</label><input id="js" inputmode="url" autocomplete="url" placeholder="strava.app.link/… or strava.com/athletes/…" value="${esc(draft.strava)}"><span class="hint">In the Strava app: You › Share profile › Copy link.</span>${draft.strava && !id ? '<span class="err">That doesn’t look like a Strava profile link.</span>' : ''}</div>
@@ -488,13 +503,13 @@ function meView() {
   const reqs = db.requests.filter(r => r.userId === u.id);
   const matches = db.experiences.filter(e => u.sports[e.sport] && u.trips.some(t => t.country === e.country));
   // The passport has a page per country and a stamp per place a host plays: it grows when a host opens a new place.
-  const byC = Object.keys(FLAG).map(cc => [cc, [...new Map(db.experiences.filter(e => e.country === cc).map(e => [e.city, e])).values()]]).filter(([, l]) => l.length);
+  const byC = Object.keys(FLAG).sort((a, b) => u.trips.some(t => t.country === b) - u.trips.some(t => t.country === a)).map(cc => [cc, [...new Map(db.experiences.filter(e => e.country === cc).map(e => [e.city, e])).values()]]).filter(([, l]) => l.length);
   const places = byC.flatMap(([, l]) => l);
   const got = new Set((u.stamps || []).map(s => s[1]));
   const countries = new Set((u.stamps || []).map(s => db.experiences.find(x => x.city === s[1])?.country).filter(Boolean));
   const goals = [['1', 'First session with a host', got.size >= 1], ['2', 'Play two sports', new Set((u.stamps || []).map(s => s[0])).size >= 2], ['VN', 'Stamps in two countries', countries.size >= 2], ['5', 'Five places in your passport', got.size >= 5]];
   return `<div class="page"><div class="wrap">
-    ${db.session.fresh ? `<div class="done-card rv" style="margin-bottom:22px"><div class="pass-head"><h2 style="font-size:clamp(28px,3.4vw,40px)">You’re in, ${esc(u.name.split(' ')[0])}.</h2><img src="brand/playcay-mark-light.svg" alt="" style="width:56px"></div><p>${matches.length ? `${matches.length} hosts already match your sports and trip.` : 'No host matches yet. We email you the day one opens.'} Players who complete their profile get confirmed about twice as often.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sun sm" href="#explore">See your matches</a><button class="btn ghost sm" type="button" data-invite>Invite a teammate</button></div></div>` : ''}
+    ${db.session.fresh ? `<div class="done-card rv" style="margin-bottom:22px"><div class="pass-head"><h2>You’re in, ${esc(u.name.split(' ')[0])}.</h2><img src="brand/playcay-mark-light.svg" alt="" style="width:56px"></div><p>${matches.length ? `${matches.length === 1 ? 'One host already matches' : matches.length + ' hosts already match'} your sports and trip.` : 'No host matches yet. We email you the day one opens.'} Players who complete their profile get confirmed about twice as often.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sun sm" href="#explore">See your matches</a><button class="btn ghost sm" type="button" data-invite>Invite a teammate</button></div></div>` : ''}
     ${toReview(u).map(x => `<div class="nudge rv"><img src="${exp(x.exp).img}" alt=""><div><b>How was ${esc(exp(x.exp).title)}?</b><span class="small muted">${fmtDate(x.date)} with ${esc(host(x.host).name)}. Your review helps the next player pick, and shows next to ${esc(host(x.host).name)}’s note about you.</span></div><button class="btn sm sun" type="button" data-review="${x.exp}|${x.date}">Review the day</button></div>`).join('')}
     <section class="pp">
       <div class="pp-face">${u.photo ? `<img src="${u.photo}" alt="">` : `<span>${esc(initials(u.name))}</span>`}</div>
@@ -505,7 +520,9 @@ function meView() {
     <div class="pp-sports">${Object.entries(u.sports).map(([k, l]) => `<div class="pp-sport rv"><img src="${SPORT[k].img}" alt="" loading="lazy"><div><span class="tiny">${SPORT[k].name}</span><b>${esc(l.split(' · ')[0])}</b><span class="small">${esc(l.split(' · ')[1] || SPORT[k].scaleNote)}</span><span class="lvl-tag ${u.checked?.[k] ? 'ok' : ''}">${u.checked?.[k] ? 'Checked by host' : 'Self-declared'}</span></div></div>`).join('')}</div>
     <div class="dash">
       <div style="display:grid;gap:22px;align-content:start">
-        <div class="panel dark pass"><div class="pass-top"><h3>Playcay passport</h3><span class="tiny">${got.size} of ${places.length} places · ${countries.size} ${countries.size === 1 ? 'country' : 'countries'}</span></div>
+        <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId); return `<div class="row"><a href="#exp-${e.id}" style="text-decoration:none"><b>${esc(e.title)}</b><br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${e.slots[r.slot][1]} · with ${esc(host(e.hostId).name)}</span></a>${r.status === 'confirmed' ? `<a class="btn sm sun" href="#trip-${r.id}">Get ready</a>` : `<span class="status ${{ requested: 'wait', declined: 'no', done: 'ok' }[r.status]}">${{ requested: 'Waiting for host', declined: 'Host suggests another date', done: 'Played · stamped' }[r.status]}</span>`}</div>`; }).join('')
+          : `<p class="muted">Nothing booked yet. ${matches.length === 1 ? 'One experience matches' : matches.length + ' experiences match'} you right now.</p><a class="btn sm" href="#explore" style="justify-self:start">Find a date</a>`}</div>
+        <div class="panel dark pass"><div class="pass-top"><h3 class="t-panel">Playcay passport</h3><span class="tiny">${got.size} of ${places.length} places · ${countries.size} ${countries.size === 1 ? 'country' : 'countries'}</span></div>
           ${byC.map(([cc, list]) => { const n = list.filter(e => got.has(e.city)).length, trip = u.trips.find(t => t.country === cc);
             return `<div class="pass-c"><div class="pass-ch"><b>${FLAG[cc]}</b><span class="tiny">${n} of ${list.length}${trip ? ` · your trip${trip.month ? ' ' + new Date(trip.month + '-15').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : ''}` : ''}</span></div>
               <div class="pass-row">${[...list].sort((a, b) => got.has(b.city) - got.has(a.city)).map(e => { const st = (u.stamps || []).find(s => s[1] === e.city);
@@ -513,23 +530,18 @@ function meView() {
                   : `<a class="stamp-next" href="#exp-${e.id}"><span>${esc(e.city.split(',')[0])}</span><i>${SPORT[e.sport].name} with ${esc(host(e.hostId).name)}</i></a>`; }).join('')}</div></div>`; }).join('')}
           <p class="tiny pass-foot">A host stamps your passport when you play. Tap an empty place to see who hosts there.</p></div>
         <div class="panel"><h3>Played with Playcay</h3>${historyList(u.history, 'Your first session shows here, with a line from your host. Hosts read this before they confirm you.', u.id)}</div>
-        <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId); return `<div class="row"><a href="#exp-${e.id}" style="text-decoration:none"><b>${esc(e.title)}</b><br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${e.slots[r.slot][1]} · with ${esc(host(e.hostId).name)}</span></a>${r.status === 'confirmed' ? `<a class="btn sm sun" href="#trip-${r.id}">Get ready</a>` : `<span class="status ${{ requested: 'wait', declined: 'no', done: 'ok' }[r.status]}">${{ requested: 'Waiting for host', declined: 'Host suggests another date', done: 'Played · stamped' }[r.status]}</span>`}</div>`; }).join('')
-          : `<p class="muted">Nothing booked yet. ${matches.length} experiences match you right now.</p><a class="btn sm" href="#explore" style="justify-self:start">Find a date</a>`}</div>
-        ${followingPanel(u)}
-        ${inviteCard(u)}
         ${saved(u).length ? `<div class="panel"><h3>Want to go</h3><p class="small muted">We tell you when these open a date that fits your trip.</p><div class="rail">${saved(u).map(exp).filter(Boolean).map(expCard).join('')}</div></div>` : ''}
         <div class="panel"><h3>Matched to you</h3><div class="rail">${(matches.length ? matches : db.experiences.slice(0, 3)).map(expCard).join('')}</div></div>
+        ${followingPanel(u)}
+        ${inviteCard(u)}
       </div>
       <div style="display:grid;gap:22px;align-content:start">
-        <div class="panel"><b>How hosts see you</b><div class="pp-card"><div class="pp-face sm">${u.photo ? `<img src="${u.photo}" alt="">` : `<span>${esc(initials(u.name))}</span>`}</div><div><b>${esc(u.name.split(' ')[0])}</b><span class="small muted">${Object.entries(u.sports).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(' · ')}</span><span class="small muted">${(u.history || []).length} Playcay ${(u.history || []).length === 1 ? 'session' : 'sessions'}</span>${sBadge(u.strava)}</div>${u.strava ? `<a class="pp-mini" href="${esc(stravaHref(u.strava))}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(u.name.split(' ')[0])} on Strava">${STRAVA_SVG}</a>` : ''}</div><p class="tiny muted">Your email and home city stay private until a host confirms you.</p><a class="link small" href="#player-${u.id}">See your public profile</a></div>
-        <div class="panel"><div style="display:flex;justify-content:space-between"><b>Profile</b><b>${pct}%</b></div><div class="meter"><i style="width:${pct}%"></i></div><p class="small muted">${pct < 100 ? `Add ${!u.photo ? 'a photo' : !u.strava ? 'your Strava link' : 'your home city'} to reach 100%. Hosts confirm complete profiles first.` : 'Complete. Hosts see everything they need.'}</p></div>
-        <div class="panel"><b>Next stamps</b><div class="goals">${goals.map(([i, l, ok]) => `<div class="goal ${ok ? 'got' : ''}"><i>${ok ? '✓' : i}</i><span>${l}</span></div>`).join('')}</div></div>
-        <div class="panel"><b>Your trips</b>${u.trips.map(t => `<div class="row"><span>${FLAG[t.country]}</span><span class="muted small">${t.month ? new Date(t.month + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Dates open'}</span></div>`).join('') || '<p class="muted small">No trip yet.</p>'}<a class="link small" href="#unlock">Vote for the next destination</a></div>
-        <div class="panel"><b>People you played with</b>${playedWith(u).map(o => { const s1 = (o.history || []).find(x => (u.history || []).some(y => y.exp === x.exp && y.date === x.date)), nt = o.trips[0];
+        <div class="panel"><h3>How hosts see you</h3><div class="pp-card"><div class="pp-face sm">${u.photo ? `<img src="${u.photo}" alt="">` : `<span>${esc(initials(u.name))}</span>`}</div><div><b>${esc(u.name.split(' ')[0])}</b><span class="small muted">${Object.entries(u.sports).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(' · ')}</span><span class="small muted">${(u.history || []).length} Playcay ${(u.history || []).length === 1 ? 'session' : 'sessions'}</span>${sBadge(u.strava)}</div>${u.strava ? `<a class="pp-mini" href="${esc(stravaHref(u.strava))}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(u.name.split(' ')[0])} on Strava">${STRAVA_SVG}</a>` : ''}</div><p class="tiny muted">Your email and home city stay private until a host confirms you.</p><a class="link small" href="#player-${u.id}">See your public profile</a><div class="pp-meter"><div style="display:flex;justify-content:space-between"><b class="small">Profile ${pct}% complete</b></div><div class="meter"><i style="width:${pct}%"></i></div><p class="small muted">${pct < 100 ? `Add ${!u.photo ? 'a photo' : !u.strava ? 'your Strava link' : 'your home city'} to reach 100%. Hosts confirm complete profiles first.` : 'Complete. Hosts see everything they need.'}</p></div></div>
+        <div class="panel"><h3>Next stamps</h3><div class="goals">${goals.map(([i, l, ok]) => `<div class="goal ${ok ? 'got' : ''}"><i>${ok ? '✓' : i}</i><span>${l}</span></div>`).join('')}</div></div>
+        <div class="panel"><h3>Your trips</h3>${u.trips.map(t => `<div class="row"><span>${FLAG[t.country]}</span><span class="muted small">${t.month ? new Date(t.month + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Dates open'}</span></div>`).join('') || `<p class="muted small">No trip yet. Add one and we tell you when a host opens your dates.</p><button class="btn sm line" type="button" data-editprofile>Add a trip</button>`}<a class="link small" href="#unlock">Vote for the next destination</a></div>
+        <div class="panel"><h3>People you played with</h3>${playedWith(u).map(o => { const s1 = (o.history || []).find(x => (u.history || []).some(y => y.exp === x.exp && y.date === x.date)), nt = o.trips[0];
           return `<div class="pw">${face(o)}<div><a href="#player-${o.id}"><b>${esc(o.name)}</b></a><span class="tiny muted">${esc(exp(s1.exp).title)} · ${fmtDate(s1.date)}</span>${nt ? `<span class="small">Heading to ${FLAG[nt.country]}${nt.month ? ' · ' + new Date(nt.month + '-15').toLocaleDateString('en-US', { month: 'long' }) : ''}</span>` : ''}</div>
             <div class="acts-row"><button class="btn sm line" type="button" data-dm="${o.id}">Message</button><button class="btn sm sun" type="button" data-crew="${o.id}">Plan a trip together</button></div></div>`; }).join('') || '<p class="small muted">After your first session, the people you played with show here. Message them and plan the next trip together.</p>'}</div>
-        <div class="panel"><b>Chats</b>${threadList(u, 'A chat opens when a host confirms your date.')}</div>
-        <div class="panel"><b>Bring a teammate</b><p class="small muted">When a friend joins with your link, you both jump the waitlist for new hosts.</p><button class="btn sm ghost" type="button" data-invite>Copy invite link</button></div>
       </div>
     </div>
   </div></div>${footer()}`;
@@ -581,7 +593,7 @@ function appStatus() {
   const a = db.hostApps.find(x => x.id === app.sent) || { status: 'submitted' };
   const stage = { submitted: 0, in_review: 1, needs_info: 1, approved: 3, rejected: 1 }[a.status];
   return `<div class="page"><div class="wrap" style="max-width:760px">
-    <img src="brand/playcay-mark.svg" alt="" style="width:80px;margin-bottom:18px"><h1 style="font-size:clamp(38px,5vw,60px)">${a.status === 'approved' ? 'You’re a Playcay host.' : 'Application sent.'}</h1>
+    <img src="brand/playcay-mark.svg" alt="" style="width:80px;margin-bottom:18px"><h1 class="t-page">${a.status === 'approved' ? 'You’re a Playcay host.' : 'Application sent.'}</h1>
     <p class="muted" style="margin:14px 0 28px">${a.status === 'approved' ? 'Your badge is live. Add your first dates.' : a.status === 'needs_info' ? 'We need one more thing from you: ' + esc(a.note || '') : 'We reply within 3 working days. Watch for the ID-check link in your messages.'}</p>
     <div class="panel">${['Submitted', 'ID check and video call', 'Trial session', 'Badge and first dates'].map((s, i) => `<div class="row"><span><b>${s}</b></span><span class="status ${i < stage ? 'ok' : i === stage ? 'wait' : ''}">${i < stage ? 'Done' : i === stage ? (a.status === 'needs_info' ? 'Needs info' : 'Now') : 'Next'}</span></div>`).join('')}</div>
     <p class="small muted" style="margin-top:18px">Prototype: switch to “Playcay team” below to review this application.</p>
@@ -598,10 +610,10 @@ function hostDash() {
   const paid = reqs.filter(r => ['confirmed', 'done'].includes(r.status)).map(r => payout(h, r));
   const earned = paid.reduce((n, p) => n + p.net, 0);
   return `<div class="page"><div class="wrap">
-    <div class="page-head"><div class="host-line"><img class="face" src="${h.photo}" alt="" style="width:64px;height:64px"><div><h1 style="font-size:clamp(34px,4vw,52px)">Hi ${esc(h.name)}</h1>${badge()}</div></div><button class="btn sun" type="button" data-addslot>Plan dates</button></div>
+    <div class="page-head"><div class="host-line"><img class="face" src="${h.photo}" alt="" style="width:64px;height:64px"><div><h1 class="vname t-page">Hi ${esc(h.name)}${badge()}</h1></div></div><button class="btn sun" type="button" data-addslot>Plan dates</button></div>
     <div class="kpis">${[[reqs.filter(r => r.status === 'requested').length, 'Requests to answer'], [mine.reduce((n, e) => n + e.slots.filter(s => s[0] >= '2027-01-01').length, 0), 'Open dates'], [usd(earned), 'You receive'], [h.rating, 'Player rating']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
     <div class="dash">
-      <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<div class="row" style="flex-wrap:wrap"><div><a href="#player-${p?.id}"><b>${esc(p?.name.split(' ')[0] || 'Player')}</b></a> · ${esc(e.title)}<br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${Object.entries(p?.sports || {}).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(', ')} · ${(p?.history || []).length} Playcay ${(p?.history || []).length === 1 ? 'session' : 'sessions'}${p?.strava ? ` · <a class="strava-a" href="${esc(stravaHref(p.strava))}" target="_blank" rel="noopener noreferrer">Strava${p.strava.verified ? ' ✓' : ''} ↗</a>` : ''}${r.addons.length ? ' · + ' + r.addons.join(', ') : ''}</span></div>${r.status === 'requested' ? `<div class="acts-row"><button class="btn sm" type="button" data-rq="${r.id}" data-to="confirmed">Confirm</button><button class="btn sm ghost" type="button" data-rq="${r.id}" data-to="declined">Suggest another date</button></div>` : r.status === 'confirmed' ? `<button class="btn sm sun" type="button" data-hostreview="${r.id}">Mark played and review</button>` : `<span class="status ${r.status === 'done' ? 'ok' : 'no'}">${r.status === 'done' ? 'Played' : 'Date suggested'}</span>`}</div>`; }).join('') : '<p class="muted">No requests yet. Players see your dates in Experiences.</p>'}</div>
+      <div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<div class="row" style="flex-wrap:wrap"><div><a href="#player-${p?.id}"><b>${esc(p?.name.split(' ')[0] || 'Player')}</b></a> · ${esc(e.title)}<br><span class="small muted">${fmtDate(e.slots[r.slot][0])} · ${Object.entries(p?.sports || {}).map(([k, l]) => SPORT[k].name + ' ' + l.split(' ·')[0]).join(', ')} · ${(p?.history || []).length} Playcay ${(p?.history || []).length === 1 ? 'session' : 'sessions'}${p?.strava ? ` · <a class="strava-a" href="${esc(stravaHref(p.strava))}" target="_blank" rel="noopener noreferrer">Strava${p.strava.verified ? ' ✓' : ''} ↗</a>` : ''}${r.addons.length ? ' · + ' + r.addons.join(', ') : ''}</span></div>${r.status === 'requested' ? `<div class="acts-row"><button class="btn sm" type="button" data-rq="${r.id}" data-to="confirmed">Confirm</button><button class="btn sm ghost" type="button" data-rq="${r.id}" data-to="declined">Suggest another date</button></div>` : r.status === 'confirmed' ? `<button class="btn sm sun" type="button" data-hostreview="${r.id}">Mark played and review</button>` : `<span class="status ${r.status === 'done' ? 'ok' : 'no'}">${r.status === 'done' ? 'Played' : 'Date suggested'}</span>`}</div>`; }).join('') : '<p class="muted">No requests yet. Players see your dates in Experiences; more open dates mean more requests.</p><button class="btn sm line" type="button" data-addslot>Plan dates</button>'}</div>
       <div style="display:grid;gap:22px;align-content:start">${tierCard(h)}${payoutPanel(paid)}<div class="panel"><h3>Session chats</h3>${threadList(me(), 'Confirm a player and a chat for that date opens here.')}</div><div class="panel"><h3>Your Strava</h3>${stravaPanel(h.strava, 'host')}</div>
       <div class="panel"><h3>Your dates</h3>${mine.map(e => `<div><div class="row"><b>${esc(e.title)}</b><button class="btn sm line" type="button" data-addclip="${e.id}">Add a clip</button></div>${e.slots.map(s => `<div class="row"><span class="small">${fmtDate(s[0])} · ${s[1]}</span><span class="small"><b>${s[3]}</b> of ${s[2]} booked</span></div>`).join('')}</div>`).join('')}</div></div>
     </div>
@@ -609,7 +621,7 @@ function hostDash() {
 }
 function slotDrawer() {
   const mine = db.experiences.filter(e => e.hostId === me().hostId);
-  openDrawer(`<h2 style="font-size:32px">Plan dates</h2>
+  openDrawer(`<h2>Plan dates</h2>
     <form id="slotForm" style="display:grid;gap:16px">
       <div class="field"><label for="s-e">Experience</label><select id="s-e">${mine.map(e => `<option value="${e.id}">${esc(e.title)}</option>`).join('')}</select></div>
       <div id="demand">${demandBox(mine[0])}</div>
@@ -631,16 +643,16 @@ function admin() {
   const tabs = [['overview', 'Overview'], ['apps', 'Host applications', pending.length], ['requests', 'Requests', db.requests.filter(r => r.status === 'requested').length], ['players', 'Players'], ['experiences', 'Experiences'], ['interest', 'Interest']];
   let body = '';
   const totI = Object.values(db.interests).reduce((n, c) => n + c.VN + c.MX, 0);
-  if (atab === 'overview') body = `<h1 style="font-size:40px">Good morning</h1><p class="muted">Example numbers.</p>
+  if (atab === 'overview') body = `<h1 class="t-page">Good morning</h1><p class="muted">Example numbers.</p>
     <div class="kpis">${[[db.users.length + 1240, 'Player profiles'], [totI.toLocaleString(), 'Interest sign-ups'], [db.hosts.length, 'Badged hosts'], [pending.length, 'Applications waiting']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
-    <h3 style="margin:26px 0 12px">Host pipeline</h3><div class="funnel">${[['Applied', 46], ['ID passed', 31], ['Call done', 22], ['Trial done', 12], ['Badged', db.hosts.length]].map(([l, n]) => `<div><b>${n}</b>${l}</div>`).join('')}</div>
-    <h3 style="margin:26px 0 12px">Where players want hosts</h3>${interestBars()}`;
-  if (atab === 'apps') body = `<h1 style="font-size:40px">Host applications</h1><p class="muted" style="margin-bottom:18px">Open one to run the checks. The badge unlocks only when every required check is ticked.</p>
+    <h2 class="sec-t">Host pipeline</h2><div class="funnel">${[['Applied', 46], ['ID passed', 31], ['Call done', 22], ['Trial done', 12], ['Badged', db.hosts.length]].map(([l, n]) => `<div><b>${n}</b>${l}</div>`).join('')}</div>
+    <h2 class="sec-t">Where players want hosts</h2>${interestBars()}`;
+  if (atab === 'apps') body = `<h1 class="t-page">Host applications</h1><p class="muted" style="margin-bottom:18px">Open one to run the checks. The badge unlocks only when every required check is ticked.</p>
     <table class="stack"><thead><tr><th>Applicant</th><th>Sport</th><th>Place</th><th>Submitted</th><th>Status</th></tr></thead><tbody>${db.hostApps.map(a => `<tr class="click" data-app="${a.id}" tabindex="0"><td><div class="host-line"><img class="face" src="${a.photo}" alt="">${esc(a.name)}</div></td><td>${SPORT[a.sport].name}</td><td>${esc(a.city)}, ${a.country}</td><td>${a.submitted}</td><td><span class="status ${{ approved: 'ok', rejected: 'no', needs_info: 'no' }[a.status] || 'wait'}">${{ submitted: 'New', in_review: 'In review', needs_info: 'Needs info', approved: 'Badged', rejected: 'Declined' }[a.status]}</span></td></tr>`).join('')}</tbody></table>`;
-  if (atab === 'requests') body = `<h1 style="font-size:40px">Requests</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Player</th><th>Experience</th><th>Date</th><th>Status</th></tr></thead><tbody>${db.requests.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<tr><td>${esc(p?.name || '')}</td><td>${esc(e.title)} · ${esc(host(e.hostId).name)}</td><td>${fmtDate(e.slots[r.slot][0])}</td><td><span class="status ${r.status === 'requested' ? 'wait' : r.status === 'declined' ? 'no' : 'ok'}">${r.status}</span></td></tr>`; }).join('')}</tbody></table>`;
-  if (atab === 'players') body = `<h1 style="font-size:40px">Players</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Name</th><th>Sports and levels</th><th>Trips</th><th>Strava</th><th>Joined</th></tr></thead><tbody>${db.users.filter(u => u.role === 'player').map(u => `<tr><td>${esc(u.name)}<br><span class="tiny muted">${esc(u.home)}</span></td><td>${Object.entries(u.sports).map(([k, l]) => SPORT[k].name + ' ' + esc(l.split(' ·')[0])).join(', ')}</td><td>${u.trips.map(t => t.country + (t.month ? ' ' + t.month : '')).join(', ')}</td><td>${u.strava ? `<a class="strava-a" href="${esc(stravaHref(u.strava))}" target="_blank" rel="noopener noreferrer">${u.strava.verified ? 'Verified' : 'Linked'} ↗</a>` : '—'}</td><td>${u.joined}</td></tr>`).join('')}</tbody></table>`;
-  if (atab === 'experiences') body = `<h1 style="font-size:40px">Experiences</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Experience</th><th>Host</th><th>Gear for hire</th><th>Dates</th></tr></thead><tbody>${db.experiences.map(e => `<tr><td><a href="#exp-${e.id}">${esc(e.title)}</a></td><td>${esc(host(e.hostId).name)}</td><td>${e.addons.map(a => `${esc(a.label)} ${money(a.price)}`).join('<br>')}</td><td>${e.slots.length}</td></tr>`).join('')}</tbody></table>`;
-  if (atab === 'interest') body = `<h1 style="font-size:40px">Interest</h1><p class="muted" style="margin-bottom:18px">Decides where we recruit hosts next.</p>${interestBars()}<h3 style="margin:26px 0 12px">Waitlists</h3><div class="bars">${db.unlocks.map(x => `<div class="b"><span>${esc(x.city)}</span><div><i class="sun" style="width:${x.have / x.need * 100}%"></i></div><span>${x.have}/${x.need}</span></div>`).join('')}</div>`;
+  if (atab === 'requests') body = `<h1 class="t-page">Requests</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Player</th><th>Experience</th><th>Date</th><th>Status</th></tr></thead><tbody>${db.requests.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<tr><td>${esc(p?.name || '')}</td><td>${esc(e.title)} · ${esc(host(e.hostId).name)}</td><td>${fmtDate(e.slots[r.slot][0])}</td><td><span class="status ${r.status === 'requested' ? 'wait' : r.status === 'declined' ? 'no' : 'ok'}">${r.status}</span></td></tr>`; }).join('')}</tbody></table>`;
+  if (atab === 'players') body = `<h1 class="t-page">Players</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Name</th><th>Sports and levels</th><th>Trips</th><th>Strava</th><th>Joined</th></tr></thead><tbody>${db.users.filter(u => u.role === 'player').map(u => `<tr><td>${esc(u.name)}<br><span class="tiny muted">${esc(u.home)}</span></td><td>${Object.entries(u.sports).map(([k, l]) => SPORT[k].name + ' ' + esc(l.split(' ·')[0])).join(', ')}</td><td>${u.trips.map(t => t.country + (t.month ? ' ' + t.month : '')).join(', ')}</td><td>${u.strava ? `<a class="strava-a" href="${esc(stravaHref(u.strava))}" target="_blank" rel="noopener noreferrer">${u.strava.verified ? 'Verified' : 'Linked'} ↗</a>` : '—'}</td><td>${u.joined}</td></tr>`).join('')}</tbody></table>`;
+  if (atab === 'experiences') body = `<h1 class="t-page">Experiences</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Experience</th><th>Host</th><th>Gear for hire</th><th>Dates</th></tr></thead><tbody>${db.experiences.map(e => `<tr><td><a href="#exp-${e.id}">${esc(e.title)}</a></td><td>${esc(host(e.hostId).name)}</td><td>${e.addons.map(a => `${esc(a.label)} ${money(a.price)}`).join('<br>')}</td><td>${e.slots.length}</td></tr>`).join('')}</tbody></table>`;
+  if (atab === 'interest') body = `<h1 class="t-page">Interest</h1><p class="muted" style="margin-bottom:18px">Decides where we recruit hosts next.</p>${interestBars()}<h2 class="sec-t">Waitlists</h2><div class="bars">${db.unlocks.map(x => `<div class="b"><span>${esc(x.city)}</span><div><i class="sun" style="width:${x.have / x.need * 100}%"></i></div><span>${x.have}/${x.need}</span></div>`).join('')}</div>`;
   return `<div class="admin"><aside><a class="logo" href="#home" style="padding:4px 10px 18px"><img src="brand/playcay-mark-light.svg" alt="" style="height:34px"><img class="word" src="brand/playcay-wordmark-light.svg" alt="Playcay" style="height:22px"></a>${tabs.map(([k, l, n]) => `<button type="button" data-tab="${k}" aria-current="${atab === k}">${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}<button type="button" data-reset style="margin-top:auto;opacity:.7">Reset demo data</button></aside><main>${body}</main></div>`;
 }
 function interestBars() {
@@ -652,7 +664,7 @@ function appDrawer(id) {
   const a = db.hostApps.find(x => x.id === id);
   const need = REQUIRED.filter(([k]) => k !== 'firstaid' || a.sport !== 'pickleball');
   const ready = need.every(([k]) => a.checks[k]);
-  openDrawer(`<div class="host-line"><img class="face" src="${a.photo}" alt="" style="width:64px;height:64px"><div><h2 style="font-size:30px">${esc(a.name)}</h2><span class="muted">${SPORT[a.sport].name} · ${esc(a.city)}, ${FLAG[a.country]} · applied ${a.submitted}</span></div></div>
+  openDrawer(`<div class="host-line"><img class="face" src="${a.photo}" alt="" style="width:64px;height:64px"><div><h2>${esc(a.name)}</h2><span class="muted">${SPORT[a.sport].name} · ${esc(a.city)}, ${FLAG[a.country]} · applied ${a.submitted}</span></div></div>
     <p>${esc(a.story)}</p>
     <div class="panel" style="background:var(--cream)"><b>${esc(a.exp.title)}</b><span class="small muted">${a.exp.km ? a.exp.km + ' km · ' + a.exp.up + ' m up · ' : ''}${a.exp.max} players · $${a.exp.price} per person</span></div>
     <div class="checklist">${need.map(([k, l]) => `<label><input type="checkbox" data-chk="${k}" ${a.checks[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
@@ -668,25 +680,25 @@ function brand() {
   return `<div class="page"><div class="wrap">
     <p class="tagline" style="color:var(--clay)">BRAND GUIDELINE · V1</p><h1 style="font-size:clamp(44px,6vw,84px);max-width:12ch">Playcay, the doorway to new teammates.</h1>
     <p class="muted" style="max-width:38em;margin:18px 0 40px">The mark is a P drawn as a doorway, with a shoe sole stepping through it. Travel, play, belong.</p>
-    <h2 style="font-size:32px;margin-bottom:16px">Logo</h2>
+    <h2 style="margin-bottom:16px">Logo</h2>
     <div class="logo-tiles"><div style="background:var(--cream)"><img src="brand/playcay-mark.svg" alt="Playcay mark on cream"></div><div style="background:var(--night)"><img src="brand/playcay-mark-light.svg" alt="Playcay mark on dark"></div><div style="background:var(--sun)"><img class="tile" src="brand/playcay-icon.svg" alt="Playcay app icon on sun"></div>
       <div style="background:var(--paper);grid-column:span 2"><img src="brand/playcay-wordmark.svg" alt="Playcay wordmark" style="max-height:80px"></div><div style="background:var(--ink)"><img src="brand/playcay-wordmark-light.svg" alt="Playcay wordmark on dark" style="max-height:60px"></div></div>
     <p class="small muted" style="margin:12px 0 44px">Clear space: the height of the sole on every side. Smallest size: 24 px for the mark, 80 px wide for the wordmark. On photos, use the light version over the darker part of the image. The colours never change: the doorway is ink or bone, the sole is always sun. So the logo never sits straight on sun; on sun, use the app icon tile.</p>
-    <h2 style="font-size:32px;margin-bottom:16px">Colour</h2>
+    <h2 style="margin-bottom:16px">Colour</h2>
     <div class="swatches">${sw.map(([n, h, r]) => `<div class="sw"><div style="background:${h};${h === '#FFFFFF' || h === '#F4F2ED' ? 'box-shadow:inset 0 0 0 1px var(--line)' : ''}"></div><p><b>${n}</b>${h}<br><span class="muted">${r}</span></p></div>`).join('')}</div>
     <p class="small muted" style="margin:12px 0 44px">v2: the mark and wordmark are redrawn as vector SVG (one stroke weight, clean curves, any size), and the sole is brightened from mustard #DB9C02 to sun #FFB800 so the mark pops on dark and on photos; cream and rust are gone, light pages use a cool bone. Sun carries ink text only, never white.</p>
-    <h2 style="font-size:32px;margin-bottom:16px">Type</h2>
+    <h2 style="margin-bottom:16px">Type</h2>
     <div class="dodont" style="margin-bottom:44px"><div><p class="tiny muted">Display · Archivo 800, width 112–125</p><p style="font:800 58px/.9 var(--display);font-stretch:118%;text-transform:uppercase">Hike like a local.</p><p class="small muted" style="margin-top:10px">Wide and athletic, set tight. Uppercase for the biggest lines only.</p></div><div><p class="tiny muted">Text · Inter 400/600</p><p style="font-size:20px">Join a verified local on the trail, road or court they’d be on anyway.</p><p class="small muted" style="margin-top:10px">Everything else. Body 17 px, never below 13 px.</p></div></div>
-    <h2 style="font-size:32px;margin-bottom:16px">Voice and photos</h2>
+    <h2 style="margin-bottom:16px">Voice and photos</h2>
     <div class="dodont"><div><b>Do</b><ul class="small"><li>Real places and times: “Hoàn Kiếm at 5:30”, “Mã Pí Lèng”.</li><li>Units players use: DUPR, km, m up, 5K time.</li><li>People in motion, outdoors, morning light.</li><li>“Host”, “player”, “teammate”.</li></ul></div><div><b>Don’t</b><ul class="small"><li>“Tour”, “guide”, “package”, “bucket list”.</li><li>Stock smiles at a desk, staged high fives.</li><li>Yellow text, yellow on white, the mark stretched or recoloured.</li><li>Claims we can’t prove (“best”, “#1”).</li></ul></div></div>
   </div></div>${footer()}`;
 }
 
 /* ---------- Misc ---------- */
 function gate(msg, to, label, team) {
-  return `<div class="page"><div class="wrap empty" style="margin-top:40px"><img src="brand/playcay-mark.svg" alt="" style="width:72px"><h2 style="font-size:32px">${msg}</h2><p class="muted">${team ? 'Prototype: choose “Playcay team” in the bar at the bottom.' : 'It takes two minutes.'}</p><a class="btn sun" href="#${to}">${label}</a></div></div>`;
+  return `<div class="page"><div class="wrap empty" style="margin-top:40px"><img src="brand/playcay-mark.svg" alt="" style="width:72px"><h2>${msg}</h2><p class="muted">${team ? 'Prototype: choose “Playcay team” in the bar at the bottom.' : 'It takes two minutes.'}</p><a class="btn sun" href="#${to}">${label}</a></div></div>`;
 }
-const notFound = () => gate('That page moved or never existed.', 'home', 'Go home');
+const notFound = () => `<div class="page"><div class="wrap empty" style="margin-top:40px"><img src="brand/playcay-mark.svg" alt="" style="width:72px"><h2>That page moved or never existed.</h2><p class="muted">Nothing is lost. Pick up from the experiences or go home.</p><div class="acts-row" style="justify-content:center"><a class="btn sun" href="#explore">See experiences</a><a class="btn line" href="#home">Go home</a></div></div></div>`;
 function openDrawer(html) { const d = $('#drawer'); d.innerHTML = `<button class="link" type="button" data-close style="justify-self:end">Close</button>` + html; d.classList.add('on'); $('#scrim').classList.add('on'); d.scrollTop = 0; d.querySelector('input,button:not([data-close])')?.focus({ preventScroll: true }); }
 function closeDrawer() { $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
 
@@ -758,7 +770,7 @@ document.addEventListener('click', e => {
   if (t.id === 'reqBtn') {
     const u = me(), id = r.slice(4); if (!u) { toast('Two minutes and you can request this date.'); location.hash = 'join'; return; }
     db.requests.push({ id: 'rq' + Date.now().toString(36), expId: id, slot: pick.slot, userId: u.id, addons: pick.addons, status: 'requested', created: new Date().toISOString().slice(0, 10) });
-    save(); confetti(); toast(`Request sent to ${host(exp(id).hostId).name}. Most hosts answer within a day.`); return render();
+    save(); toast(`Request sent to ${host(exp(id).hostId).name}. Most hosts answer within a day.`); return render();
   }
   if (t.matches('[data-scroll]')) { e.preventDefault(); $('#book')?.scrollIntoView({ behavior: 'smooth' }); return; }
   // join wizard
@@ -798,7 +810,7 @@ document.addEventListener('click', e => {
   if (d.fill) { const i = $('#cm'); if (i) { i.value = d.fill; i.focus(); } return; }
   if (d.rec) { const u = me(), list = recBy(d.rec), i = list.findIndex(r => r.by === u.id);
     if (i >= 0) { list.splice(i, 1); save(); render(); return toast('Recommendation removed.'); }
-    return openDrawer(`<p class="hp-where">${esc(host(d.rec).name)}</p><h2 style="font-size:32px">Recommend ${esc(host(d.rec).name)}</h2>
+    return openDrawer(`<p class="hp-where">${esc(host(d.rec).name)}</p><h2>Recommend ${esc(host(d.rec).name)}</h2>
       <form id="recForm" data-h="${d.rec}" style="display:grid;gap:18px"><div class="field"><label for="rc-t">One line for the next player (optional)</label><textarea id="rc-t" rows="3" maxlength="200" placeholder="What made the day"></textarea><span class="hint">Shows with your first name and city on ${esc(host(d.rec).name)}’s page.</span></div>
       <div class="acts-row"><button class="btn sun" type="submit">Recommend</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`); }
   if (t.matches('[data-clipreport]')) { closeDrawer(); return toast('Thanks. The Playcay team checks this clip within 24 hours.'); }
@@ -917,7 +929,7 @@ document.addEventListener('submit', e => {
     const id = 'ha' + Date.now().toString(36);
     db.hostApps.unshift({ id, name: app.name.trim(), city: app.city.trim(), country: app.country, sport: app.sport, photo: 'img/p-an.jpg', langs: app.langs, submitted: new Date().toISOString().slice(0, 10), status: 'submitted', story: app.story.trim(), exp: { title: app.title.trim(), local: app.local.trim(), line: app.route?.length > 1 ? app.route : null, km: +app.km || null, up: +app.up || null, max: +app.max || 6, price: +app.price },
       checks: { id: false, refs: false, call: false, trial: false, firstaid: app.firstaid }, prep: { pack: app.pack.split('\n').map(x => x.trim()).filter(Boolean), train: app.train.trim(), fuel: app.fuel.trim(), travel: app.travel.trim() } });
-    app.sent = id; save(); keepApp(); confetti(); return render();
+    app.sent = id; save(); keepApp(); return render();
   }
   if (e.target.id === 'slotForm') {
     const ex = exp($('#s-e').value), ds = planDates(), t0 = $('#s-t').value, cap = +$('#s-c').value, min = Math.min(+$('#s-n').value, cap);
@@ -966,7 +978,7 @@ function inboxView() {
   const u = me(); if (!u) return gate('Make your profile to get updates and chats.', 'join', 'Create your profile');
   const al = myAlerts(u).sort((a, b) => b.at.localeCompare(a.at));
   const html = `<div class="page"><div class="wrap" style="max-width:860px">
-    <div class="page-head"><div><h1 style="font-size:clamp(40px,5vw,64px)">Inbox</h1><p class="muted">Dates that match your trips, places getting closer, and your chats.</p></div></div>
+    <div class="page-head"><div><h1 class="t-page">Inbox</h1><p class="muted">Dates that match your trips, places getting closer, and your chats.</p></div></div>
     <div class="panel"><h3>Updates</h3>${al.length ? al.map(a => `<a class="alert ${a.read ? '' : 'new'}" href="${a.href}"><i aria-hidden="true"></i><span>${esc(a.text)}<span class="tiny muted">${fmtDate(a.at)}</span></span></a>`).join('')
       : `<p class="muted small">Save a trip on your profile and we tell you the moment a host opens a date in your sport and month.</p><a class="link small" href="#me">Add a trip</a>`}</div>
     <div class="panel" style="margin-top:22px"><h3>Chats</h3>${threadList(u, u.hostId ? 'When you confirm a player, a chat for that date opens here.' : 'A chat opens when a host confirms your date. People you played with can message you too.')}</div>
@@ -1038,7 +1050,7 @@ const toReview = u => (u.history || []).filter(x => !sideOf('player', x.exp, x.d
 function reviewDrawer(key) {
   const [ex, date] = key.split('|'), e = exp(ex), h = host(e.hostId);
   const starRow = (name, label) => `<fieldset class="field"><legend class="lab">${label}</legend><div class="starpick" role="radiogroup">${[5, 4, 3, 2, 1].map(n => `<label><input type="radio" name="${name}" value="${n}" required><span aria-hidden="true">★</span><span class="sr">${n} stars</span></label>`).join('')}</div></fieldset>`;
-  openDrawer(`<p class="hp-where">${fmtDate(date)}</p><h2 style="font-size:32px">How was ${esc(e.title)}?</h2>
+  openDrawer(`<p class="hp-where">${fmtDate(date)}</p><h2>How was ${esc(e.title)}?</h2>
     <form id="reviewForm" data-key="${key}" style="display:grid;gap:18px">
       ${starRow('hs', `${esc(h.name)}, your host`)}${starRow('es', 'The route and the day')}
       <fieldset class="field"><legend class="lab">What was true?</legend><div class="tagpick">${TAGS.map(t => `<label><input type="checkbox" value="${esc(t)}"><span>${esc(t)}</span></label>`).join('')}</div></fieldset>
@@ -1059,7 +1071,7 @@ async function saveReview(f) {
 // Host side: marking a session played is the review. The note becomes the player's Playcay history line.
 function hostReviewDrawer(q) {
   const e = exp(q.expId), p = db.users.find(x => x.id === q.userId), sp = SPORT[e.sport];
-  openDrawer(`<p class="hp-where">${fmtDate(e.slots[q.slot][0])} · ${esc(e.title)}</p><h2 style="font-size:32px">How did ${esc(p.name.split(' ')[0])} play?</h2>
+  openDrawer(`<p class="hp-where">${fmtDate(e.slots[q.slot][0])} · ${esc(e.title)}</p><h2>How did ${esc(p.name.split(' ')[0])} play?</h2>
     <form id="hostReviewForm" data-rq="${q.id}" style="display:grid;gap:18px">
       <div class="field"><label for="hr-l">${sp.name} level you saw</label><select id="hr-l">${sp.scale.map(l => `<option ${p.sports[e.sport]?.startsWith(l.split(' · ')[0]) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><span class="hint">This becomes “Checked by host” on their profile.</span></div>
       <div class="two"><label class="addon"><input type="checkbox" id="hr-o" checked><span>On time</span></label><label class="addon"><input type="checkbox" id="hr-a" checked><span>I’d play with them again</span></label></div>
@@ -1087,7 +1099,7 @@ function quizDrawer() {
   const sp = quiz.sport && SPORT[quiz.sport];
   const res = quiz.sport ? db.experiences.filter(e => e.sport === quiz.sport && (quiz.month === 'any' || e.slots.some(x => x[0].startsWith(quiz.month)))) : [];
   const fits = e => !quiz.level || e.level.includes(quiz.level.split(' · ')[0]) || e.level.includes(quiz.level.split(' ')[0]);
-  openDrawer(`<p class="hp-where">Find your trip</p><h2 style="font-size:32px">${!quiz.sport ? 'What do you play?' : !quiz.level ? 'How do you play it?' : 'When are you going?'}</h2>
+  openDrawer(`<p class="hp-where">Find your trip</p><h2>${!quiz.sport ? 'What do you play?' : !quiz.level ? 'How do you play it?' : 'When are you going?'}</h2>
     <div class="quiz-steps"><i class="${quiz.sport ? 'on' : ''}"></i><i class="${quiz.level ? 'on' : ''}"></i><i class="${quiz.level ? 'on' : ''}"></i></div>
     ${!quiz.sport ? `<div class="quiz-grid">${Object.entries(SPORT).map(([k, x]) => `<button type="button" data-qsport="${k}"><img src="${x.img}" alt=""><b>${x.name}</b></button>`).join('')}</div>`
     : !quiz.level ? `<div class="lvl-opts">${sp.scale.map(l => { const [c, d] = l.split(' · '); return `<button type="button" data-qlevel="${esc(l)}"><b>${esc(c)}</b>${d ? `<span>${esc(d)}</span>` : ''}</button>`; }).join('')}</div><button class="link small" type="button" data-qback>← Change sport</button>`
@@ -1104,7 +1116,7 @@ const PACK = { hiking: ['Shoes with grip', 'Rain jacket', '2 L of water', 'Snack
   cycling: ['Helmet', 'Spare tube', 'Lights', 'Gloves', '2 bottles'], pickleball: ['Court shoes', 'Paddle (or borrow one)', 'Water', 'Towel'] };
 const packOf = e => e.prep?.pack?.length ? e.prep.pack : PACK[e.sport];
 const prepRows = e => [['Train', e.prep.train], ['Eat and drink', e.prep.fuel], ['Getting there', e.prep.travel]].filter(([, v]) => v).map(([k, v]) => `<div class="prep-row"><b>${k}</b><p class="small">${esc(v)}</p></div>`).join('');
-const prepBlock = (e, h) => e.prep ? `<h3 class="rv" style="margin:34px 0 12px">Get ready with ${esc(h.name)}</h3><div class="panel rv prep"><div class="prep-row"><b>Bring</b><p class="small">${packOf(e).map(esc).join(' · ')}</p></div>${prepRows(e)}</div>` : '';
+const prepBlock = (e, h) => e.prep ? `<h2 class="sec-t rv">Get ready with ${esc(h.name)}</h2><div class="panel rv prep"><div class="prep-row"><b>Bring</b><p class="small">${packOf(e).map(esc).join(' · ')}</p></div>${prepRows(e)}</div>` : '';
 function tripView(id) {
   const u = me(), q = db.requests.find(r => r.id === id);
   if (!u || !q || q.userId !== u.id) return gate('This trip page is for the player who booked it.', 'me', 'Your journey');
@@ -1185,7 +1197,7 @@ function clipViewer(id) {
 }
 function clipDrawer(ex) {
   const e = exp(ex);
-  openDrawer(`<p class="hp-where">${esc(e.title)}</p><h2 style="font-size:32px">Add a clip</h2>
+  openDrawer(`<p class="hp-where">${esc(e.title)}</p><h2>Add a clip</h2>
     <form id="clipForm" data-exp="${e.id}" style="display:grid;gap:18px">
       <div class="field"><label for="cl-v">Video, up to ${CLIP_MAX_S} seconds</label><input id="cl-v" type="file" accept="video/*" required><span class="hint">Shot on the day. Faces of other players only with their OK.</span></div>
       <div class="field"><label for="cl-c">Caption</label><input id="cl-c" maxlength="80" required placeholder="What it felt like, in a line"></div>
@@ -1323,7 +1335,7 @@ const inviteCard = u => `<div class="panel invite"><h3>Bring a friend</h3><p cla
 /* ---------- Edit profile ---------- */
 function editDrawer() {
   const u = me();
-  openDrawer(`<h2 style="font-size:32px">Edit profile</h2>
+  openDrawer(`<h2>Edit profile</h2>
     <form id="editForm" style="display:grid;gap:18px">
       <div class="field"><label for="ep-ph">Photo</label><input id="ep-ph" type="file" accept="image/*">${u.photo ? `<label class="tiny"><input type="checkbox" id="ep-rmph"> Remove my photo</label>` : '<span class="hint">Hosts confirm players with a photo first.</span>'}</div>
       <div class="two"><div class="field"><label for="ep-n">Name</label><input id="ep-n" required maxlength="60" value="${esc(u.name)}"></div><div class="field"><label for="ep-h">Home city</label><input id="ep-h" maxlength="60" value="${esc(u.home || '')}"></div></div>
@@ -1362,7 +1374,7 @@ async function saveProfile(f) {
 }
 function stampDrawer(place) {
   const u = me(), hist = (u.history || []).filter(x => exp(x.exp)?.city === place), st = (u.stamps || []).filter(x => x[1] === place);
-  openDrawer(`<p class="hp-where">Passport stamp</p><h2 style="font-size:36px">${esc(place)}</h2>
+  openDrawer(`<p class="hp-where">Passport stamp</p><h2>${esc(place)}</h2>
     <p class="muted small">${st.map(x => SPORT[x[0]].name).join(' · ')} · stamped by the host when you played</p>
     <div class="panel">${historyList(hist, 'Stamped before session notes existed.')}</div>
     ${hist[0] ? `<a class="btn sun" href="#exp-${hist[0].exp}">Play it again</a>` : ''}`);

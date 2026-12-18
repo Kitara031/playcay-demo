@@ -89,7 +89,7 @@ function mountMaps() {
         return { km, mk: L.marker(ll(line[i]), { icon: L.divIcon({ className: 'mk stop', html: String(++n), iconSize: null }), keyboard: false, interactive: false }).addTo(m) }; }); }
     hoverProfile(el.id.slice(4), m, line);
     // The page may still be laying out (fonts, reveal), so measure again once it settles.
-    setTimeout(() => { m.invalidateSize(); m.fitBounds(boundsOf(line), { padding: [28, 28] }); }, 400);
+    setTimeout(() => { if (!m.getContainer().isConnected) return; m.invalidateSize(); m.fitBounds(boundsOf(line), { padding: [28, 28] }); }, 400);
   });
 }
 // Moving along the elevation profile moves a dot on the map, the way route apps do.
@@ -157,7 +157,7 @@ function mountBuilder() {
     if (app.routeFrom === 'gpx') { app.pts = []; app.routeFrom = 'map'; builder.marks.forEach(m => m.remove()); builder.marks = []; }
     const p = [+ev.latlng.lng.toFixed(5), +ev.latlng.lat.toFixed(5)]; (app.pts ||= []).push(p); pinPoint(p); snap();
   });
-  setTimeout(() => { builder?.invalidateSize(); if (line && builder) builder.fitBounds(boundsOf(line), { padding: [24, 24] }); }, 300);
+  setTimeout(() => { if (!builder?.getContainer().isConnected) return; builder.invalidateSize(); if (line && builder) builder.fitBounds(boundsOf(line), { padding: [24, 24] }); }, 300);
 }
 // Every point can be dragged: a slip of the finger is fixed in place instead of undone and tapped again.
 function pinPoint(p) {
