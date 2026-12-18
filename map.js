@@ -54,7 +54,8 @@ function newMap(el) {
   // One finger scrolls the page on phones; two fingers or the buttons move the map.
   const m = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomSnap: .25, attributionControl: true });
   m.attributionControl.setPrefix(false); m.zoomControl.setPosition('topright');
-  L.tileLayer(TILES, { attribution: TILE_CREDIT, maxZoom: 19 }).addTo(m);
+  // The Claude page blocks remote images: draw the route on a quiet grid instead of broken tiles.
+  L.tileLayer(TILES, { attribution: TILE_CREDIT, maxZoom: 19 }).on('tileerror', () => el.classList.add('notiles')).addTo(m);
   return m;
 }
 const dot = (m, p, cls) => L.marker(ll(p), { icon: L.divIcon({ className: 'mk ' + cls, iconSize: null }), keyboard: false, interactive: false }).addTo(m);
@@ -119,14 +120,21 @@ function parseGpx(text) {
   return pts.filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90);
 }
 
-/* ---------- Host route builder (application step 2) ---------- */
+/* ---------- Host route builder (application step 2) ----------
+   What a real host needs, in order: find their start (search or GPS), tap along the way (snapped to paths), fix a point
+   by dragging it, close a loop, see distance, climb and the profile; or skip all that with their GPX. */
 const BUILD_CENTER = { VN: [103.8438, 22.3364], MX: [-96.7196, 17.0682] };
+const GEOCODER = 'https://nominatim.openstreetmap.org/search'; // shortcut: public Nominatim (1 request/s), production geocoder in ROUTE_PLANNING.md
 function builderHtml() {
   return `<div class="field"><span class="lab">Your route</span>
+    <div class="bsearch" role="search"><input id="b-q" type="search" placeholder="Find your start: a village, trailhead or café" aria-label="Find your start" autocomplete="off" enterkeyhint="search"><button class="btn sm line" type="button" data-bfind>Find</button><button class="btn sm line" type="button" data-blocate aria-label="Use my location">${LOCATE_SVG}</button></div>
     <div class="map builder" id="builder" aria-label="Route map: tap where you start, then along your way"></div>
-    <div class="acts-row" style="margin-top:10px"><button class="btn sm line" type="button" data-bundo>Undo point</button><button class="btn sm line" type="button" data-bclear>Clear</button><label class="btn sm line">Import GPX<input type="file" accept=".gpx" data-bgpx hidden></label></div>
-    <span class="hint" id="bstat" aria-live="polite">${app.route?.length > 1 ? routeHint() : 'Tap the map where you start, then along your way. We follow real paths. Or import a GPX from Strava, Komoot or Garmin.'}</span></div>`;
+    <div class="bbar"><button class="btn sm line" type="button" data-bundo>Undo</button><button class="btn sm line" type="button" data-bloop>Back to start</button><button class="btn sm line" type="button" data-bclear>Clear</button><label class="btn sm line">Import GPX<input type="file" accept=".gpx" data-bgpx hidden></label></div>
+    <span class="hint" id="bstat" aria-live="polite">${app.route?.length > 1 ? routeHint() : BUILD_TIP}</span>
+    <div id="bprof">${app.route?.length > 1 ? profileSvg(app.route, 'builder') : ''}</div></div>`;
 }
+const BUILD_TIP = 'Find your start, then tap along your way, on the paths you walk: the line follows them. Drag a point to move it. Or import a GPX from Strava, Komoot or Garmin.';
+const LOCATE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const routeHint = () => { const s = stats(app.route); return `${s.km} km · ${s.up.toLocaleString()} m up${app.routeFrom === 'gpx' ? ' · from your GPX' : ''}. Players see this map and profile.`; };
 let builder = null;
 function mountBuilder() {
@@ -134,21 +142,28 @@ function mountBuilder() {
   if (builder && builder.getContainer() === el) return;
   builder?.remove();
   builder = newMap(el); if (!builder) return;
+  builder.dragging.enable(); // drawing is this map's whole job, so one finger pans it even on phones
   builder.marks = [];
   const line = app.route?.length > 1 ? app.route : null;
-  line ? builder.fitBounds(boundsOf(line), { padding: [24, 24] }) : builder.setView(ll(BUILD_CENTER[app.country] || BUILD_CENTER.VN), 13);
+  line ? builder.fitBounds(boundsOf(line), { padding: [24, 24] }) : builder.setView(ll(app.pts?.[0] || BUILD_CENTER[app.country] || BUILD_CENTER.VN), app.pts?.length ? 15 : 13);
   if (line) drawLine(builder, line);
   (app.pts || []).forEach(pinPoint);
   builder.on('click', ev => {
-    if (app.routeFrom === 'gpx') { app.pts = []; app.routeFrom = 'map'; }
+    if (app.routeFrom === 'gpx') { app.pts = []; app.routeFrom = 'map'; builder.marks.forEach(m => m.remove()); builder.marks = []; }
     const p = [+ev.latlng.lng.toFixed(5), +ev.latlng.lat.toFixed(5)]; (app.pts ||= []).push(p); pinPoint(p); snap();
   });
-  setTimeout(() => builder?.invalidateSize(), 300);
+  setTimeout(() => { builder?.invalidateSize(); if (line && builder) builder.fitBounds(boundsOf(line), { padding: [24, 24] }); }, 300);
 }
-function pinPoint(p) { builder.marks.push(dot(builder, p, builder.marks.length ? 'via' : 'start')); }
+// Every point can be dragged: a slip of the finger is fixed in place instead of undone and tapped again.
+function pinPoint(p) {
+  const k = builder.marks.length;
+  const m = L.marker(ll(p), { icon: L.divIcon({ className: 'mk ' + (k ? 'via' : 'start'), iconSize: null }), draggable: true, keyboard: false }).addTo(builder);
+  m.on('dragend', () => { const q = m.getLatLng(), i = builder.marks.indexOf(m); app.pts[i] = [+q.lng.toFixed(5), +q.lat.toFixed(5)]; snap(); });
+  builder.marks.push(m);
+}
 async function snap() {
   const pts = app.pts || [], stat = $('#bstat');
-  if (pts.length < 2) { app.route = []; keepApp(); drawLine(builder, []); stat.textContent = pts.length ? 'Start set. Tap the next point along your way.' : 'Tap the map where you start.'; return; }
+  if (pts.length < 2) { app.route = []; keepApp(); drawLine(builder, []); $('#bprof').innerHTML = ''; stat.textContent = pts.length ? 'Start set. Now tap the next point along your way.' : BUILD_TIP; return; }
   stat.textContent = 'Following the paths…';
   const ask = pts.slice(), n = snap.n = (snap.n || 0) + 1;
   try {
@@ -160,20 +175,43 @@ async function snap() {
   } catch {
     if (n !== snap.n) return;
     app.route = ask.map(p => [...p, 0]);
-    toast('We couldn’t follow paths here, so it’s drawn straight. Import a GPX for the exact route.');
+    toast('No path found between those points, so that part is drawn straight. Move the point onto a path, or import a GPX.');
   }
   drawLine(builder, app.route); fillFromRoute();
+  // Show each point where the path really passes, so a tap beside the path reads as the spot the route uses.
+  builder.marks.forEach((m, i) => { const p = app.pts[i]; if (!p) return; let best = app.route[0], d = Infinity; for (const q of app.route) { const k = metres(p, q); if (k < d) { d = k; best = q; } } m.setLatLng(ll(best)); });
 }
 function fillFromRoute() {
   const s = stats(app.route); app.km = String(s.km); app.up = String(s.up); keepApp();
   const k = $('#a-km'), u = $('#a-up'); if (k) k.value = app.km; if (u) u.value = app.up;
   $('#bstat').textContent = routeHint();
+  $('#bprof').innerHTML = profileSvg(app.route, 'builder');
 }
 function builderAct(t) {
   if (!builder) return false;
   if (t.matches('[data-bundo]')) { app.pts?.pop(); builder.marks.pop()?.remove(); snap(); return true; }
+  if (t.matches('[data-bloop]')) { if ((app.pts || []).length < 2) { toast('Add at least two points first, then close the loop.'); return true; } app.pts.push(app.pts[0].slice()); pinPoint(app.pts.at(-1)); snap(); return true; }
   if (t.matches('[data-bclear]')) { app.pts = []; app.route = []; app.routeFrom = 'map'; builder.marks.forEach(m => m.remove()); builder.marks = []; snap(); return true; }
+  if (t.matches('[data-bfind]')) { builderSearch($('#b-q').value); return true; }
+  if (t.matches('[data-blocate]')) {
+    if (!navigator.geolocation) { toast('This browser can’t share your location. Search for your start instead.'); return true; }
+    $('#bstat').textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(p => { builder.setView([p.coords.latitude, p.coords.longitude], 16); $('#bstat').textContent = 'There you are. Tap where you start.'; },
+      () => { $('#bstat').textContent = BUILD_TIP; toast('Location is off for this site. Search for your start instead.'); }, { enableHighAccuracy: true, timeout: 10000 });
+    return true;
+  }
   return false;
+}
+async function builderSearch(q) {
+  q = q.trim(); if (!q || !builder) return;
+  const cc = { VN: 'vn', MX: 'mx' }[app.country] || '';
+  $('#bstat').textContent = 'Looking…';
+  try {
+    const r = await fetch(`${GEOCODER}?format=json&limit=1&countrycodes=${cc}&q=${encodeURIComponent(q.slice(0, 120))}`, { headers: { 'Accept-Language': 'en' } });
+    const hit = (await r.json())[0];
+    if (!hit) { $('#bstat').textContent = `Nothing called “${q}” in ${FLAG[app.country] || 'this country'}. Try the village or district name.`; return; }
+    builder.setView([+hit.lat, +hit.lon], 15); $('#bstat').textContent = `${hit.display_name.split(',').slice(0, 2).join(',')}. Tap where you start.`;
+  } catch { $('#bstat').textContent = 'Search is offline. Move the map with your finger, or use your location.'; }
 }
 async function builderGpx(file) {
   if (!file || !builder) return;

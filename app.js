@@ -1,7 +1,7 @@
 {
 // Playcay prototype: one page, hash routes, a browser-local "database" seeded from data.js.
 // shortcut: localStorage stands in for Supabase (docs/BACKEND.md); the real build swaps db.get/save for API calls.
-const KEY = 'playcay.v11'; // v10: real routes and distances; old demo data starts fresh
+const KEY = 'playcay.v12'; // v10: real routes and distances; old demo data starts fresh
 const S = window.SEED;
 const clone = o => JSON.parse(JSON.stringify(o));
 let db;
@@ -102,7 +102,7 @@ function expCard(e) {
   const h = host(e.hostId), left = e.slots.reduce((n, s) => n + (s[2] - s[3] > 0 ? 1 : 0), 0);
   return `<a class="card rv" href="#exp-${e.id}">
     <div class="ph"><img src="${e.img}" alt="${esc(e.title)}" loading="lazy">${heart(e)}<div class="chips"><span class="chip">${SPORT[e.sport].name}</span><span class="chip sun">${esc(e.level)}</span></div></div>
-    <div class="host-line"><img class="face" src="${h.photo}" alt=""><div><b>${esc(h.name)}</b> <span class="muted small">· ${esc(e.city)}, ${FLAG[e.country]}</span></div></div>
+    <div class="host-line"><img class="face" src="${h.photo}" alt=""><div><b class="vname">${esc(h.name)}${badge()}</b> <span class="muted small">· ${esc(e.city)}, ${FLAG[e.country]}</span></div></div>
     <h3>${esc(e.title)}</h3>
     <p class="local-tag">${esc(e.local)}</p>
     <div class="meta"><span>${e.km ? `${e.km} km · ${e.up.toLocaleString()} m up` : `${e.hours} h on court`}</span><b>${money(e.price)} <span class="muted small">/ person</span></b></div>
@@ -208,16 +208,27 @@ function startHero() {
 }
 
 /* ---------- Explore ---------- */
-const filt = { sport: 'all', country: 'all', month: 'all' };
+const filt = { sport: 'all', country: 'all', month: 'all', q: '' };
+// Search reads like a traveller types: a place, a sport, a host's name or a language, with or without accents.
+const norm = v => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const hits = (q, ...fields) => !q || norm(q).split(/\s+/).filter(Boolean).every(w => fields.some(f => norm(f).includes(w)));
+function exploreResults() {
+  const q = filt.q.trim();
+  const list = db.experiences.filter(e => { const h = host(e.hostId); return (filt.sport === 'all' || e.sport === filt.sport) && (filt.country === 'all' || e.country === filt.country) && (filt.month === 'all' || e.slots.some(s => s[0].startsWith(filt.month))) && hits(q, e.title, e.city, FLAG[e.country], SPORT[e.sport].name, h.name, h.langs, e.local); });
+  const hosts = db.hosts.filter(h => (filt.sport === 'all' || h.sports.includes(filt.sport)) && (filt.country === 'all' || h.country === filt.country) && hits(q, h.name, h.city, FLAG[h.country], h.langs, h.sports.map(k => SPORT[k].name).join(' ')));
+  return `${hosts.length ? `<h2 class="sec-s">Hosts${q ? ` for “${esc(q)}”` : ''}</h2><div class="hrail">${hosts.map(h => `<a class="hcard" href="#host-${h.id}"><img class="face" src="${h.photo}" alt=""><div><b class="vname">${esc(h.name)}${badge()}</b><span class="small muted">${esc(h.city)} · ${h.sports.map(k => SPORT[k].name + (h.levels?.[k] ? ' ' + esc(h.levels[k].split(' ·')[0]) : '')).join(' · ')}</span><span class="tiny muted">★ ${hostRating(h)} · ${h.sessions} sessions · ${esc(h.langs)}</span></div></a>`).join('')}</div>` : ''}
+    <h2 class="sec-s">Experiences${q ? ` for “${esc(q)}”` : ''}</h2>
+    ${list.length ? `<div class="grid3">${list.map(expCard).join('')}</div>`
+      : `<div class="empty"><h3>${q ? `Nothing for “${esc(q)}” yet.` : 'No host for that mix yet.'}</h3><p class="muted">Register interest and we email you the day one opens. Most destinations open at 30 players.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn sm sun" href="#unlock">See what opens next</a><button class="btn sm ghost" type="button" data-clear>Clear search and filters</button></div></div>`}`;
+}
 function explore() {
-  const list = db.experiences.filter(e => (filt.sport === 'all' || e.sport === filt.sport) && (filt.country === 'all' || e.country === filt.country) && (filt.month === 'all' || e.slots.some(s => s[0].startsWith(filt.month))));
   const seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button type="button" data-f="${k}" data-v="${v}" aria-pressed="${filt[k] === v}">${l}</button>`).join('')}</div>`;
   return `<div class="page"><div class="wrap">
     <div class="page-head"><div><h1 style="font-size:clamp(40px,5vw,64px)">Experiences</h1><p class="muted">Hosted by verified locals. Prices are the host’s, per person.</p></div><button class="btn sm sun" type="button" data-quiz>Find your trip in 3 taps</button></div>
+    <div class="search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" value="${esc(filt.q)}" placeholder="Places, sports, hosts, languages" aria-label="Search experiences and hosts" autocomplete="off" enterkeyhint="search"></div>
     <div class="filters">${seg('sport', [['all', 'All sports'], ...Object.entries(SPORT).map(([k, s]) => [k, s.name])])}${seg('country', [['all', 'Both countries'], ['VN', 'Vietnam'], ['MX', 'Mexico']])}
       <label class="sr" for="fm">Month</label><select class="pill" id="fm"><option value="all">Any month</option>${['2027-01', '2027-02', '2027-03'].map(m => `<option value="${m}" ${filt.month === m ? 'selected' : ''}>${new Date(m + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</option>`).join('')}</select></div>
-    ${list.length ? `<div class="grid3">${list.map(expCard).join('')}</div>`
-      : `<div class="empty"><h3>No host for that mix yet.</h3><p class="muted">Register interest and we email you the day one opens. Most destinations open at 30 players.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn sm sun" href="#unlock">See what opens next</a><button class="btn sm ghost" type="button" data-clear>Clear filters</button></div></div>`}
+    <div id="results" aria-live="polite">${exploreResults()}</div>
   </div></div>${footer()}`;
 }
 
@@ -283,6 +294,14 @@ function sumHtml(e) {
 }
 
 /* ---------- Host profile ---------- */
+// The first look at a host answers: what they play, how well, in which languages, and the proof (Strava).
+function hostQuick(h) {
+  return `<section class="hq rv" aria-label="${esc(h.name)} at a glance">
+    <div class="hq-sports">${h.sports.map(k => `<div class="hq-sport"><img src="${SPORT[k].img}" alt=""><div><b>${SPORT[k].name}</b><span>${esc(h.levels?.[k] || 'Level checked on the trial session')}</span></div></div>`).join('')}</div>
+    <dl class="hq-meta"><div><dt>Speaks</dt><dd>${h.langs.split(',').map(l => `<span class="hq-chip">${esc(l.trim())}</span>`).join('')}</dd></div>
+      <div><dt>Strava</dt><dd>${h.strava ? `${sBadge(h.strava)}<button class="link small" type="button" data-hstrava="${h.id}">Activities</button>` : '<span class="small muted">Not linked. Level checked on the trial session with Playcay.</span>'}</dd></div></dl>
+  </section>`;
+}
 function hostView(id) {
   const h = host(id); if (!h) return notFound();
   const list = db.experiences.filter(e => e.hostId === id);
@@ -291,9 +310,11 @@ function hostView(id) {
   return `<div class="hp">
     <header class="hp-cover"><img src="${list[0]?.img || h.photo}" alt="" fetchpriority="high"><div class="wrap hp-id">
       <img class="hp-face" src="${h.photo}" alt="${esc(h.name)}">
-      <div><p class="hp-where">${esc(h.city)} · ${FLAG[h.country]}</p><h1>${esc(h.name)}</h1><div class="hp-follow">${badge(true)}${me()?.hostId === h.id ? '' : followBtn(h.id)}<span class="small">${(n => `${n} ${n === 1 ? 'follower' : 'followers'}`)((h.followers || 0) + followers(h.id))}</span></div></div></div></header>
+      <div><p class="hp-where">${esc(h.city)} · ${FLAG[h.country]}</p><h1 class="vname">${esc(h.name)}${badge(true)}</h1><div class="hp-follow">${me()?.hostId === h.id ? '' : followBtn(h.id)}<span class="small">${(n => `${n} ${n === 1 ? 'follower' : 'followers'}`)((h.followers || 0) + followers(h.id))}</span></div></div></div></header>
     <div class="wrap">
-      <div class="hp-stats">${[[h.sessions, 'sessions hosted'], ['★ ' + hostRating(h), 'from players'], [h.since, 'host since'], [h.langs.split(',').length, 'languages']].map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join('')}</div>
+${hostQuick(h)}
+      <div class="hp-stats">${[[h.sessions, 'sessions hosted'], ['★ ' + hostRating(h), 'from players'], [h.since, 'host since'], [(h.track?.repeat ?? 0) + '%', 'players come back']].map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join('')}</div>
+
       <div class="hp-grid">
         <div class="hp-main">
           <blockquote class="hp-story rv">“${esc(h.bio)}”</blockquote>
@@ -637,7 +658,10 @@ function walk() {
   const w = $('#walk'), max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, scrollY / max) : 0;
   w.classList.toggle('on', scrollY > 40); w.firstElementChild.style.width = p * 100 + '%'; w.lastElementChild.style.left = `calc(${p * 100}% + ${p < .03 ? 11 : 0}px)`;
 }
-addEventListener('scroll', () => { const r = (location.hash || '#home').slice(1); if (r === 'home' || r === 'become-host' || r.startsWith('exp-') || (r.startsWith('host-') && !['host-apply', 'host-dash'].includes(r))) setOver(scrollY < Math.min(innerHeight * .7, 500)); }, { passive: true });
+// The bar stays clear over a photo only while nothing readable sits under it: it fills in as the host's face or the
+// experience chips reach it, so text never runs under the logo.
+const overStill = () => { const el = $('.hp-face, .exp-hero .chip'); return el ? el.getBoundingClientRect().top > bar.offsetHeight + 12 : scrollY < Math.min(innerHeight * .7, 500); };
+addEventListener('scroll', () => { const r = (location.hash || '#home').slice(1); if (r === 'home' || r === 'become-host' || r.startsWith('exp-') || (r.startsWith('host-') && !['host-apply', 'host-dash'].includes(r))) setOver(overStill()); }, { passive: true });
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); if (bar.classList.contains('open')) $('.menu-btn', bar)?.click(); } });
 
 // The host badge opens in place, even inside a link card, so capture it before the link does.
@@ -657,7 +681,7 @@ document.addEventListener('click', e => {
   if (d.country) { filt.country = d.country; }
   if (t.matches('.sport[data-sport]') && !me()) { draft.sports = [d.sport]; draft.step = 0; keepDraft(); }
   if (d.f) { filt[d.f] = d.v; return render(); }
-  if (t.matches('[data-clear]')) { Object.assign(filt, { sport: 'all', country: 'all', month: 'all' }); return render(); }
+  if (t.matches('[data-clear]')) { Object.assign(filt, { sport: 'all', country: 'all', month: 'all', q: '' }); return render(); }
   if (d.want) { const u = me(); if (!u) { toast('Make your profile first, then add your name.'); location.hash = 'join'; return; } (u.unlocks ||= []).push(d.want); save(); toast('You’re on the list. We email you when it opens.'); return render(); }
   if (d.share || t.matches('[data-invite]')) { navigator.clipboard?.writeText('https://playcay.co/join?ref=' + (db.session.me || 'demo')).catch(() => {}); return toast(d.share ? 'Link copied. Each friend who joins with it moves this place one closer, and you both get first pick of dates.' : 'Invite link copied: playcay.co/join?ref=…'); }
   // experience booking
@@ -714,6 +738,7 @@ document.addEventListener('click', e => {
   if (d.save) { e.preventDefault(); const u = me(); if (!u) { toast('Make your profile to save trips. We tell you when they open a date.'); location.hash = 'join'; return; }
     const sv = saved(u), on = sv.includes(d.save); on ? sv.splice(sv.indexOf(d.save), 1) : sv.push(d.save); save(); if ($('#drawer').classList.contains('on')) { t.setAttribute('aria-pressed', !on); const l = t.querySelector('span'); if (l) l.textContent = on ? 'Want to go' : 'Going list'; } else render(); return toast(on ? 'Off your going list.' : 'On your going list. We tell you when it opens a date that fits your trip.'); }
   if (d.ics) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsFor(db.requests.find(x => x.id === d.ics))], { type: 'text/calendar' })); a.download = 'playcay-trip.ics'; a.click(); return toast('Calendar file downloading.'); }
+  if (d.hstrava) return toast(`Prototype: this opens ${host(d.hstrava).name}’s Strava profile, linked and verified by Strava sign-in.`);
   if (t.matches('[data-gpx]')) return downloadGpx(exp(t.dataset.gpx));
   if (builderAct(t)) return;
   if (d.stamp) return stampDrawer(d.stamp);
@@ -752,6 +777,8 @@ document.addEventListener('click', e => {
 });
 $('#scrim').onclick = closeDrawer;
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-app]')) appDrawer(e.target.dataset.app); });
+// The route search sits inside the application form: Enter searches instead of sending the step.
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'b-q') { e.preventDefault(); builderSearch(e.target.value); } });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.bgpx != null) return builderGpx(t.files[0]);
@@ -767,6 +794,7 @@ document.addEventListener('change', e => {
   if (t.dataset.a === 'country') { app.country = t.value; keepApp(); return; }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'q') { filt.q = e.target.value.slice(0, 80); $('#results').innerHTML = exploreResults(); $$('#results .rv').forEach(el => el.classList.add('in')); return; }
   const t = e.target;
   const map = { js: 'strava', jn: 'name', je: 'email', jh: 'home' };
   if (map[t.id]) { draft[map[t.id]] = t.value; keepDraft(); const btn = $('#joinForm button[type=submit]'); const ok = draft.step === 3 ? !draft.strava || !!stravaId(draft.strava) : /\S+@\S+\.\S+/.test(draft.email) && draft.name.trim().length > 1; btn.disabled = !ok; if (draft.step === 3) btn.textContent = draft.strava ? 'Continue' : 'Skip for now'; return; }
@@ -1250,7 +1278,7 @@ function stampDrawer(place) {
 }
 
 // map.js sits outside this block and reads these helpers.
-Object.assign(window, { $, $$, esc, exp, host, toast, keepApp }); Object.defineProperty(window, 'app', { get: () => app, configurable: true });
+Object.assign(window, { $, $$, esc, exp, host, toast, keepApp, FLAG }); Object.defineProperty(window, 'app', { get: () => app, configurable: true });
 if (!location.hash) history.replaceState(null, '', '#home');
 render();
 }
