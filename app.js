@@ -122,14 +122,15 @@ function footer() {
 
 /* ---------- Home ---------- */
 // [photo, sport, where the photo is] — the four sports are the headline, so nobody reads the hero as one sport.
-const HERO = [['img/hero-hike.jpg', 'Hiking', 'Village paths, Sierra Norte'], ['img/hero-run.jpg', 'Running', 'Dawn loops with local crews'], ['img/hero-pickle.jpg', 'Pickleball', '6 am doubles with the regulars'], ['img/hero-ride.jpg', 'Cycling', 'Club roads and mountain passes']];
+// A fourth value keeps the subject in frame when a phone crops the photo to its middle.
+const HERO = [['img/hero-hike.jpg', 'Hiking', 'Village paths, Sierra Norte'], ['img/hero-run.jpg', 'Running', 'Ridge runs above the clouds'], ['img/hero-pickle.jpg', 'Pickleball', '6 am doubles with the regulars'], ['img/hero-ride.jpg', 'Cycling', 'Open roads at golden hour', '72%']];
 // Logo accent: the sole from the mark walks across the page, left foot, right foot.
 const prints = (n = 7, cls = '') => `<div class="prints ${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<img src="brand/playcay-sole.svg" alt="" class="${i % 2 ? 'r' : 'l'}">`).join('')}</div>`;
 function home() {
   const total = Object.values(db.interests).reduce((n, c) => n + c.VN + c.MX, 0);
   return `
   <section class="door" aria-label="Playcay">
-    <div class="door-win">${HERO.map((h, i) => `<img src="${h[0]}" alt="" class="${i ? '' : 'on'}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>
+    <div class="door-win">${HERO.map((h, i) => `<img src="${h[0]}" alt="" class="${i ? '' : 'on'}"${h[3] ? ` style="object-position:${h[3]} 50%"` : ''} ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>
     <div class="wrap in">
       <h1 class="sl"><span class="sr">Hiking, running, pickleball and cycling with locals.</span>${HERO.map((h, i) => `<button type="button" class="sl-s" data-slide="${i}" aria-pressed="${!i}" aria-hidden="true" tabindex="-1">${h[1]}</button>`).join('')}<span class="sl-w" aria-hidden="true">with locals.</span></h1>
       <p class="lead">A verified local takes you along on the trail, road or court they’d be on anyway. The US, Vietnam and Mexico first.</p>
