@@ -986,5 +986,10 @@ a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){.df-spin{animation:none}}
 /* Review 2026-12-18b */
 .post .hhead a[href^="#exp-"],.pw .tiny a,.dash .row a[href^="#player-"],.dash .strava-a{display:inline-block;padding:12px 0;margin:-12px 0}
-.dupr-own{margin:14px 0 0}.dupr-own .dupr-card{margin:0}
+.dupr-own .dupr-card{margin:0}
 .bk-why{margin:-6px 0 0;text-align:center}
+.pk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}.prep .pk-chips{margin:0}.prep .pk-chips .chip{background:var(--cream);color:var(--ink)}
+.pk-chips button.chip{min-height:44px}.pk-chips button.chip[aria-pressed=true]::before{content:"✓ "}
+.pk-add{display:flex;gap:8px;margin-top:10px}.pk-add input{flex:1}
+.lab-t{display:block;font-weight:700;font-size:15px}
+.dupr-own{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:14px 0 0}.dupr-own > .dupr-card{flex:1}

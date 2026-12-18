@@ -133,7 +133,7 @@ window.Motion = (() => {
   // Between pages the view only cross-fades, so each flow hands off without a jump (review 2026-12-17 #1).
   function wipe(render) {
     if (!booted) { booted = true; document.getElementById('intro')?.remove(); }
-    if (reduce || busy) return render();
+    if (reduce || busy || document.hidden) return render(); // a hidden tab never finishes the fade
     const v = document.getElementById('view');
     busy = true;
     gsap.to(v, { autoAlpha: 0, duration: .12, ease: 'power1.in', onComplete: () => {
