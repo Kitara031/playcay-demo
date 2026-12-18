@@ -1083,18 +1083,17 @@ function threadList(u, empty) {
 }
 function inboxView() {
   const u = me(); if (!u) return gate('Make your profile to get updates and chats.', 'join', 'Create your profile', { after: 'inbox' });
-  const al = alertsOf(u), shown = Math.max(1, Math.min(al.filter(a => !a.read).length, UPDATES_OPEN));
+  const al = alertsOf(u), shown = 1;
   const html = `<div class="page"><div class="wrap" style="max-width:860px">
     <div class="page-head"><div><h1 class="t-page">Inbox</h1><p class="muted">Dates that match your trips, places getting closer, and your chats.</p></div></div>
-    <div class="panel"><div class="sec-row"><h3>Updates</h3>${al.length > shown ? `<a class="link small" href="#updates">See all ${al.length}</a>` : ''}</div>${al.length ? `<div class="al-list" id="al-list" data-rows="${shown}">${al.map(alertRow).join('')}</div>${al.length > shown ? `<button class="link small" type="button" data-almore aria-expanded="false" aria-controls="al-list">Show more</button>` : ''}`
+    <div class="panel"><div class="sec-row"><h3>Updates</h3>${al.length > shown ? `<a class="link small" href="#updates">See all ${al.length}</a>` : ''}</div>${al.length ? `<div class="al-list" id="al-list">${al.map(alertRow).join('')}</div>${al.length > shown ? `<button class="link small" type="button" data-almore aria-expanded="false" aria-controls="al-list">Show more</button>` : ''}`
       : u.hostId ? `<p class="muted small">Nothing new yet. Requests, cancellations and team notes land here.</p><a class="link small" href="#playpal-dash">Your dashboard</a>` : u.trips?.length ? `<p class="muted small">Nothing new yet. We tell you here the moment a Playpal opens a date on your trip.</p><a class="link small" href="#explore">Find a date</a>` : `<p class="muted small">Save a trip on your profile and we tell you the moment a Playpal opens a date in your sport and month.</p><a class="link small" href="#me">Add a trip</a>`}</div>
     <div class="panel" style="margin-top:22px"><h3>Chats</h3>${threadList(u, u.hostId ? 'When you confirm a player, a chat for that date opens here.' : 'A chat opens when a Playpal confirms your date. People you played with can message you too.')}${u.hostId ? '<a class="link small" href="#playpal-dash">Your dashboard</a>' : '<a class="link small" href="#explore">Find a date</a>'}</div>
   </div></div>${footer()}`;
   al.forEach(a => a.read = true); save();
   return html;
 }
-// The inbox opens on the newest update (every unread one, up to UPDATES_OPEN); Show more scrolls the rest in place, See all is its own page.
-const UPDATES_OPEN = 3;
+// The inbox opens on the newest update; Show more scrolls three in place, See all is its own page (founder: foundation first, tune with data).
 const alertsOf = u => myAlerts(u).map((a, i) => [a, i]).sort(([a, i], [b, j]) => b.at.localeCompare(a.at) || j - i).map(([a]) => a); // newest first, same day too
 const alertRow = a => `<a class="alert ${a.read ? '' : 'new'}" href="${a.href}"${a.slot != null ? ` data-date="${a.slot}"` : ''}><i aria-hidden="true"></i><span>${esc(a.text)}<span class="tiny muted">${fmtDate(a.at)}</span></span></a>`;
 function updatesView() {

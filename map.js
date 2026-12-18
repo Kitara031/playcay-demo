@@ -49,17 +49,18 @@ function routeMap(e, id, booked) {
 }
 
 const maps = new Map();
-// The Claude page blocks remote images, so its build carries the OSM tiles around each route (tiles/index.js sets
-// PC_TILES: place id → [min zoom, max zoom]); everywhere else the live OSM server serves them.
+// The Claude page blocks remote images, so its build carries the OSM map around each route, one stitched image per zoom
+// (tiles/index.js sets PC_TILES: place id → { z: [min, max], m: [[image, bounds], …] }); elsewhere the live OSM server serves tiles.
 function newMap(el, id) {
   if (!window.L) { el.innerHTML = '<p class="small muted map-off">The map didn’t load. Distance and climb above come from the Playpal’s route.</p>'; return null; }
   // One finger scrolls the page on phones; two fingers or the buttons move the map.
   const m = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomSnap: .25, attributionControl: true });
   m.attributionControl.setPrefix(false); m.zoomControl.setPosition('topright');
   const own = window.PC_TILES?.[id];
-  if (own) { m.setMinZoom(own[0]); m.setMaxZoom(own[1] + 1); }
-  // Anything still missing (a new Playpal's route on the Claude page) draws on a quiet grid instead of broken tiles.
-  L.tileLayer(own ? 'tiles/{z}/{x}/{y}.png' : TILES, { attribution: TILE_CREDIT, maxZoom: 19, ...(own && { maxNativeZoom: own[1] }) }).on('tileerror', () => el.classList.add('notiles')).addTo(m);
+  const miss = () => el.classList.add('notiles'); // anything missing draws on a quiet grid instead of broken tiles
+  // Coarse images first, so the sharper one sits on top and the wider one fills the edges.
+  if (own) { m.setMinZoom(own.z[0]); m.setMaxZoom(own.z[1] + 1); own.m.forEach(([src, b], i) => L.imageOverlay(src, b, { attribution: i ? '' : TILE_CREDIT }).on('error', miss).addTo(m)); }
+  else L.tileLayer(TILES, { attribution: TILE_CREDIT, maxZoom: 19 }).on('tileerror', miss).addTo(m);
   return m;
 }
 const dot = (m, p, cls) => L.marker(ll(p), { icon: L.divIcon({ className: 'mk ' + cls, iconSize: null }), keyboard: false, interactive: false }).addTo(m);
