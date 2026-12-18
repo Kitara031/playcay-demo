@@ -1,7 +1,7 @@
 {
 // Playcay prototype: one page, hash routes, a browser-local "database" seeded from data.js.
 // shortcut: localStorage stands in for Supabase (docs/BACKEND.md); the real build swaps db.get/save for API calls.
-const KEY = 'playcay.v8'; // v8: pickleball clip and demand; old demo data starts fresh
+const KEY = 'playcay.v9'; // v9: sport only (no meals or stays), host prep lists; old demo data starts fresh
 const S = window.SEED;
 const clone = o => JSON.parse(JSON.stringify(o));
 let db;
@@ -148,7 +148,7 @@ function home() {
   <section>${prints()}<div class="wrap">
     <div class="sec-head"><h2 data-split>From outsider<br>to teammate.</h2><p class="muted">No tours, no guides with flags. A host who lives there takes you along on their own Saturday.</p></div>
     <div class="steps">
-      ${[['img/hero-run.jpg', 'Tell us how you play', 'Four sports, your level in plain numbers, a link to your Strava. Two minutes.'], ['img/sapa.jpg', 'Pick a host’s date', 'Every host is checked by our team: ID, references, a video call and a trial session.'], ['img/food-vn.jpg', 'Play, eat, stay a night', 'Some hosts add a home meal or a registered homestay. Each stamp goes in your Playcay passport.']].map(([img, t, d], i) => `<div class="step rv"><div class="ph"><img src="${img}" alt="" loading="lazy"><b>${i + 1}</b></div><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}
+      ${[['img/hero-run.jpg', 'Tell us how you play', 'Four sports, your level in plain numbers, a link to your Strava. Two minutes.'], ['img/sapa.jpg', 'Pick a host’s date', 'Every host is checked by our team: ID, references, a video call and a trial session.'], ['img/hikers-peak.jpg', 'Arrive ready, then play', 'Your host sends what to bring, how to train and how to get there. Each session stamps your Playcay passport.']].map(([img, t, d], i) => `<div class="step rv"><div class="ph"><img src="${img}" alt="" loading="lazy"><b>${i + 1}</b></div><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}
     </div>
   </div></section>
 
@@ -169,7 +169,7 @@ function home() {
 
   <section class="night"><div class="wrap trust">
     <div class="rv"><h2 data-split>The badge means<br>we met them.</h2><p class="muted" style="margin:16px 0 26px">Anyone can apply to host. Only people who pass every check get the Playcay host badge.</p>
-      <ul class="checks">${[['ID checked by our verification partner', 'We keep the result, never the document.'], ['Two references and a video call', 'Someone in their sport vouches for them.'], ['A trial session with our team', 'We play the route before you do.'], ['First aid for trails and roads', 'Required for hikes, runs and rides.'], ['Meals and stays only with the papers', 'A stay shows up only once its licence is on file.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
+      <ul class="checks">${[['ID checked by our verification partner', 'We keep the result, never the document.'], ['Two references and a video call', 'Someone in their sport vouches for them.'], ['A trial session with our team', 'We play the route before you do.'], ['First aid for trails and roads', 'Required for hikes, runs and rides.'], ['A prep list from every host', 'What to bring, how to train and how to get there, before you go.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
     <div class="badge-big rv" data-stamp><div class="host-line"><img class="face" src="img/p-lucia.jpg" alt="" style="width:64px;height:64px"><div><h3>Lucía</h3><span class="muted small">Sierra Norte, Oaxaca</span></div></div>${badge()}<p>29 sessions · 4.98 from players · Spanish, English, some Zapotec</p><a class="btn sm" href="#host-lucia">See Lucía’s profile</a></div>
   </div></section>
 
@@ -250,7 +250,6 @@ let pick = { slot: null, addons: [] };
 function expView(id) {
   const e = exp(id); if (!e) return notFound();
   const h = host(e.hostId), u = me();
-  const offered = e.addons.filter(a => a.licence !== 'missing');
   const mine = u && db.requests.find(r => r.expId === e.id && r.userId === u.id && r.status !== 'declined');
   return `
   <div class="exp-hero"><img src="${e.img}" alt=""><div class="wrap"><div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><span class="chip">${SPORT[e.sport].name}</span><span class="chip sun">Level ${esc(e.level)}</span><span class="chip ink">${esc(e.city)}, ${FLAG[e.country]}</span></div><h1 style="font-size:clamp(38px,6vw,76px);max-width:14ch">${esc(e.title)}</h1></div></div>
@@ -264,8 +263,9 @@ function expView(id) {
       ${clipsFor(c => c.exp === e.id).length || canClip(e) ? `<h3 class="rv" style="margin:34px 0 12px">Clips from the day</h3>${clipRail(clipsFor(c => c.exp === e.id), e)}` : ''}
       ${(db.photos || []).some(x => x.exp === e.id) ? `<h3 class="rv" style="margin:34px 0 12px">From the trail</h3><div class="shots">${db.photos.filter(x => x.exp === e.id).map(x => `<img src="${x.src}" alt="" loading="lazy">`).join('')}</div>` : ''}
       <h3 class="rv" style="margin:34px 0 12px">What players say</h3>${playerReviews(r => r.exp === e.id).length ? `<div class="rvws">${reviewCards(playerReviews(r => r.exp === e.id))}</div>` : `<p class="muted small">No reviews yet. Every player who plays this route is asked, and both sides show at once.</p>`}
+      ${prepBlock(e, h)}
       <h3 class="rv" style="margin:34px 0 12px">Good to know</h3>
-      <ul class="rv soles"><li>Your level is checked against the host’s range before they confirm. If it is a stretch, they suggest a better date.</li><li>Weather call by the host the evening before. Moved for free, or refunded in full.</li><li>${e.addons.some(a => a.licence === 'missing') ? 'This host is still filing papers for a stay, so it is not offered yet.' : 'Meals and stays listed here have their papers on file with Playcay.'}</li></ul>
+      <ul class="rv soles"><li>Your level is checked against the host’s range before they confirm. If it is a stretch, they suggest a better date.</li><li>Weather call by the host the evening before. Moved for free, or refunded in full.</li></ul>
     </div>
     <aside class="side" id="book">
       ${mine ? `<h3>You’re on the list</h3><p><span class="status ${mine.status === 'confirmed' ? 'ok' : 'wait'}">${mine.status === 'confirmed' ? 'Confirmed by ' + esc(h.name) : 'Waiting for ' + esc(h.name)}</span></p><p class="muted small">${fmtDate(e.slots[mine.slot][0])} · ${e.slots[mine.slot][1]}</p><a class="btn" href="#me">Open my journey</a>` : `
@@ -273,7 +273,7 @@ function expView(id) {
       ${(() => { const fr = u ? db.users.filter(o => o.id !== u.id && (follows(u).includes(o.id) || playedWith(u).includes(o)) && db.requests.some(r => r.expId === e.id && r.userId === o.id && r.status !== 'declined')) : []; return fr.length || e.saves ? `<p class="proof small">${fr.length ? `<b>${esc(fr[0].name.split(' ')[0])}</b>, ${follows(u).includes(fr[0].id) ? 'who you follow' : 'who you played with'}, is going. ` : ''}${e.saves ? `${e.saves} players want to go.` : ''}</p>` : ''; })()}
       <div class="lab" style="font-weight:700">Pick a date</div>
       <div class="slots">${e.slots.map((s, i) => { const left = s[2] - s[3]; return `<button class="slot" type="button" data-slot="${i}" aria-pressed="${pick.slot === i}" ${left ? '' : 'disabled'}><b>${fmtDate(s[0])} · ${s[1]}</b><span class="left">${left ? left + ' left of ' + s[2] + (s[4] && s[3] < s[4] ? ` · runs from ${s[4]}` : '') : 'Full'}</span></button>`; }).join('')}</div>
-      ${offered.length ? `<div><div class="lab" style="font-weight:700;margin-bottom:4px">Add from ${esc(h.name)}</div>${offered.map(a => `<label class="addon"><input type="checkbox" data-addon="${a.id}" ${pick.addons.includes(a.id) ? 'checked' : ''}><span>${esc(a.label)}${a.licence === 'verified' ? '<br><span class="tiny muted">Papers on file with Playcay</span>' : ''}</span><b>${money(a.price)}</b></label>`).join('')}</div>` : ''}
+      ${e.addons.length ? `<div><div class="lab" style="font-weight:700;margin-bottom:4px">Gear from ${esc(h.name)}</div>${e.addons.map(a => `<label class="addon"><input type="checkbox" data-addon="${a.id}" ${pick.addons.includes(a.id) ? 'checked' : ''}><span>${esc(a.label)}</span><b>${money(a.price)}</b></label>`).join('')}</div>` : ''}
       <div id="sum"></div>
       <button class="btn sun" type="button" id="reqBtn" ${pick.slot == null ? 'disabled' : ''}>${u ? 'Request to join' : 'Create profile to request'}</button>
       <p class="note">You pay only when ${esc(h.name)} confirms. <button class="link" type="button" data-policy>Cancellation policy</button></p>`}
@@ -287,7 +287,7 @@ function sumHtml(e) {
   const add = e.addons.filter(a => pick.addons.includes(a.id)).reduce((n, a) => n + a.price, 0);
   const sub = e.price + add, f = svcFee(sub), d = new Date(e.slots[pick.slot][0] + 'T12:00:00');
   d.setDate(d.getDate() - 7);
-  return `<div class="row"><span>Session</span><span>${usd(e.price)}</span></div>${add ? `<div class="row"><span>Add-ons</span><span>${usd(add)}</span></div>` : ''}<div class="row"><span>Playcay service fee</span><span>${usd(f)}</span></div><div class="total"><span>Total</span><span>${usd(sub + f)}</span></div>
+  return `<div class="row"><span>Session</span><span>${usd(e.price)}</span></div>${add ? `<div class="row"><span>Gear hire</span><span>${usd(add)}</span></div>` : ''}<div class="row"><span>Playcay service fee</span><span>${usd(f)}</span></div><div class="total"><span>Total</span><span>${usd(sub + f)}</span></div>
     <p class="tiny muted">The fee covers secure payment, support and your session cover. Free cancellation until ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}; after that, 50% back until 48 hours before.</p>`;
 }
 
@@ -462,14 +462,14 @@ function becomeHost() {
     <div class="steps" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['Apply', '15 minutes: you, your sport, the route you’d share.'], ['Video call', '20 minutes with Playcay. References in your sport.'], ['Trial session', 'We join your route once, like a real player.'], ['Badge', 'You publish dates. Players request, you confirm.']].map(([a, b], i) => `<div class="step rv"><b>${i + 1}</b><h3>${a}</h3><p class="muted">${b}</p></div>`).join('')}</div>
   </div></section>
   <section class="paper"><div class="wrap trust">
-    <div class="rv"><h2>You set the price. We show it as yours.</h2><p class="muted" style="margin:16px 0">Players see your price, and our service fee on its own line. Playcay takes 20% as a New host and 16% at Top, and pays the tax on your share for you. Paid 3 days after each session, the next morning once you’re Trusted.</p><ul class="checks">${[['Meals and stays are optional', 'Offer them once your licence is on file with us: in Vietnam a registered household business and, for stays, the security certificate; in Mexico your RFC and local permit.'], ['Your ID is checked by a partner', 'We keep the pass/fail result, never the document.'], ['Players are matched to your level', 'You see their sports, levels and Strava link before you confirm.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
+    <div class="rv"><h2>You set the price. We show it as yours.</h2><p class="muted" style="margin:16px 0">Players see your price, and our service fee on its own line. Playcay takes 20% as a New host and 16% at Top, and pays the tax on your share for you. Paid 3 days after each session, the next morning once you’re Trusted.</p><ul class="checks">${[['Just the sport', 'Your session, and your gear for hire if you like. Players find their own food and bed; you tell them where.'], ['Your ID is checked by a partner', 'We keep the pass/fail result, never the document.'], ['Players are matched to your level', 'You see their sports, levels and Strava link before you confirm.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><br><span class="muted">${b}</span></div></li>`).join('')}</ul></div>
     <img class="rv" src="img/food-mx.jpg" alt="" style="border-radius:28px;aspect-ratio:4/5;object-fit:cover">
   </div></section>
   <section class="sunband"><div class="wrap closing"><h2>Ready to take players along?</h2><a class="btn" href="#host-apply">Start your application</a></div></section>${footer()}`;
 }
-const APP_ART = ['img/hammock.jpg', 'img/mtb.jpg', 'img/hagiang.jpg', 'img/food-vn.jpg', 'img/hikers-peak.jpg'];
-const APP_Q = ['Start with you.', 'Show us how you play.', 'The route you already love.', 'Meals and stays, done right.', 'Safety first, then the fun.'];
-let app = (() => { try { return JSON.parse(sessionStorage.getItem('pc.app')) || null; } catch { return null; } })() || { step: 0, name: '', city: '', country: 'VN', langs: '', phone: '', sport: '', proof: '', story: '', title: '', local: '', meet: '', km: '', up: '', max: '6', price: '', days: [], time: '06:00', meal: false, stay: false, licence: '', firstaid: false, agree: false };
+const APP_ART = ['img/hammock.jpg', 'img/mtb.jpg', 'img/hagiang.jpg', 'img/hero-hike.jpg', 'img/hikers-peak.jpg'];
+const APP_Q = ['Start with you.', 'Show us how you play.', 'The route you already love.', 'Help them arrive ready.', 'Safety first, then the fun.'];
+let app = (() => { try { return JSON.parse(sessionStorage.getItem('pc.app')) || null; } catch { return null; } })() || { step: 0, name: '', city: '', country: 'VN', langs: '', phone: '', sport: '', proof: '', story: '', title: '', local: '', meet: '', km: '', up: '', max: '6', price: '', days: [], time: '06:00', pack: '', train: '', fuel: '', travel: '', firstaid: false, agree: false };
 const keepApp = () => { try { sessionStorage.setItem('pc.app', JSON.stringify(app)); } catch {} };
 function apply() {
   if (app.sent) return appStatus();
@@ -478,10 +478,11 @@ function apply() {
   if (st === 0) body = `<h2>About you</h2>${f('name', 'Full name', 'autocomplete="name"')}<div class="two">${f('city', 'Town or city')}<div class="field"><label for="a-country">Country</label><select id="a-country" data-a="country"><option value="VN" ${app.country === 'VN' ? 'selected' : ''}>Vietnam</option><option value="MX" ${app.country === 'MX' ? 'selected' : ''}>Mexico</option></select></div></div>${f('langs', 'Languages you can host in', 'placeholder="Vietnamese, English"')}${f('phone', 'Phone (WhatsApp or Zalo)', 'type="tel" autocomplete="tel"', 'Only Playcay sees this.')}`;
   if (st === 1) body = `<h2>Your sport</h2><div class="pick">${Object.entries(SPORT).map(([k, s]) => `<button type="button" data-asport="${k}" aria-pressed="${app.sport === k}"><img src="${s.img}" alt="">${s.name}</button>`).join('')}</div>${f('proof', 'Proof of level', 'placeholder="DUPR id, Strava link, race results"', 'Anything we can check. A link is best.')}<div class="field"><label for="a-story">How long, with whom, how often?</label><textarea id="a-story" data-a="story">${esc(app.story)}</textarea></div>`;
   if (st === 2) body = `<h2>Your experience</h2>${f('title', 'Give it a name', 'placeholder="The terrace path to Tả Van"')}${f('local', 'What makes it the local way?', 'placeholder="The path my family walks to market"')}${f('meet', 'Meeting point', 'placeholder="Tả Van bridge, by the café"')}${app.sport !== 'pickleball' ? `<div class="two">${f('km', 'Distance (km)', 'inputmode="decimal"')}${f('up', 'Climb (m)', 'inputmode="numeric"')}</div><div class="field"><span class="lab">Planned route</span><input type="file" accept=".gpx,.fit,.tcx" aria-label="Upload a GPX file"><span class="hint">GPX from Strava, Komoot or Garmin. Players see a profile, the file after they are confirmed.</span></div>` : ''}<div class="two">${f('max', 'Players per session', 'inputmode="numeric"')}${f('price', 'Your price per person (USD)', 'inputmode="numeric"')}</div><p class="small muted" id="takehome" style="margin:-6px 0 14px">${takeHome()}</p><div class="field"><span class="lab">Days you usually go</span><div class="seg">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<button type="button" data-day="${d}" aria-pressed="${app.days.includes(d)}">${d}</button>`).join('')}</div></div>${f('time', 'Start time', 'type="time"')}`;
-  if (st === 3) body = `<h2>Meals and stays</h2><p class="muted">Optional. Many hosts start with the sport only and add these later.</p>
-    <label class="addon"><input type="checkbox" data-ab="meal" ${app.meal ? 'checked' : ''}><span><b>I’d like to offer a meal</b><br><span class="small muted">A home-cooked lunch or dinner after the session.</span></span><span></span></label>
-    <label class="addon"><input type="checkbox" data-ab="stay" ${app.stay ? 'checked' : ''}><span><b>I’d like to offer a night’s stay</b><br><span class="small muted">Your homestay, guesthouse or a cabaña you run.</span></span><span></span></label>
-    ${app.meal || app.stay ? `<div class="panel" style="background:var(--cream)"><b>What we need before we can show it</b><p class="small">${app.country === 'VN' ? 'Vietnam: household business registration (đăng ký hộ kinh doanh)' + (app.stay ? ', the security and order certificate for accommodation, and you register foreign guests’ stays (khai báo lưu trú) each night.' : '. Food hygiene paperwork if your ward asks for it.') : 'Mexico: your RFC (registered with SAT)' + (app.stay ? ', your state or municipal hospedaje permit, and the Registro Nacional de Turismo where it applies.' : ' and the local permit your municipio requires for food.')}</p><div class="field"><label for="a-lic">Upload your papers</label><input id="a-lic" type="file" accept="image/*,.pdf" data-lic><span class="hint">${app.licence ? 'Attached: ' + esc(app.licence) : 'You can send them later. Your sport goes live first.'}</span></div></div>` : ''}`;
+  if (st === 3) body = `<h2>Get your players ready</h2><p class="muted">Players get this the day they book, and a reminder the week before.</p>
+    <div class="field"><label for="a-pack">What to bring</label><textarea id="a-pack" data-a="pack" placeholder="Trail shoes with grip&#10;Rain jacket&#10;2 L of water">${esc(app.pack)}</textarea><span class="hint">One item per line. Players tick them off.</span></div>
+    ${f('train', 'How to train for it', 'placeholder="Two 3-hour hikes with hills in the month before"')}
+    ${f('fuel', 'Food and water on the day', 'placeholder="Real breakfast before 7. Phở stop on the way."')}
+    ${f('travel', 'Getting there', 'placeholder="Night train to Lào Cai, sleep in Sa Pa the night before"')}`;
   if (st === 4) body = `<h2>Safety and agreement</h2>${app.country === 'MX' ? `<div class="field"><label for="a-rfc">Your RFC (registered with SAT)</label><input id="a-rfc" data-a="rfc" value="${esc(app.rfc || '')}" autocomplete="off" placeholder="13 characters"><span class="hint">Add it before your first payout. With an RFC the law has us withhold 10.5% (ISR 2.5%, IVA 8%); without one, 36%. On a $40 session as a New host: you receive $27.80 with an RFC, $17.60 without.</span></div>` : ''}
     <div class="panel" style="background:var(--cream)"><b>ID check</b><p class="small">After you submit, you get a link from our verification partner to scan your ID and take a selfie. Playcay keeps the result, never the document.</p></div>
     <label class="addon"><input type="checkbox" data-ab="firstaid" ${app.firstaid ? 'checked' : ''}><span><b>I hold a first-aid certificate</b><br><span class="small muted">Required for hiking, running and cycling. No certificate yet? We point you to a one-day course.</span></span><span></span></label>
@@ -553,7 +554,7 @@ function admin() {
     <table class="stack"><thead><tr><th>Applicant</th><th>Sport</th><th>Place</th><th>Submitted</th><th>Status</th></tr></thead><tbody>${db.hostApps.map(a => `<tr class="click" data-app="${a.id}" tabindex="0"><td><div class="host-line"><img class="face" src="${a.photo}" alt="">${esc(a.name)}</div></td><td>${SPORT[a.sport].name}</td><td>${esc(a.city)}, ${a.country}</td><td>${a.submitted}</td><td><span class="status ${{ approved: 'ok', rejected: 'no', needs_info: 'no' }[a.status] || 'wait'}">${{ submitted: 'New', in_review: 'In review', needs_info: 'Needs info', approved: 'Badged', rejected: 'Declined' }[a.status]}</span></td></tr>`).join('')}</tbody></table>`;
   if (atab === 'requests') body = `<h1 style="font-size:40px">Requests</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Player</th><th>Experience</th><th>Date</th><th>Status</th></tr></thead><tbody>${db.requests.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<tr><td>${esc(p?.name || '')}</td><td>${esc(e.title)} · ${esc(host(e.hostId).name)}</td><td>${fmtDate(e.slots[r.slot][0])}</td><td><span class="status ${r.status === 'requested' ? 'wait' : r.status === 'declined' ? 'no' : 'ok'}">${r.status}</span></td></tr>`; }).join('')}</tbody></table>`;
   if (atab === 'players') body = `<h1 style="font-size:40px">Players</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Name</th><th>Sports and levels</th><th>Trips</th><th>Strava</th><th>Joined</th></tr></thead><tbody>${db.users.filter(u => u.role === 'player').map(u => `<tr><td>${esc(u.name)}<br><span class="tiny muted">${esc(u.home)}</span></td><td>${Object.entries(u.sports).map(([k, l]) => SPORT[k].name + ' ' + esc(l.split(' ·')[0])).join(', ')}</td><td>${u.trips.map(t => t.country + (t.month ? ' ' + t.month : '')).join(', ')}</td><td>${u.strava ? `<a class="strava-a" href="${esc(stravaHref(u.strava))}" target="_blank" rel="noopener noreferrer">${u.strava.verified ? 'Verified' : 'Linked'} ↗</a>` : '—'}</td><td>${u.joined}</td></tr>`).join('')}</tbody></table>`;
-  if (atab === 'experiences') body = `<h1 style="font-size:40px">Experiences</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Experience</th><th>Host</th><th>Add-ons</th><th>Dates</th></tr></thead><tbody>${db.experiences.map(e => `<tr><td><a href="#exp-${e.id}">${esc(e.title)}</a></td><td>${esc(host(e.hostId).name)}</td><td>${e.addons.map(a => `${esc(a.id)} <span class="status ${a.licence === 'missing' ? 'no' : 'ok'}">${a.licence === 'missing' ? 'licence missing, hidden' : a.licence === 'verified' ? 'licence on file' : 'no licence needed'}</span>`).join('<br>')}</td><td>${e.slots.length}</td></tr>`).join('')}</tbody></table>`;
+  if (atab === 'experiences') body = `<h1 style="font-size:40px">Experiences</h1><table class="stack" style="margin-top:18px"><thead><tr><th>Experience</th><th>Host</th><th>Gear for hire</th><th>Dates</th></tr></thead><tbody>${db.experiences.map(e => `<tr><td><a href="#exp-${e.id}">${esc(e.title)}</a></td><td>${esc(host(e.hostId).name)}</td><td>${e.addons.map(a => `${esc(a.label)} ${money(a.price)}`).join('<br>')}</td><td>${e.slots.length}</td></tr>`).join('')}</tbody></table>`;
   if (atab === 'interest') body = `<h1 style="font-size:40px">Interest</h1><p class="muted" style="margin-bottom:18px">Decides where we recruit hosts next.</p>${interestBars()}<h3 style="margin:26px 0 12px">Waitlists</h3><div class="bars">${db.unlocks.map(x => `<div class="b"><span>${esc(x.city)}</span><div><i class="sun" style="width:${x.have / x.need * 100}%"></i></div><span>${x.have}/${x.need}</span></div>`).join('')}</div>`;
   return `<div class="admin"><aside><a class="logo" href="#home" style="padding:4px 10px 18px"><img src="brand/playcay-mark-light.svg" alt="" style="height:34px"><img class="word" src="brand/playcay-wordmark-light.svg" alt="Playcay" style="height:22px"></a>${tabs.map(([k, l, n]) => `<button type="button" data-tab="${k}" aria-current="${atab === k}">${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}<button type="button" data-reset style="margin-top:auto;opacity:.7">Reset demo data</button></aside><main>${body}</main></div>`;
 }
@@ -565,12 +566,11 @@ const REQUIRED = [['id', 'ID check passed (partner result)'], ['refs', 'Two refe
 function appDrawer(id) {
   const a = db.hostApps.find(x => x.id === id);
   const need = REQUIRED.filter(([k]) => k !== 'firstaid' || a.sport !== 'pickleball');
-  const ready = need.every(([k]) => a.checks[k]) && a.checks.licence !== false;
+  const ready = need.every(([k]) => a.checks[k]);
   openDrawer(`<div class="host-line"><img class="face" src="${a.photo}" alt="" style="width:64px;height:64px"><div><h2 style="font-size:30px">${esc(a.name)}</h2><span class="muted">${SPORT[a.sport].name} · ${esc(a.city)}, ${FLAG[a.country]} · applied ${a.submitted}</span></div></div>
     <p>${esc(a.story)}</p>
     <div class="panel" style="background:var(--cream)"><b>${esc(a.exp.title)}</b><span class="small muted">${a.exp.km ? a.exp.km + ' km · ' + a.exp.up + ' m up · ' : ''}${a.exp.max} players · $${a.exp.price} per person</span></div>
-    <div class="checklist">${need.map(([k, l]) => `<label><input type="checkbox" data-chk="${k}" ${a.checks[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}
-      ${a.checks.licence !== null ? `<label><input type="checkbox" data-chk="licence" ${a.checks.licence ? 'checked' : ''}><span>Meal or stay licence checked ${a.country === 'VN' ? '(hộ kinh doanh, security certificate)' : '(RFC, local permit)'}</span></label>` : ''}</div>
+    <div class="checklist">${need.map(([k, l]) => `<label><input type="checkbox" data-chk="${k}" ${a.checks[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     ${a.note ? `<p class="small"><b>Note:</b> ${esc(a.note)}</p>` : ''}
     <div class="acts-row"><button class="btn sun" type="button" data-decide="approved" ${ready ? '' : 'disabled'}>Approve and give badge</button><button class="btn ghost" type="button" data-decide="needs_info">Ask for more</button><button class="link" type="button" data-decide="rejected">Decline</button></div>
     <p class="tiny muted">${ready ? 'All required checks done.' : 'The badge unlocks when every required check is ticked.'}</p>`);
@@ -743,7 +743,7 @@ document.addEventListener('click', e => {
     if (d.decide === 'needs_info') a.note ||= 'Please send your first-aid certificate.';
     if (d.decide === 'approved' && !db.hosts.find(h => h.id === a.id)) {
       db.hosts.push({ id: a.id, name: a.name, photo: a.photo, city: a.city, country: a.country, sports: [a.sport], langs: a.langs || 'English', since: 'Dec 2026', sessions: 0, rating: '—', bio: a.story });
-      db.experiences.push({ id: a.id + '-1', hostId: a.id, sport: a.sport, country: a.country, city: a.city, img: SPORT[a.sport].img, title: a.exp.title, local: a.exp.local || a.story, level: '—', km: a.exp.km || null, up: a.exp.up ?? null, hours: 3, max: +a.exp.max || 6, price: +a.exp.price || 25, route: null, slots: [['2027-02-01', '07:00', +a.exp.max || 6, 0]], addons: [] });
+      db.experiences.push({ id: a.id + '-1', hostId: a.id, sport: a.sport, country: a.country, city: a.city, img: SPORT[a.sport].img, title: a.exp.title, local: a.exp.local || a.story, level: '—', km: a.exp.km || null, up: a.exp.up ?? null, hours: 3, max: +a.exp.max || 6, price: +a.exp.price || 25, route: null, slots: [['2027-02-01', '07:00', +a.exp.max || 6, 0]], addons: [], prep: a.prep });
     }
     save(); closeDrawer(); toast({ approved: `${a.name} is a Playcay host. Badge and first date are live.`, needs_info: `We asked ${a.name} for more.`, rejected: `${a.name} was declined with a kind note.` }[d.decide]); return render();
   }
@@ -762,7 +762,6 @@ document.addEventListener('change', e => {
   if (t.id === 'jm') { draft.month = t.value; keepDraft(); return; }
   if (t.dataset.chk) { const a = db.hostApps.find(x => x.id === $('#drawer').dataset.app); a.checks[t.dataset.chk] = t.checked; if (a.status === 'submitted') a.status = 'in_review'; save(); appDrawer(a.id); render(); return; }
   if (t.dataset.ab) { app[t.dataset.ab] = t.checked; keepApp(); return render(); }
-  if (t.dataset.lic != null) { app.licence = t.files[0]?.name || ''; keepApp(); return render(); }
   if (t.dataset.a === 'country') { app.country = t.value; keepApp(); return; }
 });
 document.addEventListener('input', e => {
@@ -799,7 +798,7 @@ document.addEventListener('submit', e => {
     if (app.step < 4) { app.step++; keepApp(); return render(); }
     const id = 'ha' + Date.now().toString(36);
     db.hostApps.unshift({ id, name: app.name.trim(), city: app.city.trim(), country: app.country, sport: app.sport, photo: 'img/p-an.jpg', langs: app.langs, submitted: new Date().toISOString().slice(0, 10), status: 'submitted', story: app.story.trim(), exp: { title: app.title.trim(), local: app.local.trim(), km: +app.km || null, up: +app.up || null, max: +app.max || 6, price: +app.price },
-      checks: { id: false, refs: false, call: false, trial: false, firstaid: app.firstaid, licence: app.meal || app.stay ? false : null } });
+      checks: { id: false, refs: false, call: false, trial: false, firstaid: app.firstaid }, prep: { pack: app.pack.split('\n').map(x => x.trim()).filter(Boolean), train: app.train.trim(), fuel: app.fuel.trim(), travel: app.travel.trim() } });
     app.sent = id; save(); keepApp(); confetti(); return render();
   }
   if (e.target.id === 'slotForm') {
@@ -891,7 +890,7 @@ function joinBookingChat(q) {
 }
 
 /* ---------- Reviews (two-way, shown when both sides are in or after 14 days) ---------- */
-const TAGS = ['As described', 'Pace fit my level', 'Felt part of the crew', 'Great route', 'Good food stop'];
+const TAGS = ['As described', 'Pace fit my level', 'Felt part of the crew', 'Great route', 'Arrived ready'];
 const REVEAL_DAYS = 14; // a side shows alone after two weeks so one silent side can't hide the other
 const revs = () => (db.reviews ||= []);
 const sideOf = (side, ex, date, user) => revs().find(r => r.side === side && r.exp === ex && r.date === date && r.user === user);
@@ -982,6 +981,9 @@ function quizDrawer() {
 /* ---------- Trip prep: a reason to open Playcay every day before you go ---------- */
 const PACK = { hiking: ['Shoes with grip', 'Rain jacket', '2 L of water', 'Snacks for the climb', 'Cash for the market'], running: ['Running shoes', 'Light layer for 5 am', 'Water bottle', 'Change of shirt for breakfast'],
   cycling: ['Helmet', 'Spare tube', 'Lights', 'Gloves', '2 bottles'], pickleball: ['Court shoes', 'Paddle (or borrow one)', 'Water', 'Towel'] };
+const packOf = e => e.prep?.pack?.length ? e.prep.pack : PACK[e.sport];
+const prepRows = e => [['Train', e.prep.train], ['Eat and drink', e.prep.fuel], ['Getting there', e.prep.travel]].filter(([, v]) => v).map(([k, v]) => `<div class="prep-row"><b>${k}</b><p class="small">${esc(v)}</p></div>`).join('');
+const prepBlock = (e, h) => e.prep ? `<h3 class="rv" style="margin:34px 0 12px">Get ready with ${esc(h.name)}</h3><div class="panel rv prep"><div class="prep-row"><b>Bring</b><p class="small">${packOf(e).map(esc).join(' · ')}</p></div>${prepRows(e)}</div>` : '';
 function tripView(id) {
   const u = me(), q = db.requests.find(r => r.id === id);
   if (!u || !q || q.userId !== u.id) return gate('This trip page is for the player who booked it.', 'me', 'Your journey');
@@ -996,8 +998,9 @@ function tripView(id) {
       <div style="display:grid;gap:22px;align-content:start">
         <div class="panel"><h3>Meet</h3><p>${esc(e.meet || (e.city + ', the point ' + h.name + ' sends in the chat'))} at ${time}</p><p class="small muted">${h.name} makes the weather call the evening before. Moved for free, or refunded in full.</p>
           <div class="acts-row">${t ? `<a class="btn sm sun" href="#chat-${t.id}">Open the session chat</a>` : ''}<button class="btn sm line" type="button" data-ics="${q.id}">Add to calendar</button></div></div>
-        <div class="panel"><h3>Pack</h3>${PACK[e.sport].map((x, i) => `<label class="pack"><input type="checkbox" data-pack="${q.id}" value="${i}" ${done.includes(i) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}
-          <p class="tiny muted" id="packn" aria-live="polite">${done.length} of ${PACK[e.sport].length} packed</p></div>
+        <div class="panel"><h3>Pack</h3>${packOf(e).map((x, i) => `<label class="pack"><input type="checkbox" data-pack="${q.id}" value="${i}" ${done.includes(i) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}
+          <p class="tiny muted" id="packn" aria-live="polite">${done.length} of ${packOf(e).length} packed</p></div>
+        ${e.prep ? `<div class="panel"><h3>From ${esc(h.name)}</h3>${prepRows(e)}</div>` : ''}
       </div>
       <div style="display:grid;gap:22px;align-content:start">
         <div class="panel"><h3>Your crew</h3><div class="pw">${face(h)}<div><b>${esc(h.name)}</b><span class="tiny muted">Your host</span></div></div>
@@ -1154,8 +1157,8 @@ function payout(h, r) {
 function payoutPanel(list) {
   if (!list.length) return `<div class="panel"><h3>Payouts</h3><p class="small muted">Confirm a player and their payout shows here: your price, Playcay’s share, the tax we pay for you, and the day it lands.</p></div>`;
   return `<div class="panel"><h3>Payouts</h3>${list.map(p => { const pl = db.users.find(x => x.id === p.r.userId); return `<div class="payout"><b class="small">${esc(pl?.name.split(' ')[0] || 'Player')} · ${fmtDate(p.e.slots[p.r.slot][0])}</b>
-    <div class="row small"><span>Your price</span><span>${usd(p.e.price)}</span></div>${p.add ? `<div class="row small"><span>Add-ons</span><span>${usd(p.add)}</span></div>` : ''}
-    <div class="row small"><span>Playcay ${Math.round(p.tier.rate * 100)}% (${p.tier.name})</span><span>−${usd(p.e.price * p.tier.rate)}</span></div>${p.add ? `<div class="row small"><span>Playcay 15% of add-ons</span><span>−${usd(p.add * ADDON_RATE)}</span></div>` : ''}
+    <div class="row small"><span>Your price</span><span>${usd(p.e.price)}</span></div>${p.add ? `<div class="row small"><span>Gear hire</span><span>${usd(p.add)}</span></div>` : ''}
+    <div class="row small"><span>Playcay ${Math.round(p.tier.rate * 100)}% (${p.tier.name})</span><span>−${usd(p.e.price * p.tier.rate)}</span></div>${p.add ? `<div class="row small"><span>Playcay 15% of gear hire</span><span>−${usd(p.add * ADDON_RATE)}</span></div>` : ''}
     <div class="row small"><span>Tax paid for you (${p.whLabel})</span><span>−${usd(p.tax)}</span></div>
     <div class="row"><b>You receive on ${p.on}</b><b>${usd(p.net)}</b></div></div>`; }).join('')}
     <button class="link small" type="button" data-taxdoc>Yearly tax statement</button></div>`;
