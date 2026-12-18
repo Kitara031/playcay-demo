@@ -84,7 +84,7 @@ window.Motion = (() => {
       gsap.from(el, { y: 12, autoAlpha: 0, duration: .5, ease: 'power2.out', delay: dl(el), scrollTrigger: at(el, 'top 85%') });
     });
     // Footprints appear one step at a time, like someone just walked past.
-    document.querySelectorAll('.prints').forEach(p => gsap.from(p.children, { autoAlpha: 0, scale: .4, y: 12, duration: .35, stagger: .14, ease: 'back.out(2.4)', delay: dl(p), scrollTrigger: at(p, 'top 90%') }));
+    document.querySelectorAll('.prints').forEach(p => gsap.from(p.children, { autoAlpha: 0, y: 8, duration: .35, stagger: .14, ease: 'power2.out', delay: dl(p), scrollTrigger: at(p, 'top 90%') }));
     document.querySelectorAll('[data-bounce]').forEach(el => gsap.from(el, { y: -12, autoAlpha: 0, duration: .5, ease: 'power2.out', delay: dl(el), scrollTrigger: at(el, 'top 85%') }));
     // Cards come up in small waves instead of all at once.
     document.querySelectorAll('.rail, .grid3, .steps, .countries').forEach(g => {
