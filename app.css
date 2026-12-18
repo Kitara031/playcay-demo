@@ -193,14 +193,14 @@ select.pill{min-height:48px;padding:0 40px 0 16px;border-radius:999px;border:0;b
 .side{position:sticky;top:96px;align-self:start;background:var(--paper);border-radius:var(--r-l);padding:22px;display:grid;gap:14px;box-shadow:0 20px 60px rgba(35,34,30,.08)}
 .slots{display:grid;gap:8px}
 .slot{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:12px 14px;border-radius:var(--r-s);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;background:none;border:0;text-align:left}
-.slot[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink);background:var(--cream)}
+.slot[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 .slot .left{font-size:13px;font-weight:700;color:var(--clay)}
 .slot[disabled]{opacity:.45;cursor:not-allowed}
 .addon{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
 .addon input{width:20px;height:20px;accent-color:var(--ink);margin-top:3px}
 .total{display:flex;justify-content:space-between;font-weight:800;font-size:17px;border-top:2px solid var(--ink);padding-top:12px}
 .note{font-size:13px;color:var(--ink-2)}
-.sticky-cta{display:none}
+.sticky-cta{display:none;transition:transform .25s ease}
 @media (max-width:900px){.exp-body{grid-template-columns:1fr}.side{position:static}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   body.has-sticky .demo{bottom:calc(86px + env(safe-area-inset-bottom))}
   .sticky-cta{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -1px 0 var(--line);justify-content:space-between;align-items:center;gap:12px}}
@@ -667,9 +667,7 @@ fieldset.field{border:0;padding:0;margin:0;min-width:0}fieldset.field legend{pad
 .heart{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:999px;border:0;display:grid;place-items:center;background:rgba(14,14,12,.45);color:#fff;cursor:pointer;backdrop-filter:blur(6px)}
 .heart path{fill:none;stroke:currentColor;stroke-width:2}
 .heart[aria-pressed=true]{background:var(--sun);color:var(--ink)}.heart[aria-pressed=true] path{fill:currentColor}
-.side .heart{position:static;background:var(--cream);color:var(--ink);margin-left:auto}
-.side .heart[aria-pressed=true]{background:var(--sun)}
-.proof{margin:0;background:var(--cream);border-radius:var(--r-s);padding:8px 12px}
+
 .quiz-steps{display:flex;gap:6px}.quiz-steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.quiz-steps i.on{background:var(--sun)}
 .quiz-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .quiz-grid button{position:relative;border:0;padding:0;border-radius:var(--r);overflow:hidden;aspect-ratio:1;cursor:pointer;background:var(--ink)}
@@ -952,3 +950,15 @@ a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
 /* One menu (T043): where the bar shows the page links, the menu button goes; below that width the menu carries them */
 @media (min-width:1181px){.bar .menu-btn{display:none}}
 .hbars .b>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Booking card: price, want to go with who you know, dates, invite (founder 2026-12-18) */
+.bk-price{display:flex;align-items:baseline;gap:8px}.bk-price b{font:800 32px/1 var(--display)}
+.side .lab{font-weight:700;margin-bottom:-4px}
+.want{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--cream);color:var(--ink);font:700 15px var(--text);cursor:pointer;transition:background .2s}
+.want .muted{margin-left:auto;font-weight:400}.want[aria-pressed=true]{background:var(--sun)}.want[aria-pressed=true] .fill{fill:currentColor}
+.want path{fill:none;stroke:currentColor;stroke-width:2}
+.bk-who{display:flex;align-items:center;gap:10px;margin:0}.bk-who .cf{width:28px;height:28px;font-size:11px}
+.ivt-list{display:grid}.ivt-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.ivt-row > span:not(.lvl-tag):not(.cf){display:grid;flex:1;min-width:0}.ivt-row .cf{width:40px;height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+.sticky-cta.off{transform:translateY(110%)}

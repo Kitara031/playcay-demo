@@ -56,11 +56,14 @@ window.SEED = {
     { id: 'austin-pickle', sport: 'pickleball', country: 'US', city: 'Austin', img: 'img/hero-pickle.jpg', need: 40, have: 31 },
   ],
   users: [
-    { id: 'emma', follows: ['mai', 'linh'], name: 'Emma Carter', email: 'emma@example.com', home: 'San Diego, US', photo: null, role: 'player', joined: '2026-12-02',
+    { id: 'emma', follows: ['mai', 'linh', 'sofia'], name: 'Emma Carter', email: 'emma@example.com', home: 'San Diego, US', photo: null, role: 'player', joined: '2026-12-02',
       sports: { running: 'R3 · 5K 23–28', hiking: 'H2 · 10–18 km, 800 m up' }, strava: null,
       trips: [{ country: 'VN', month: '2027-01' }, { country: 'MX', month: '2027-03' }], stamps: [['running', 'Hà Nội']],
       history: [{ exp: 'hanoi-dawn', date: '2026-11-12', host: 'mai', note: 'Held a steady R3 pace and waited for the group at every light. Welcome back any time.' }], checked: { running: true } },
-    { id: 'linh', name: 'Linh Tran', email: 'linh@example.com', home: 'Melbourne, AU', photo: null, role: 'player', joined: '2026-10-20',
+    { id: 'sofia', follows: ['emma'], name: 'Sofia Reyes', email: 'sofia@example.com', home: 'Austin, US', photo: null, role: 'player', joined: '2026-11-02',
+      sports: { cycling: 'C2 · 60 km, 600 m up', hiking: 'H2 · 10–18 km, 800 m up' }, strava: null,
+      trips: [{ country: 'MX', month: '2027-01' }], stamps: [], checked: {}, history: [] },
+    { id: 'linh', follows: ['emma'], name: 'Linh Tran', email: 'linh@example.com', home: 'Melbourne, AU', photo: null, role: 'player', joined: '2026-10-20',
       sports: { running: 'R3 · 5K 23–28', cycling: 'C2 · 60 km, 600 m up' }, strava: null,
       trips: [{ country: 'MX', month: '2027-03' }], stamps: [['running', 'Hà Nội']], checked: { running: true },
       history: [{ exp: 'hanoi-dawn', date: '2026-11-12', host: 'mai', note: 'Strong finish and great company at the bún chả table.' }] },
@@ -127,7 +130,9 @@ window.SEED = {
     { exp: 'oaxaca-sunday', date: '2026-11-29', src: 'img/oaxaca.jpg', by: 'lucia' },
   ],
   // What brings players back between trips: a host opens a date on their trip, a place they want gets closer.
+  invites: [{ from: 'linh', to: 'emma', exp: 'oaxaca-sunday', slot: 0, at: '2026-12-16' }],
   alerts: [
+    { id: 'a0', user: 'emma', text: 'Linh invited you to Oaxaca’s Sunday car-free ride with Lucía, Sun, Jan 17 · 08:00. Request your own seat.', href: '#exp-oaxaca-sunday', slot: 0, at: '2026-12-16', read: false },
     { id: 'a1', user: 'emma', text: 'Minh opened Sat, Jan 23 on The terrace path to Tả Van. It matches your January trip to Vietnam.', href: '#exp-sapa-ridge', at: '2026-12-15', read: false },
     { id: 'a2', user: 'emma', text: 'Đà Lạt trail runs are at 22 of 30 players. Eight more and a Playpal opens dates.', href: '#unlock', at: '2026-12-13', read: true },
   ],
