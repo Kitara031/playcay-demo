@@ -622,7 +622,6 @@ body.menu-open .demo{opacity:0;pointer-events:none}
 .pw .acts-row{grid-column:1 / -1}
 .lvl-tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.08);color:inherit;width:max-content;margin-top:4px}
 .lvl-tag.ok{background:var(--sun);color:var(--ink)}
-.pp-edit{margin-top:12px}
 button.stamp{font:inherit;cursor:pointer;border:0}
 button.stamp:hover,button.stamp:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 #editForm fieldset{border:0;padding:0;margin:0}
@@ -1065,7 +1064,7 @@ a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
 .visit time{font:800 13px var(--body);letter-spacing:.08em;text-transform:uppercase}
 .visit .panel{display:grid;gap:6px}
 .visit blockquote{margin:4px 0 0}
-.pp-acts{margin-top:6px}
+.pp-acts{margin:12px 0 10px;align-items:center}
 .po-pick{position:relative;justify-self:start;cursor:pointer}
 .po-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .po-pick:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
