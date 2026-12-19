@@ -352,7 +352,7 @@ function journeyHtml(e, title = 'How the day goes') {
 function postCard(p, open = false) {
   const pu = db.users.find(x => x.id === p.by), h = pu ? null : host(p.by), e = exp(p.exp), clip = p.clip ? db.clips.find(c => c.id === p.clip) : null;
   const imgs = p.imgs || (p.img ? [p.img] : []), place = p.place || e?.city, real = db.posts.includes(p), u = me(), mine = !!u && (p.by === u.id || p.by === u.hostId);
-  const when = [fmtDate(p.at), ...(p.vis === 'me' ? ['Only you'] : [])];
+  const when = [fmtDate(p.at), ...(p.vis === 'me' ? [`<span class="only-me">${ICON.lock}Only you</span>`] : [])];
   return `<article class="post rv" id="pc-${p.id}"><header class="hhead sm">${pu ? `${face(pu, 'face')}<span class="hh-t"><a href="#player-${pu.id}"><b class="vname">${esc(pu.name)}</b></a>${facts(when)}</span>` : hostHead(h, when)}${mine && real ? `<button class="link small post-edit" type="button" data-editpost="${p.id}">Edit</button>` : u && real ? `<button class="link small post-edit" type="button" data-report="post">Report</button>` : ''}</header>
     ${place ? `<a class="checkin" href="${pu ? placeHref(pu.id, place) : e ? `#exp-${e.id}` : '#explore'}">${ICON.pin}<span>${esc(place)}${e ? ' · ' + esc(e.title) : ''}${p.day && p.day !== p.at ? ' · ' + fmtDate(p.day) : ''}</span></a>` : ''}
     ${p.text ? `<p>${esc(p.text)}</p>` : ''}
@@ -394,7 +394,7 @@ function hostView(id) {
         <div class="hp-side-m">${sideHtml}</div>
         <section><h2>About ${esc(h.name)}</h2><p class="hp-story">${esc(h.bio)}</p></section>
         <section><h2>Routes</h2><div class="grid3 hp-routes">${list.map(expCard).join('')}</div></section>
-        <section id="posts"><div class="sec-h"><h2>Posts</h2>${mine ? '<button class="btn sm line" type="button" data-newpost>New post</button>' : ''}</div>
+        <section id="posts"><div class="sec-h"><h2>Posts</h2></div>
           ${postsBlock(feed, mine ? 'Post trail news, a photo or a short video from your last session. Followers see it first.' : `${esc(h.name)} hasn’t posted yet. Follow to see the first one.`)}</section>
         <section id="recs"><div class="sec-h"><h2>Recommendations</h2>${!mine && playedHost(u, h.id) ? `<button class="btn sm ${recd ? 'line' : 'sun'}" type="button" data-rec="${h.id}" aria-pressed="${!!recd}">${recd ? 'You recommend ' + esc(h.name) : 'Recommend ' + esc(h.name)}</button>` : ''}</div>
           <p class="small muted">${playedHost(u, h.id) || mine ? 'Only players who played a session with the Playpal can recommend them.' : `Only players who played with ${esc(h.name)} can recommend. Ratings come from both sides after each session.`}</p>
@@ -413,20 +413,27 @@ function checkinOpts(u) {
   const cities = [...new Set(db.experiences.map(e => e.city))].map(c => [`${c}||`, c]);
   return { own, cities };
 }
+const short = l => { const p = l.split(' · '); return p.length > 2 ? `${p.at(-1)} · ${p[0].replace(/^\w+, /, '')}` : l; };
 function postDrawer(pre = {}) {
   const u = me(); if (!u) return; const p = pre.editpost && db.posts.find(x => x.id === pre.editpost), o = checkinOpts(u);
   // A new post checks in to a session only when it came from one or was played this week: an old visit never gets today's post.
   const last = !u.hostId && o.own[0]?.[0], recent = last && Date.now() - new Date(last.split('|')[2] + 'T12:00') < CHECKIN_RECENT_DAYS * 864e5;
   const cur = p ? `${p.place || ''}|${p.exp || ''}|${p.day || ''}` : pre.cur || (pre.place ? `${pre.place}||` : recent ? last : '||');
-  const opt = ([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
   const extra = cur && cur !== '||' && ![...o.own, ...o.cities].some(([v]) => v === cur) ? [[cur, cur.split('|')[0]]] : [];
-  openDrawer(`<p class="hp-where">${esc(u.hostId ? host(u.hostId).name : u.name.split(' ')[0])} · ${p ? 'edit post' : 'new post'}</p><h2>${p ? 'Edit your post' : 'Share a moment'}</h2>
+  const all = [...o.own, ...extra, ...o.cities, ['||', 'No place']], label = v => short((all.find(x => x[0] === v) || all.at(-1))[1]);
+  // The chosen session reads name first, so a cut keeps what matters.
+  // A session shows its name on one line and the day and place under it, so neither wraps.
+  const opt = ([v, l], i, x, parts = l.split(' · ')) => `<button type="button" role="radio" aria-checked="${v === cur}" data-cipick="${esc(v)}" aria-label="${esc(l)}">${parts.length > 1 ? `<b>${esc(parts.at(-1))}</b><span class="tiny muted">${esc(parts.slice(0, -1).join(' · '))}</span>` : esc(l)}</button>`;
+  openDrawer(`<p class="hp-where">${esc(u.hostId ? host(u.hostId).name : u.name.split(' ')[0])} · ${p ? 'edit post' : 'new post'}</p><h2>${p ? 'Edit your post' : 'Share a moment'}</h2>${pre.lead ? `<p class="muted">${esc(pre.lead)}</p>` : ''}
     <form id="postForm" data-edit="${p?.id || ''}" style="display:grid;gap:18px">
       <div class="field"><label for="po-t">What happened?</label><textarea id="po-t" rows="4" maxlength="500" placeholder="${u.hostId ? 'Trail news, the weather this week, a moment from the last session' : 'The view at the top, the pace, the food after'}">${esc(p?.text || '')}</textarea><span class="hint">Phone numbers, emails and links are hidden, like in chats.</span></div>
       ${p ? `<p class="small muted">Photos and videos stay as posted. To change them, delete the post and share it again.</p>` : `<div class="field"><span class="lab">Photos or a video</span><label class="btn line po-pick"><span>Add photos or a video</span><input id="po-m" type="file" accept="image/*,video/*" multiple></label><div class="po-thumbs" id="po-thumbs"></div><span class="hint">Up to ${POST_PHOTOS_MAX} photos, or one video up to ${CLIP_MAX_S} seconds. Other players’ faces only with their OK.</span></div>`}
-      <div class="field"><label for="po-c">Check in</label><select id="po-c">${o.own.length ? `<optgroup label="${u.hostId ? 'Your routes' : 'Your sessions'}">${o.own.map(opt).join('')}</optgroup>` : ''}${extra.map(opt).join('')}<optgroup label="Other places">${o.cities.map(opt).join('')}</optgroup><option value="||"${cur === '||' || !cur ? ' selected' : ''}>No place</option></select><span class="hint">The place goes into your passport with the post.</span></div>
+      <div class="field"><span class="lab" id="po-cl">Check in</span><input type="hidden" id="po-c" value="${esc(cur || '||')}">
+        <button class="ci-now" type="button" data-ci aria-expanded="false" aria-controls="po-ci">${ICON.pin}<span>${esc(label(cur || '||'))}</span><i>Change</i></button>
+        <div class="ci-list" id="po-ci" role="radiogroup" aria-labelledby="po-cl" hidden>${o.own.length ? `<p class="tiny">${u.hostId ? 'Your routes' : 'Your sessions'}</p>${o.own.map(opt).join('')}` : ''}${extra.map(opt).join('')}<p class="tiny">Other places</p>${o.cities.map(opt).join('')}${opt(['||', 'No place'], 0)}</div>
+        <span class="hint">${u.hostId ? 'The route your post is about.' : 'The place goes into your passport with the post.'}</span></div>
       <div class="field"><label for="po-v">Who sees it</label><select id="po-v"><option value="all">Everyone</option><option value="me"${p?.vis === 'me' ? ' selected' : ''}>Only me: a private memory</option></select></div>
-      <div class="acts-row"><button class="btn sun" type="submit">${p ? 'Save' : 'Post'}</button><button class="btn line" type="button" data-close>Cancel</button>${p ? `<button class="btn line danger" type="button" data-delpost="${p.id}">Delete post</button>` : ''}</div>
+      <div class="acts-row"><button class="btn sun" type="submit">${p ? 'Save' : 'Post'}</button><button class="btn line" type="button" data-close>${pre.lead ? 'Not now' : 'Cancel'}</button>${p ? `<button class="btn line danger" type="button" data-delpost="${p.id}">Delete post</button>` : ''}</div>
     </form>`);
 }
 const CHECKIN_RECENT_DAYS = 7; // a session from the last week is still "today's trip"
@@ -449,7 +456,7 @@ async function savePost(f) {
   db.posts.unshift(p); save(); closeDrawer(); render();
   const show = () => { const c = $('#pc-' + p.id); if (!c) return; c.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); c.classList.add('fresh'); };
   if ($('#pc-' + p.id)) show(); else { location.hash = u.hostId ? 'playpal-' + u.hostId : 'player-' + u.id; setTimeout(show, 900); }
-  toast(vis === 'me' ? 'Saved as a private memory. Only you see it.' : `${hid ? 'Posted. A contact detail was hidden.' : 'Posted.'}${p.place && !u.hostId ? ` ${p.place} is in your passport.` : ''}`);
+  toast(vis === 'me' ? `Saved as a private memory. Only you see it.${hid ? ' A contact detail was hidden.' : ''}` : `${hid ? 'Posted. A contact detail was hidden.' : 'Posted.'}${p.place && !u.hostId ? ` ${p.place} is in your passport.` : ''}`);
 }
 
 /* ---------- Join wizard (player profile) ---------- */
@@ -687,7 +694,7 @@ function hostDash() {
   const paid = reqs.filter(r => ['confirmed', 'done'].includes(r.status)).map(r => payout(h, r));
   const earned = paid.reduce((n, p) => n + p.net, 0);
   return `<div class="page"><div class="wrap">
-    <div class="page-head"><div class="host-line"><img class="face" src="${h.photo}" alt="" style="width:64px;height:64px"><div><h1 class="vname t-page">Hi ${esc(h.name.split(' ')[0])}${badge()}</h1></div></div><button class="btn sun" type="button" data-addslot>Plan dates</button></div>
+    <div class="page-head"><div class="host-line"><img class="face" src="${h.photo}" alt="" style="width:64px;height:64px"><div><h1 class="vname t-page">Hi ${esc(h.name.split(' ')[0])}${badge()}</h1></div></div><div class="acts-row"><button class="btn sun" type="button" data-addslot>Plan dates</button><button class="btn line" type="button" data-newpost>New post</button></div></div>
     <div class="kpis">${[[reqs.filter(r => r.status === 'requested').length, 'Requests to answer'], [mine.reduce((n, e) => n + e.slots.filter(s => s[0] >= '2027-01-01').length, 0), 'Open dates'], [usd(earned), 'You receive'], [h.rating, 'Player rating']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
     <div class="dash">
       <div style="display:grid;gap:22px;align-content:start"><div class="panel"><h3>Requests</h3>${reqs.length ? reqs.map(r => { const e = exp(r.expId), p = db.users.find(x => x.id === r.userId); return `<div class="row" style="flex-wrap:wrap"><div><a href="#player-${p?.id}"><b>${esc(p?.name.split(' ')[0] || 'Player')}</b></a> · ${esc(e.title)}<br>${facts([fmtDate(e.slots[r.slot][0]), ...Object.entries(p?.sports || {}).map(([k, l]) => SPORT[k].name + ' ' + lvlText(p, k, l)), plural((p?.history || []).length, 'Playcay session'), p?.strava ? `<a class="strava-a" href="${esc(stravaHref(p.strava))}" target="_blank" rel="noopener noreferrer">Strava${p.strava.verified ? ' ✓' : ''} ↗</a>` : '', r.addons.length ? '+ ' + r.addons.join(', ') : ''])}</div>${r.status === 'requested' ? `<div class="acts-row"><button class="btn sm" type="button" data-rq="${r.id}" data-to="confirmed">Confirm</button><button class="btn sm line" type="button" data-rq="${r.id}" data-to="declined">Suggest another date</button></div>` : r.status === 'confirmed' ? `<button class="btn sm" type="button" data-hostreview="${r.id}">Mark played and review</button>` : `<span class="status ${r.status === 'done' ? 'ok' : 'no'}">${r.status === 'done' ? 'Played' : 'Date suggested'}</span>`}</div>`; }).join('') : '<p class="muted">No requests yet. Players see your dates in Experiences; more open dates mean more requests.</p><button class="btn sm line" type="button" data-addslot>Plan dates</button>'}</div><div class="panel"><h3>Your dates</h3>${mine.map(e => `<div><div class="row"><b>${esc(e.title)}</b><span class="acts-row" style="margin:0"><button class="btn sm line" type="button" data-editprep="${e.id}">Get ready notes</button><button class="btn sm line" type="button" data-addclip="${e.id}">Add a clip</button></span></div>${e.slots.map(s => `<div class="row"><span class="small">${fmtDate(s[0])} · ${s[1]}</span><span class="small"><b>${s[3]}</b> of ${s[2]} booked</span></div>`).join('')}</div>`).join('')}</div></div>
@@ -842,6 +849,8 @@ document.addEventListener('click', e => {
   if (!e.target.closest('#demo')) $('#demo')?.classList.remove('open');
   const t = e.target.closest('button, a, tr[data-app], label'); if (!t) return;
   const d = t.dataset, r = (location.hash || '#home').slice(1);
+  if (t.matches('[data-ci]')) { const l = $('#po-ci'), open = l.hidden; l.hidden = !open; t.setAttribute('aria-expanded', open); if (open) (l.querySelector('[aria-checked=true]') || l.querySelector('button')).focus(); return; }
+  if (d.cipick != null) { $('#po-c').value = d.cipick; $$('#po-ci [role=radio]').forEach(b => b.setAttribute('aria-checked', b === t)); const n = $('.ci-now'); n.querySelector('span').textContent = short(t.getAttribute('aria-label')); $('#po-ci').hidden = true; n.setAttribute('aria-expanded', 'false'); n.focus(); return; }
   const tapSel = () => { const [k, v] = Object.entries(d)[0] || []; return k ? `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${v}"]` : null; };
   if (d.date && t.matches('a[href^="#exp-"]')) openOn = { r: t.getAttribute('href').slice(1), slot: +d.date, book: true }; // a date link opens on its date
   if (d.after) sessionStorage.setItem('pc.after', JSON.stringify({ r: d.after })); // sign-up returns here
@@ -933,20 +942,12 @@ document.addEventListener('click', e => {
   if (t.matches('[data-talk]')) { e.preventDefault(); $('#cm-t')?.focus(); $('#talk')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (t.matches('[data-almore]')) { const l = $('#al-list'), open = l.classList.toggle('open'); l.style.maxHeight = open ? [...l.children].slice(0, 3).reduce((n, x) => n + x.offsetHeight, 0) + 'px' : ''; t.setAttribute('aria-expanded', open); t.textContent = open ? 'Show less' : 'Show more'; if (!open) l.scrollTop = 0; return; }
   if (d.react) { const u = me(); if (!u) { toast('Make your profile to react.'); sessionStorage.setItem('pc.after', JSON.stringify({ r, tap: tapSel() })); location.hash = 'join'; closeDrawer(); return; }
-    const w = t.closest('.rwrap'), open = w.querySelector('.rtray'); if (open) { open.remove(); t.setAttribute('aria-expanded', 'false'); return; }
-    const my = reactsOf(d.react)[u.id]; t.setAttribute('aria-expanded', 'true');
+    const w = t.closest('.rwrap'), open = w.querySelector('.rtray'); if (open) { if (t.dataset.lp) { delete t.dataset.lp; return; } open.remove(); t.setAttribute('aria-expanded', 'false'); return; }
+    const my = reactsOf(d.react)[u.id]; if (my && !t.dataset.lp) return pickReact(t, d.react, my);
+    t.setAttribute('aria-expanded', 'true');
     w.insertAdjacentHTML('beforeend', `<div class="rtray" role="menu" aria-label="Pick a reaction">${REACT.map(([k, l, ic]) => `<button type="button" role="menuitemradio" aria-checked="${my === k}" data-rpick="${d.react}|${k}">${ic}<span>${l}</span></button>`).join('')}</div>`);
     w.querySelector('.rtray button')?.focus(); return; }
-  if (d.rpick) { const u = me(), [key, k] = d.rpick.split('|'), o = ((db.reacts ||= {})[key] ||= {}), was = reactsOf(key)[u.id];
-    if (db.props?.[key]) db.props[key] = db.props[key].filter(x => x !== u.id);
-    was === k ? delete o[u.id] : o[u.id] = k;
-    const pid = key.startsWith('post:') && key.slice(5), po = pid && db.posts.find(x => x.id === pid);
-    if (po && !was && po.by !== (u.hostId || u.id)) { const al = db.alerts ||= [], old = al.find(a => a.react === key && !a.read), n = Object.keys(reactsOf(key)).length;
-      if (old) al.splice(al.indexOf(old), 1);
-      al.push({ id: 'a' + Date.now().toString(36), react: key, ...(db.users.some(x => x.id === po.by) ? { user: po.by } : { host: po.by }), text: n > 1 ? `${u.name.split(' ')[0]} and ${plural(n - 1, 'other')} reacted to your post` : `${u.name.split(' ')[0]} reacted ${RK(k)[1]} to your post`, href: '#post-' + pid, at: new Date().toISOString().slice(0, 10) }); }
-    save();
-    const bar = t.closest('.acts'); bar.outerHTML = actBar(JSON.parse(bar.dataset.args));
-    const nb = $(`[data-react="${key}"]`); nb?.focus(); if (was !== k) nb?.classList.add('pop'); return; }
+  if (d.rpick) { const [key, k] = d.rpick.split('|'); return pickReact(t, key, k); }
   if (d.rwho) { const o = reactsOf(d.rwho), base = +d.rbase || 0;
     return openDrawer(`<h2>Reactions</h2><div class="rwho">${REACT.map(([k, l, ic]) => { const ids = Object.keys(o).filter(id => o[id] === k), extra = k === 'high5' ? base : 0; return ids.length || extra ? `<div class="rw-g"><p class="rw-h">${ic}<b>${l}</b><span class="tiny muted">${ids.length + extra}</span></p>${ids.map(id => { const a = who(id); return `<a class="rw-p" href="#player-${id}">${face(a)}<span>${esc(a?.name || 'Player')}</span></a>`; }).join('')}${extra ? `<p class="tiny muted">${plural(extra, 'more')} from players before reactions had names.</p>` : ''}</div>` : ''; }).join('')}</div>`); }
   if (d.cmt) { const p = t.closest('.post'), box = p.querySelector('.pcmts'); if (box) { box.remove(); t.setAttribute('aria-expanded', 'false'); return; }
@@ -1147,7 +1148,7 @@ function threadTitle(t, u) {
 // Contacts and links stay hidden so plans and payment stay inside Playcay, where both sides are protected.
 function mask(text) {
   let hid = false;
-  const out = text.replace(/https?:\/\/\S+|\b[\w.-]+\.(com|co|me|link|ly|io|vn|mx)(\/\S*)?|[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s().-]{7,}\d/gi, () => { hid = true; return '[hidden by Playcay]'; });
+  const out = text.replace(/https?:\/\/\S+|\b[\w.-]+\.(com|co|me|link|ly|io|vn|mx)(\/\S*)?|[\w.+-]+@[\w-]+\.[\w.]+|\b(?:insta(?:gram)?|ig|tiktok|zalo|whats ?app|telegram|fb|facebook|kakao|snap(?:chat)?)\b[\s:]*@?[\w.]{2,}|@[\w.]{3,}|\+?\d[\d\s().-]{7,}\d/gi, () => { hid = true; return '[hidden by Playcay]'; });
   return [out, hid];
 }
 function threadList(u, empty) {
@@ -1261,7 +1262,7 @@ async function saveReview(f) {
   let photo = null; if (file) { try { photo = await shrinkPhoto(file); } catch { return toast('That photo didn’t open. Try a JPG or PNG.'); } }
   revs().push({ id: 'rv' + Date.now().toString(36), side: 'player', exp: ex, date, user: u.id, host: e.hostId, hostStars: +f.hs.value, expStars: +f.es.value,
     tags: $$('.tagpick input:checked', f).map(x => x.value), text: $('#rv-t', f).value.trim(), photo, private: $('#rv-x', f).value.trim(), at: new Date().toISOString().slice(0, 10) });
-  save(); closeDrawer(); render(); toast(sideOf('host', ex, date, u.id) ? 'Thanks. Your review is live, next to ' + host(e.hostId).name + '’s.' : 'Thanks. It shows once ' + host(e.hostId).name + ' has reviewed you too.');
+  save(); closeDrawer(); render(); postDrawer({ cur: `${e.city}|${e.id}|${date}`, lead: 'Review saved. Want to keep a photo or a line from the day in your passport?' }); toast(sideOf('host', ex, date, u.id) ? 'Thanks. Your review is live, next to ' + host(e.hostId).name + '’s.' : 'Thanks. It shows once ' + host(e.hostId).name + ' has reviewed you too.');
 }
 // Host side: marking a session played is the review. The note becomes the player's Playcay history line.
 function hostReviewDrawer(q) {
@@ -1285,7 +1286,7 @@ async function saveHostReview(f) {
   revs().push({ id: 'rv' + Date.now().toString(36), side: 'host', exp: e.id, date, user: p.id, host: e.hostId, level, onTime: $('#hr-o', f).checked, again: $('#hr-a', f).checked, note, at: new Date().toISOString().slice(0, 10) });
   shots.forEach(src => (db.photos ||= []).push({ exp: e.id, date, src, by: e.hostId }));
   (db.alerts ||= []).push({ id: 'a' + Date.now().toString(36), user: p.id, text: `${host(e.hostId).name} stamped your passport for ${e.title}${shots.length ? ' and added photos' : ''}. Tell the next player how it was.`, href: '#me', at: new Date().toISOString().slice(0, 10), read: false });
-  save(); closeDrawer(); render(); toast('Played and stamped. ' + p.name.split(' ')[0] + ' gets your note and is asked to review the day.');
+  save(); closeDrawer(); render(); postDrawer({ cur: `${e.city}|${e.id}|`, lead: 'Played and stamped. Share a moment from the session with your followers?' }); toast('Played and stamped. ' + p.name.split(' ')[0] + ' gets your note and is asked to review the day.');
 }
 
 /* ---------- Find your trip: three taps before any sign-up ---------- */
@@ -1468,6 +1469,7 @@ function followingPanel(u) {
 /* ---------- Interactions: one action bar for clips and played sessions ---------- */
 // Own icons, drawn from the brand: a sole for props (like a stamp of the foot), the doorway for "want to go".
 const ICON = {
+  lock: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
   props: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="fill" d="M12 2.6c3.1 0 5.1 2.7 5.1 6.3 0 2.7-1 4.3-1.6 6.2-.5 1.6-.3 3.3-.3 4.5 0 1.5-1.4 2.6-3.2 2.6s-3.2-1.1-3.2-2.6c0-1.7.3-3-.4-5C7.8 12.8 6.9 11.4 6.9 8.9c0-3.6 2-6.3 5.1-6.3z"/><path d="M9.6 6.8h4.8M9.2 9.4h5.6M9.8 12h4.4M10.6 18.6h2.8"/></svg>',
   go: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="fill" d="M6.5 21V10.5a5.5 5.5 0 0 1 11 0V21z"/><path d="M3 21h18M10 15.5h6M13.5 13l2.5 2.5-2.5 2.5"/></svg>',
   talk: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="fill" d="M4 5.5h16v10.5H10l-4.5 3.8V16H4z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>',
@@ -1489,13 +1491,32 @@ function reactSum(key, base = 0) {
   return { total: Object.values(n).reduce((a, b) => a + b, 0), top: REACT.filter(r => n[r[0]]).sort((a, b) => n[b[0]] - n[a[0]]).slice(0, 3) };
 }
 const clipCount = c => `<span class="clip-n">${RK('high5')[2]}${reactSum('clip:' + c.id, c.props).total}</span>`;
+// Pick, change or take back one reaction, then redraw that action bar.
+function pickReact(t, key, k) {
+  const u = me(), o = ((db.reacts ||= {})[key] ||= {}), was = reactsOf(key)[u.id];
+  if (db.props?.[key]) db.props[key] = db.props[key].filter(x => x !== u.id);
+  was === k ? delete o[u.id] : o[u.id] = k;
+  const pid = key.startsWith('post:') && key.slice(5), po = pid && db.posts.find(x => x.id === pid);
+  if (po && !was && po.by !== (u.hostId || u.id)) { const al = db.alerts ||= [], old = al.find(a => a.react === key && !a.read), n = Object.keys(reactsOf(key)).length;
+    if (old) al.splice(al.indexOf(old), 1);
+    al.push({ id: 'a' + Date.now().toString(36), react: key, ...(db.users.some(x => x.id === po.by) ? { user: po.by } : { host: po.by }), text: n > 1 ? `${u.name.split(' ')[0]} and ${plural(n - 1, 'other')} reacted to your post` : `${u.name.split(' ')[0]} reacted ${RK(k)[1]} to your post`, href: '#post-' + pid, at: new Date().toISOString().slice(0, 10) }); }
+  save();
+  const bar = t.closest('.acts'); bar.outerHTML = actBar(JSON.parse(bar.dataset.args));
+  const nb = $(`[data-react="${key}"]`); nb?.focus(); if (was !== k) nb?.classList.add('pop');
+}
+// Hold a lit reaction to change it; a plain tap takes it back.
+let reactHold;
+document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-react]'), u = me(); if (!b || !u || !reactsOf(b.dataset.react)[u.id]) return; clearTimeout(reactHold); reactHold = setTimeout(() => { b.dataset.lp = 1; b.click(); }, REACT_HOLD_MS); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => document.addEventListener(ev, () => clearTimeout(reactHold), true));
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-react]')) e.preventDefault(); });
+const REACT_HOLD_MS = 450; // the usual long-press length on phones
 function actBar(a) {
   const { key, base = 0, owner = null, post = null } = a, clip = a.clip && (typeof a.clip === 'string' ? db.clips.find(c => c.id === a.clip) : a.clip), e = a.exp && (typeof a.exp === 'string' ? exp(a.exp) : a.exp);
   const u = me(), mine = !!u && !!owner && (owner === u.id || owner === u.hostId), my = u && reactsOf(key)[u.id], s = reactSum(key, base);
   const args = esc(JSON.stringify({ key, base, owner, post, own: a.own, clip: clip?.id, exp: e?.id, viewer: a.viewer })), cm = post ? (db.comments || []).filter(m => m.post === post).length : 0;
   return `<div class="acts" role="group" aria-label="Reactions" data-args="${args}">
     ${s.total ? `<button class="rsum" type="button" data-rwho="${key}" data-rbase="${base}" aria-label="${plural(s.total, 'reaction')}. See who">${s.top.map(r => `<i class="rk">${r[2]}</i>`).join('')}<b>${s.total}</b></button>` : ''}
-    ${mine ? '' : `<span class="rwrap"><button class="act react${my ? ' on' : ''}" type="button" data-react="${key}" aria-expanded="false" aria-haspopup="true">${RK(my || 'high5')[2]}<span>${my ? RK(my)[1] : 'React'}</span></button></span>`}
+    ${mine ? '' : `<span class="rwrap"><button class="act react${my ? ' on' : ''}" type="button" data-react="${key}" aria-expanded="false" aria-haspopup="true"${my ? ` aria-label="${RK(my)[1]}: tap to take it back, hold to change"` : ''}>${RK(my || 'high5')[2]}<span>${my ? RK(my)[1] : 'React'}</span></button></span>`}
     ${post ? `<button class="act" type="button" data-cmt="${post}" aria-expanded="false">${ICON.talk}${cm ? `<b>${cm}</b>` : ''}<span class="sr">${cm ? plural(cm, 'comment') : 'Comment'}</span></button>` : ''}
     ${clip ? (n => `<button class="act" type="button" ${a.viewer ? 'data-talk' : `data-clip="${clip.id}"`}>${ICON.talk}${n ? `<b>${n}</b>` : ''}<span class="sr">${n ? plural(n, 'question') : 'Ask about this'}</span></button>`)((db.comments || []).filter(m => m.clip === clip.id).length) : ''}
     ${e && !(u && db.requests.some(r => r.expId === e.id && r.userId === u.id && !['declined', 'cancelled'].includes(r.status))) ? `<button class="act go" type="button" data-save="${e.id}" aria-pressed="${saved(u).includes(e.id)}">${ICON.go}<span>${saved(u).includes(e.id) ? 'Going list' : 'Want to go'}</span></button>` : ''}
@@ -1697,7 +1718,7 @@ function placeView(arg) {
     return `<li class="visit rv"><time>${longDate(v.date)}</time><div class="panel"><b>${SPORT[e.sport].name} · <a href="#exp-${e.id}">${esc(e.title)}</a></b><span class="small muted">with ${esc(h.name)}, who wrote:</span><blockquote>“${esc(v.note)}”</blockquote></div>${ps.length ? `<div class="feed">${ps.map(p => postCard(p)).join('')}</div>` : mine ? `<button class="link small" type="button" data-newpost="${esc(city)}">Add a photo from this day</button>` : ''}</li>`; });
   const loose = pl.posts.filter(p => !tied.has(p.id));
   return `<div class="page"><div class="wrap" style="max-width:860px">${back}
-    <header class="place-h"><img src="${pl.cover}" alt="" fetchpriority="high"><div><p class="hp-where">${FLAG[pl.cc] || ''} · ${mine ? 'Your' : first + '’s'} memories</p><h1 class="t-page">${esc(city)}</h1>
+    <header class="place-h"><img src="${pl.visits.length ? exp(pl.visits[0].exp).img : pl.cover}" alt="" fetchpriority="high"><div><p class="hp-where">${FLAG[pl.cc] || ''} · ${mine ? 'Your' : first + '’s'} memories</p><h1 class="t-page">${esc(city)}</h1>
       <p class="small muted">${pl.visits.length ? `${plural(pl.visits.length, 'visit')} · ${pl.sports.join(', ')} · first ${longDate(pl.visits.at(-1).date)}` : 'Checked in, no session yet'}</p></div></header>
     <div class="acts-row">${mine ? `<button class="btn sm sun" type="button" data-newpost="${esc(city)}">Add a memory here</button>` : ''}<button class="btn sm line" type="button" data-shareplace="${u.id}~${encodeURIComponent(city)}">Share this place</button>${!mine && here ? `<a class="btn sm line" href="#exp-${here.id}">Play here too</a>` : ''}</div>
     ${visits.length ? `<ol class="visits">${visits.join('')}</ol>` : ''}
@@ -1706,7 +1727,7 @@ function placeView(arg) {
 }
 function postView(id) {
   const p = (db.posts || []).find(x => x.id === id);
-  if (!p || !canSee(p)) return `<div class="page"><div class="wrap" style="max-width:720px"><div class="page-head"><div><h1 class="t-page">This post isn’t here</h1><p class="muted">It was deleted, or its owner keeps it private.</p></div></div><a class="btn sun" href="#explore">See experiences</a></div></div>${footer()}`;
+  if (!p || !canSee(p)) return `<div class="page"><div class="wrap" style="max-width:720px"><div class="page-head"><div><h1 class="t-page" style="text-wrap:balance">This post isn’t here</h1><p class="muted">It was deleted, or its owner keeps it private.</p></div></div><a class="btn sun" href="#explore">See experiences</a></div></div>${footer()}`;
   const pu = db.users.find(x => x.id === p.by);
   return `<div class="page"><div class="wrap" style="max-width:720px"><a class="link small" href="${pu ? `#player-${pu.id}` : `#playpal-${p.by}`}">← ${esc((pu || host(p.by)).name.split(' ')[0])}’s page</a><div style="height:14px"></div>${postCard(p, true)}${(e => e ? `<section class="pv-play"><h2 class="sec-t">Play this with ${esc(host(e.hostId).name)}</h2><div class="grid3">${expCard(e)}</div></section>` : p.place ? `<a class="btn line" href="#explore">See experiences in ${esc(p.place)}</a>` : '')(exp(p.exp) || (host(p.by) && db.experiences.find(x => x.hostId === p.by)))}</div></div>${footer()}`;
 }

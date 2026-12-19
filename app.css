@@ -1049,7 +1049,7 @@ a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
 .gal-v{position:absolute;right:8px;top:8px;color:#fff;font-style:normal;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .pl-sec{margin:0 0 26px;padding:0}
-.pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,260px));gap:12px}
 .pc-card{display:grid;overflow:hidden;border-radius:var(--r);background:var(--paper);text-decoration:none;color:inherit}
 .pc-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .pc-card div{display:grid;gap:2px;padding:12px 14px}
@@ -1071,3 +1071,18 @@ a[href^="#player-"]:not(.btn):hover{text-decoration:underline}
 .post.fresh{box-shadow:0 0 0 2px var(--sun)}
 .pv-play{margin-top:28px}
 .post-media.reel{aspect-ratio:4/5;max-height:440px}
+.ci-now{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 16px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper);color:var(--ink);font:600 15px var(--body);text-align:left;cursor:pointer}
+.ci-now span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci-now i{font-style:normal;text-decoration:underline;font-size:13px}
+.ci-now svg{flex:none}
+.ci-now svg path,.ci-now svg circle{stroke:currentColor;stroke-width:1.6;fill:none}
+.ci-now svg .fill{fill:var(--sun)}
+.ci-list{display:grid;max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper);padding:6px}
+.ci-list[hidden]{display:none}
+.ci-list p{margin:10px 10px 4px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.ci-list button{display:block;width:100%;padding:12px 10px;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:500 15px var(--body);text-align:left;cursor:pointer}
+.ci-list button[aria-checked=true]{background:var(--cream);font-weight:700}
+.only-me{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--cream);font-weight:700}
+.only-me svg rect,.only-me svg path{fill:none;stroke:currentColor;stroke-width:1.8}
+.ci-list button b,.ci-list button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-list button b{font-weight:600}
