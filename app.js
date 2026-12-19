@@ -460,7 +460,7 @@ async function savePost(f) {
 }
 
 /* ---------- Join wizard (player profile) ---------- */
-const JOIN_ART = ['img/join-run3.jpg', 'img/join-finish.jpg', 'img/join-terraces.jpg', 'img/join-sunset.jpg', 'img/join-road.jpg'];
+const JOIN_ART = ['img/join-run3.jpg', 'img/join-finish.jpg', 'img/join-terraces.jpg', 'img/join-group.jpg', 'img/join-road.jpg'];
 const JOIN_Q = ['Strangers on the trail at 7, friends by lunch.', 'Same level, same pace, no awkward first mile.', 'Tell us when. We tell you who.', 'Your miles already say who you are.', 'One profile. Every trip from here.'];
 let draft = (() => { try { return JSON.parse(sessionStorage.getItem('pc.join')) || null; } catch { return null; } })() || { step: 0, sports: [], levels: {}, countries: [], month: '', strava: '', name: '', email: '', home: '' };
 const keepDraft = () => { try { sessionStorage.setItem('pc.join', JSON.stringify(draft)); } catch {} };
