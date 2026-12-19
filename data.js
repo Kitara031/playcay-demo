@@ -66,7 +66,7 @@ window.SEED = {
     { id: 'linh', follows: ['emma'], name: 'Linh Tran', email: 'linh@example.com', home: 'Melbourne, AU', photo: null, role: 'player', joined: '2026-10-20',
       sports: { running: 'R3 · 5K 23–28', cycling: 'C2 · 60 km, 600 m up' }, strava: null,
       trips: [{ country: 'MX', month: '2027-03' }], stamps: [['running', 'Hà Nội']], checked: { running: true },
-      history: [{ exp: 'hanoi-dawn', date: '2026-11-12', host: 'mai', note: 'Strong finish and great company at the bún chả table.' }] },
+      history: [{ exp: 'sapa-ridge', date: '2026-10-30', host: 'minh', note: 'First time on clay this steep and never once asked to stop. Bring her back in the dry season.' }, { exp: 'sapa-ridge', date: '2026-11-21', host: 'minh', note: 'Came back with a friend and led the last climb herself.' }, { exp: 'hanoi-dawn', date: '2026-11-12', host: 'mai', note: 'Strong finish and great company at the bún chả table.' }] },
   ],
   // Chats: one per booked session (host + booked players), crews, and 1:1 only between people who played together.
   threads: [
@@ -90,6 +90,11 @@ window.SEED = {
   // Photos a host adds after a session; players see them on their profile and on the experience.
   // Host posts: trail news, photos and short videos (videos are the clips above). Players see them on the host's page.
   posts: [
+    // Players' own posts build their page and passport: each checks in a place, and a session day when it was one.
+    { id: 'p20', by: 'emma', at: '2026-11-12', place: 'Hà Nội', exp: 'hanoi-dawn', day: '2026-11-12', imgs: ['img/mem-lake.jpg'], text: 'Five laps of Hoàn Kiếm before the city woke up. Mai kept us at an easy pace and still found time to point out the turtle tower.' },
+    { id: 'p22', by: 'linh', at: '2026-11-21', place: 'Sa Pa', exp: 'sapa-ridge', day: '2026-11-21', imgs: ['img/gal-terraces.jpg'], text: 'Second time on Minh’s path, and the rice was cut this time. Same lunch stop, better legs.' },
+    { id: 'p23', by: 'linh', at: '2026-10-31', place: 'Sa Pa', imgs: ['img/gal-village.jpg'], text: 'Rest day in Tả Van after the terraces. Tea, mud on everything, zero regrets.' },
+    { id: 'p21', by: 'emma', at: '2026-11-13', place: 'Hà Nội', imgs: ['img/mem-streetfood.jpg'], text: 'Blue stools, bún chả and the whole run crew. Same table next time.' },
     { id: 'p1', by: 'minh', at: '2026-12-14', exp: 'sapa-ridge', img: 'img/post-sapa.jpg', text: 'Walked the terrace path yesterday: the clay is dry, the rice is cut and the views go all the way to Fansipan. Good month to come.' },
     { id: 'p2', by: 'minh', at: '2026-12-02', exp: 'hagiang-pass', img: 'img/post-hagiang.jpg', text: 'Mã Pí Lèng in the cold. Bring gloves for the descent, the climb keeps you warm.' },
     { id: 'p3', by: 'mai', at: '2026-12-10', exp: 'hanoi-dawn', text: 'The lake loop is closed to traffic on weekend mornings until March. Saturday runs feel like a race course.' },
@@ -111,7 +116,11 @@ window.SEED = {
     { id: 'c5', exp: 'sierra-norte', by: 'lucia', kind: 'host', src: 'clips/mk-43155.mp4', caption: 'Village to village in the cloud forest', secs: 7, props: 19, at: '2026-11-08' },
   ],
   // Comments on clips. A host's reply is marked; contact details are masked like in chats.
+  // Reactions per post or clip: player id → epic | high5 | been | respect.
+  reacts: { 'post:p20': { sofia: 'high5', linh: 'been' }, 'post:p21': { sofia: 'epic' } },
   comments: [
+    { id: 'm20', post: 'p20', by: 'sofia', text: 'Best morning of that trip. Same pace in March?', at: '2026-11-13' },
+    { id: 'm21', post: 'p20', by: 'mai', text: 'You two were the steadiest pair of the week. Come back for the Long Biên loop.', at: '2026-11-13' },
     { id: 'm1', clip: 'c1', by: 'linh', text: 'Is the descent slippery in March?', at: '2026-11-22' },
     { id: 'm2', clip: 'c1', by: 'minh', text: 'Dry in March. Shoes with grip and you’re fine.', at: '2026-11-22' },
     { id: 'm3', clip: 'c2', by: 'emma', text: 'This was the best start to any trip I’ve had.', at: '2026-11-13' },
