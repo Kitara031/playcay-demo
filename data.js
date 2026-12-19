@@ -133,7 +133,7 @@ window.SEED = {
     'running-MX': { '2027-01': 15, '2027-02': 19, '2027-03': 23, '2027-04': 12 }, 'cycling-MX': { '2027-01': 20, '2027-02': 26, '2027-03': 31, '2027-04': 17 },
   },
   photos: [
-    { exp: 'hanoi-dawn', date: '2026-11-12', src: 'img/gal-cityrun.jpg', by: 'mai' },
+    { exp: 'hanoi-dawn', date: '2026-11-12', src: 'img/gal-westlake.jpg', by: 'mai' },
     { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/gal-village.jpg', by: 'minh' },
     { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/gal-taxua.jpg', by: 'minh' },
     { exp: 'oaxaca-sunday', date: '2026-11-29', src: 'img/gal-ride.jpg', by: 'lucia' },

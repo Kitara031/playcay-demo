@@ -142,7 +142,7 @@ function home() {
   <section>${prints()}<div class="wrap">
     <div class="sec-head"><h2 data-split>From outsider<br>to teammate.</h2><p class="muted">No tours, no guides with flags. A Playpal who lives there takes you along on their own Saturday.</p></div>
     <div class="steps">
-      ${[['img/how-crew.jpg', 'Tell us how you play', 'Four sports, your level in plain numbers, a link to your Strava. Two minutes.'], ['img/how-playpal.jpg', 'Pick a Playpal’s date', 'Every Playpal is checked by our team: ID, references, a video call and a trial session.'], ['img/how-ridge.jpg', 'Arrive ready, then play', 'Your Playpal sends what to bring, how to train and how to get there. Each session stamps your Playcay passport.']].map(([img, t, d], i) => `<div class="step rv"><div class="ph"><img src="${img}" alt="" loading="lazy"><b>${i + 1}</b></div><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}
+      ${[['img/how-crew.jpg', 'Tell us how you play', 'Four sports, your level in plain numbers, a link to your Strava. Two minutes.'], ['img/how-playpal.jpg', 'Pick a Playpal’s date', 'Every Playpal is checked by our team: ID, references, a video call and a trial session.'], ['img/how-ride.jpg', 'Arrive ready, then play', 'Your Playpal sends what to bring, how to train and how to get there. Each session stamps your Playcay passport.']].map(([img, t, d], i) => `<div class="step rv"><div class="ph"><img src="${img}" alt="" loading="lazy"><b>${i + 1}</b></div><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}
     </div>
   </div></section>
 
@@ -460,7 +460,7 @@ async function savePost(f) {
 }
 
 /* ---------- Join wizard (player profile) ---------- */
-const JOIN_ART = ['img/join-stretch.jpg', 'img/join-finish.jpg', 'img/join-terraces.jpg', 'img/join-boots.jpg', 'img/join-road.jpg'];
+const JOIN_ART = ['img/join-run3.jpg', 'img/join-finish.jpg', 'img/join-terraces.jpg', 'img/join-sunset.jpg', 'img/join-road.jpg'];
 const JOIN_Q = ['Strangers on the trail at 7, friends by lunch.', 'Same level, same pace, no awkward first mile.', 'Tell us when. We tell you who.', 'Your miles already say who you are.', 'One profile. Every trip from here.'];
 let draft = (() => { try { return JSON.parse(sessionStorage.getItem('pc.join')) || null; } catch { return null; } })() || { step: 0, sports: [], levels: {}, countries: [], month: '', strava: '', name: '', email: '', home: '' };
 const keepDraft = () => { try { sessionStorage.setItem('pc.join', JSON.stringify(draft)); } catch {} };
@@ -624,6 +624,7 @@ function meView() {
         <div class="panel"><h3>People you played with</h3>${playedWith(u).map(o => { const s1 = (o.history || []).find(x => (u.history || []).some(y => y.exp === x.exp && y.date === x.date)), nt = o.trips[0];
           return `<div class="pw">${face(o)}<div><a href="#player-${o.id}"><b>${esc(o.name)}</b></a><span class="tiny muted">${esc(exp(s1.exp).title)} · ${fmtDate(s1.date)}</span>${nt ? `<span class="small">Heading to ${FLAG[nt.country]}${nt.month ? ' · ' + new Date(nt.month + '-15').toLocaleDateString('en-US', { month: 'long' }) : ''}</span>` : ''}</div>
             <div class="acts-row"><button class="btn sm line" type="button" data-dm="${o.id}">Message</button><button class="btn sm line" type="button" data-crew="${o.id}">Plan a trip together</button></div></div>`; }).join('') || '<p class="small muted">After your first session, the people you played with show here. Message them and plan the next trip together.</p>'}</div>
+        ${u.role === 'host' ? '' : (a => `<div class="panel"><h3>Play your own city</h3><p class="small muted">${a ? 'Your Playpal application is in. See where it stands.' : 'Know the best routes and courts at home? Take players along on your Saturday and get paid for it.'}</p><div class="acts-row">${a ? '<a class="btn sm line" href="#playpal-apply">See your application</a>' : '<a class="btn sm" href="#playpal-apply">Apply to be a Playpal</a><a class="link small" href="#become-playpal">How it works</a>'}</div></div>`)(db.hostApps.find(x => x.userId === u.id))}
       </div>
     </div>
   </div></div>${footer()}`;
@@ -642,7 +643,7 @@ function becomeHost() {
   </div></section>
   <section class="sunband"><div class="wrap closing"><h2>Ready to take players along?</h2><a class="btn" href="#playpal-apply">Apply to be a Playpal</a></div></section>${footer()}`;
 }
-const APP_ART = ['img/hammock.jpg', 'img/mtb.jpg', 'img/app-compass.jpg', 'img/app-trail.jpg', 'img/menu-road.jpg'];
+const APP_ART = ['img/hammock.jpg', 'img/mtb.jpg', 'img/app-ride.jpg', 'img/app-trail.jpg', 'img/menu-road.jpg'];
 // Most sessions start early, before the heat; anything else goes in Other.
 const DAY_NAME = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 const START_TIMES = ['05:00', '05:30', '06:00', '06:30', '07:00', '07:30', '08:00'];
