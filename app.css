@@ -361,7 +361,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#fbf3e8}
 .hsports .head{padding:clamp(72px,9vw,120px) var(--pad) 36px;max-width:var(--max);margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .hsports .track{display:flex;gap:20px;padding:0 var(--pad) clamp(72px,9vw,120px);width:max-content}
 .hsports .panel-s{position:relative;width:min(70vw,980px);height:min(68vh,640px);border-radius:var(--r-l);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,3vw,40px);color:#f7f5f0;text-decoration:none;isolation:isolate}
-.hsports .panel-s img{position:absolute;inset:-6% -10%;width:120%;height:112%;object-fit:cover;z-index:-2}
+.hsports .panel-s img{position:absolute;inset:-6% -10%;width:120%;max-width:none;height:112%;object-fit:cover;z-index:-2}
 .hsports .panel-s::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 35%,rgba(14,14,12,.85)) /* taste-skill-ignore: scrim over a photo */}
 .hsports .panel-s h3{font-size:clamp(56px,9vw,150px);text-transform:uppercase;font-stretch:125%;line-height:.85}
 .hsports .panel-s .n{font:800 17px var(--display);color:var(--sun)}

@@ -1,9 +1,9 @@
 // Seed data for the prototype. Every host, experience and number here is example data; the shapes match docs/BACKEND.md.
 window.SEED = {
   sports: {
-    pickleball: { name: 'Pickleball', img: 'img/sport-pickle.jpg', scale: ['New', '2.5', '3.0', '3.5', '4.0', '4.5+'], scaleNote: 'DUPR or your best guess' },
     hiking: { name: 'Hiking', img: 'img/hikers-peak.jpg', scale: ['H1 · up to 10 km', 'H2 · 10–18 km, 800 m up', 'H3 · 18 km+, 1,200 m up'], scaleNote: 'Distance and climb you enjoy in one day' },
     running: { name: 'Running', img: 'img/sport-run.jpg', scale: ['R1 · 5K 35 min+', 'R2 · 5K 28–35', 'R3 · 5K 23–28', 'R4 · 5K 19–23', 'R5 · under 19'], scaleNote: 'From your recent 5K time' },
+    pickleball: { name: 'Pickleball', img: 'img/sport-pickle.jpg', scale: ['New', '2.5', '3.0', '3.5', '4.0', '4.5+'], scaleNote: 'DUPR or your best guess' },
     cycling: { name: 'Cycling', img: 'img/ride-mountain.jpg', scale: ['C1 · 30 km easy', 'C2 · 60 km, 600 m up', 'C3 · 100 km, 1,500 m up'], scaleNote: 'A ride you could do tomorrow' },
   },
   hosts: [
@@ -133,7 +133,7 @@ window.SEED = {
     'running-MX': { '2027-01': 15, '2027-02': 19, '2027-03': 23, '2027-04': 12 }, 'cycling-MX': { '2027-01': 20, '2027-02': 26, '2027-03': 31, '2027-04': 17 },
   },
   photos: [
-    { exp: 'hanoi-dawn', date: '2026-11-12', src: 'img/gal-westlake.jpg', by: 'mai' },
+    { exp: 'hanoi-dawn', date: '2026-11-12', src: 'img/gal-dawnrun.jpg', by: 'mai' },
     { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/gal-village.jpg', by: 'minh' },
     { exp: 'sapa-ridge', date: '2026-11-21', src: 'img/gal-taxua.jpg', by: 'minh' },
     { exp: 'oaxaca-sunday', date: '2026-11-29', src: 'img/gal-ride.jpg', by: 'lucia' },
