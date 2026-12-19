@@ -442,7 +442,11 @@ body.menu-open .walk{opacity:0}
 /* ---------- Logo accents: the sole and the doorway ---------- */
 .prints{display:flex;justify-content:center;gap:clamp(18px,3.4vw,46px);padding:0 var(--pad);margin:0 auto clamp(30px,5vw,60px);max-width:var(--max)}
 .prints img{width:clamp(26px,2.6vw,38px);transform:rotate(60deg)}
-.prints img.l{translate:0 -10px}.prints img.r{translate:0 10px;transform:rotate(60deg) scaleY(-1)}
+.prints img.l{translate:0 -10px}.prints img.r{translate:0 10px;transform:scaleY(-1) rotate(60deg)}
+/* Someone walks past: each print lands in turn, stays a beat, then fades behind them; the walk repeats. */
+.prints img{animation:walk 4.6s cubic-bezier(.3,1.4,.5,1) calc(var(--i) * .26s) infinite both}
+@keyframes walk{0%{opacity:0;scale:.55}7%{opacity:1;scale:1.1}11%{scale:1}52%{opacity:1}74%,100%{opacity:0;scale:1}}
+@media (prefers-reduced-motion:reduce){.prints img{animation:none}}
 .prints.ink img{filter:brightness(0)}
 .sunband .prints{margin-bottom:28px}
 ul.soles{list-style:none;padding:0;display:grid;gap:12px}

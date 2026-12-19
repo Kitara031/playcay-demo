@@ -125,7 +125,7 @@ function footer() {
 // A fourth value keeps the subject in frame when a phone crops the photo to its middle.
 const HERO = [['img/hero-hike.jpg', 'Hiking', 'Village paths, Sierra Norte'], ['img/hero-run.jpg', 'Running', 'Sunrise runs with locals'], ['img/hero-pickle.jpg', 'Pickleball', '6 am doubles with the regulars'], ['img/hero-ride.jpg', 'Cycling', 'Golden-hour rides with friends', '58%']];
 // Logo accent: the sole from the mark walks across the page, left foot, right foot.
-const prints = (n = 7, cls = '') => `<div class="prints ${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<img src="brand/playcay-sole.svg" alt="" class="${i % 2 ? 'r' : 'l'}">`).join('')}</div>`;
+const prints = (n = 7, cls = '') => `<div class="prints ${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<img src="brand/playcay-sole.svg" alt="" class="${i % 2 ? 'r' : 'l'}" style="--i:${i}">`).join('')}</div>`;
 function home() {
   const total = Object.values(db.interests).reduce((n, c) => n + c.VN + c.MX, 0);
   return `
@@ -142,7 +142,7 @@ function home() {
   <section>${prints()}<div class="wrap">
     <div class="sec-head"><h2 data-split>From outsider<br>to teammate.</h2><p class="muted">No tours, no guides with flags. A Playpal who lives there takes you along on their own Saturday.</p></div>
     <div class="steps">
-      ${[['img/how-shoes.jpg', 'Tell us how you play', 'Four sports, your level in plain numbers, a link to your Strava. Two minutes.'], ['img/how-map.jpg', 'Pick a Playpal’s date', 'Every Playpal is checked by our team: ID, references, a video call and a trial session.'], ['img/how-pack.jpg', 'Arrive ready, then play', 'Your Playpal sends what to bring, how to train and how to get there. Each session stamps your Playcay passport.']].map(([img, t, d], i) => `<div class="step rv"><div class="ph"><img src="${img}" alt="" loading="lazy"><b>${i + 1}</b></div><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}
+      ${[['img/how-crew.jpg', 'Tell us how you play', 'Four sports, your level in plain numbers, a link to your Strava. Two minutes.'], ['img/how-playpal.jpg', 'Pick a Playpal’s date', 'Every Playpal is checked by our team: ID, references, a video call and a trial session.'], ['img/how-ridge.jpg', 'Arrive ready, then play', 'Your Playpal sends what to bring, how to train and how to get there. Each session stamps your Playcay passport.']].map(([img, t, d], i) => `<div class="step rv"><div class="ph"><img src="${img}" alt="" loading="lazy"><b>${i + 1}</b></div><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}
     </div>
   </div></section>
 
